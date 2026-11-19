@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { createCompany, updateMyCompany, joinCompany, fetchCompanies, uploadCompanyLogo, removeCompanyLogo } from '../services/companyService';
-import LogoCropper from './LogoCropper';
+import { createCompany, updateMyCompany, joinCompany, fetchCompanies, uploadCompanyImage, removeCompanyImage } from '../services/companyService';
+import ImageCropper from './ImageCropper';
+
+// Banner crop box is 600x150 on screen, uploaded as a 1200x300 JPEG (well under the 300 KB banner limit)
+const BANNER_CROP = { width: 600, height: 150, outScale: 2, type: 'image/jpeg', name: 'banner', hint: 'Drag to position your banner and zoom to crop it.' };
 
 // Must match COMPANY_SIZES in Backend/models/companyModel.js
 const COMPANY_SIZES = ['1-10', '11-50', '51-200', '201-500', '501-1000', '1000+'];
@@ -39,35 +42,38 @@ export default function CompanyForm() {
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [saving, setSaving] = useState(false);
-  const [logoError, setLogoError] = useState('');
-  const [logoSaving, setLogoSaving] = useState(false);
-  const [cropSrc, setCropSrc] = useState(null); // object URL of an oversized logo being cropped
+  const [imageError, setImageError] = useState('');
+  const [imageSaving, setImageSaving] = useState(false);
+  const [crop, setCrop] = useState(null); // { field: 'logo'|'banner', src: object URL } while cropping
+  const [imageField, setImageField] = useState(null); // image last picked/saved, so its cropper and status show next to it
 
   const navigate = useNavigate();
 
   const closeCropper = () => {
-    URL.revokeObjectURL(cropSrc);
-    setCropSrc(null);
+    URL.revokeObjectURL(crop.src);
+    setCrop(null);
   };
 
-  // Every logo goes through the cropper so it is always square and under the server's 500 KB limit
-  const handleLogoPick = (file) => {
-    setLogoError('');
-    setCropSrc(URL.createObjectURL(file));
+  // Every image goes through the cropper so it has a fixed shape and stays under the server's size limit
+  const handleImagePick = (field, file) => {
+    setImageError('');
+    setImageField(field);
+    setCrop({ field, src: URL.createObjectURL(file) });
   };
 
-  // Logo is saved on its own, separately from the text fields below
-  const handleLogo = async (file) => {
-    if (cropSrc) closeCropper();
-    setLogoError('');
-    setLogoSaving(true);
+  // Logo and banner are saved on their own, separately from the text fields below
+  const handleImage = async (field, file) => {
+    if (crop) closeCropper();
+    setImageField(field);
+    setImageError('');
+    setImageSaving(true);
     try {
-      const res = file ? await uploadCompanyLogo(file, token) : await removeCompanyLogo(token);
+      const res = file ? await uploadCompanyImage(field, file, token) : await removeCompanyImage(field, token);
       setCompany(res.company);
     } catch (err) {
-      setLogoError(err.error || err.message || 'Failed to update logo.');
+      setImageError(err.error || err.message || `Failed to update ${field}.`);
     } finally {
-      setLogoSaving(false);
+      setImageSaving(false);
     }
   };
 
@@ -146,43 +152,151 @@ export default function CompanyForm() {
     );
   }
 
+  
   if (mode === 'choose') {
     return (
-      <div>
-        <h2>Set Up Your Company</h2>
-        <p>Every recruiter is associated with a company. Create a new one or join an existing one.</p>
-        <button onClick={() => setMode('create')}>Create New Company</button>
-        {' '}
-        <button onClick={() => setMode('join')}>Join Existing Company</button>
-      </div>
+      <main className="cc-company-page">
+        <section className="cc-company-panel">
+          <div className="cc-company-heading">
+            <h1>Set Up Your Company</h1>
+            <p>
+              Every recruiter is associated with a company.
+              Create a new company or join an existing one
+              to get started.
+            </p>
+          </div>
+
+          <div className="cc-company-choice-grid">
+            <button
+              type="button"
+              className="cc-company-choice"
+              onClick={() => setMode('create')}
+            >
+              <span className="cc-company-choice-icon">
+                +
+              </span>
+              <strong>Create New Company</strong>
+              <span>
+                Build a company profile and start posting jobs.
+              </span>
+              <span className="cc-company-choice-action">
+                Create company
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className="cc-company-choice"
+              onClick={() => setMode('join')}
+            >
+              <span className="cc-company-choice-icon">
+                ↗
+              </span>
+              <strong>Join Existing Company</strong>
+              <span>
+                Find your organization and join its team.
+              </span>
+              <span className="cc-company-choice-action">
+                Browse companies
+              </span>
+            </button>
+          </div>
+        </section>
+      </main>
     );
   }
 
+
+  
   if (mode === 'join') {
     return (
-      <div>
-        <h2>Join a Company</h2>
-        <button onClick={() => setMode('choose')}>← Back</button>
-        {joinError && <p style={{ color: 'red' }}>{joinError}</p>}
-        {companies.length === 0 && !joinError && <p>No companies found.</p>}
-        <ul>
-          {companies.map(c => (
-            <li key={c.id}>
-              <strong>{c.name}</strong>
-              {c.industry && ` — ${c.industry}`}
-              {c.location && ` · ${c.location}`}
-              {' '}
-              <button onClick={() => handleJoin(c.id)} disabled={joining}>Join</button>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <main className="cc-company-page">
+        <section className="cc-company-panel">
+          <button
+            type="button"
+            className="cc-company-back"
+            onClick={() => setMode('choose')}
+          >
+            ← Back to company setup
+          </button>
+
+          <div className="cc-company-heading">
+            <h1>Join a Company</h1>
+            <p>
+              Choose the company you belong to from
+              the list below.
+            </p>
+          </div>
+
+          {joinError && (
+            <div className="cc-company-alert" role="alert">
+              {joinError}
+            </div>
+          )}
+
+          {companies.length === 0 && !joinError && (
+            <p className="cc-company-empty">
+              No companies found.
+            </p>
+          )}
+
+          <div className="cc-company-list">
+            {companies.map(c => (
+              <article
+                key={c.id}
+                className="cc-company-list-card"
+              >
+                <div className="cc-company-list-info">
+                  <h2>{c.name}</h2>
+
+                  {c.industry && (
+                    <p>{c.industry}</p>
+                  )}
+
+                  {c.location && (
+                    <span className="cc-company-location">
+                      {c.location}
+                    </span>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  className="cc-company-primary"
+                  onClick={() => handleJoin(c.id)}
+                  disabled={joining}
+                  aria-label={`Join ${c.name}`}
+                >
+                  {joining ? 'Joining...' : 'Join'}
+                </button>
+              </article>
+            ))}
+          </div>
+        </section>
+      </main>
     );
   }
 
+
+  const imageStatus = (
+    <>
+      {crop && (
+        <ImageCropper
+          {...(crop.field === 'banner' ? BANNER_CROP : {})}
+          src={crop.src}
+          onCrop={(file) => handleImage(crop.field, file)}
+          onCancel={closeCropper}
+        />
+      )}
+      {imageSaving && <span> Saving...</span>}
+      {imageError && <p style={{ color: 'red' }}>{imageError}</p>}
+    </>
+  );
+
   return (
-    <div>
-      <h2>{isEditing ? 'Edit Company Profile' : 'Set Up Your Company Page'}</h2>
+      <div className="cc-company-page cc-company-form-page">
+    <h2>{isEditing ? 'Edit Company Profile' : 'Set Up Your Company Page'}</h2>
+     
       {!isEditing && (
         <p>
           <button onClick={() => setMode('choose')}>← Back</button>
@@ -196,30 +310,48 @@ export default function CompanyForm() {
 
       {isEditing && (
         <div>
+          <label htmlFor="banner">Company Banner (PNG, JPEG or WebP, cropped to 4:1):</label><br />
+          {company.banner && (
+            <img src={company.banner} alt={`${company.name} banner`} style={{ width: '100%', maxWidth: 600, aspectRatio: '4 / 1', objectFit: 'cover', display: 'block' }} />
+          )}
+          <input
+            id="banner"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            disabled={imageSaving || Boolean(crop)}
+            onChange={(e) => { if (e.target.files[0]) handleImagePick('banner', e.target.files[0]); e.target.value = ''; }}
+          />
+          {company.banner && !crop && (
+            <button type="button" onClick={() => handleImage('banner', null)} disabled={imageSaving}>Remove Banner</button>
+          )}
+          {imageField === 'banner' && imageStatus}
+          <br /><br />
           <label htmlFor="logo">Company Logo (PNG, JPEG or WebP, cropped to a square):</label><br />
           {company.logo && (
             <img src={company.logo} alt={`${company.name} logo`} style={{ width: 96, height: 96, objectFit: 'contain', display: 'block' }} />
           )}
-          {cropSrc && <LogoCropper src={cropSrc} onCrop={handleLogo} onCancel={closeCropper} />}
           <input
             id="logo"
             type="file"
             accept="image/png,image/jpeg,image/webp"
-            disabled={logoSaving || Boolean(cropSrc)}
-            onChange={(e) => { if (e.target.files[0]) handleLogoPick(e.target.files[0]); e.target.value = ''; }}
+            disabled={imageSaving || Boolean(crop)}
+            onChange={(e) => { if (e.target.files[0]) handleImagePick('logo', e.target.files[0]); e.target.value = ''; }}
           />
-          {company.logo && !cropSrc && (
-            <button type="button" onClick={() => handleLogo(null)} disabled={logoSaving}>Remove Logo</button>
+          {company.logo && !crop && (
+            <button type="button" onClick={() => handleImage('logo', null)} disabled={imageSaving}>Remove Logo</button>
           )}
-          {logoSaving && <span> Saving...</span>}
-          {logoError && <p style={{ color: 'red' }}>{logoError}</p>}
+          {imageField === 'logo' && imageStatus}
           <br />
         </div>
       )}
 
       {serverError && <p style={{ color: 'red' }}>{serverError}</p>}
 
-      <form onSubmit={handleSubmit} noValidate>
+      <form
+  className="cc-company-details-form"
+  onSubmit={handleSubmit}
+  noValidate
+>
         <div>
           <label htmlFor="name">Company Name:</label><br />
           <input id="name" name="name" type="text" value={form.name} onChange={handleChange} />
