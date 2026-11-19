@@ -136,10 +136,10 @@ class ApplicationController {
     }
   }
 
-  // GET /api/applications/job/:jobId - Recruiter views applicants for a posting
+  // GET /api/jobs/:id/applicants - View and filter applicants for a job posting
   static async listByJob(req, res) {
     try {
-      const { jobId } = req.params;
+      const jobId = req.params.jobId || req.params.id;
 
       const job = await JobPostingModel.findById(jobId);
       if (!job) {
@@ -152,8 +152,17 @@ class ApplicationController {
         });
       }
 
-      const applications = await ApplicationModel.findByJob(jobId);
-      return res.status(200).json({ applications });
+      const filters = {
+        skill: req.query.skill || req.query.skills,
+        experience: req.query.experience || req.query.minExperience,
+        location: req.query.location,
+        keyword: req.query.keyword || req.query.search,
+        sortBy: req.query.sortBy || req.query.sort,
+        order: req.query.order
+      };
+
+      const applications = await ApplicationModel.filterByJob(jobId, filters);
+      return res.status(200).json({ applications, total: applications.length });
     } catch (err) {
       console.error('ApplicationController.listByJob error:', err);
       return res.status(500).json({ error: 'Failed to fetch job applicants.' });

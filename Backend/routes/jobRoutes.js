@@ -3,6 +3,7 @@ const router = express.Router();
 const JobController = require('../controllers/jobController');
 const SavedJobController = require('../controllers/savedJobController');
 const JobMatchController = require('../controllers/jobMatchController');
+const ApplicationController = require('../controllers/applicationController');
 const { authenticateToken, authorizeRoles } = require('../middleware/authMiddleware');
 
 // All job routes require a logged-in user
@@ -19,6 +20,9 @@ router.get('/mine', authorizeRoles('Recruiter'), JobController.listMine);
 router.get('/saved', SavedJobController.listMine);
 
 router.get('/:id', JobController.getById);
+
+// Recruiter only: view and filter applicants for a job posting
+router.get('/:id/applicants', authorizeRoles('Recruiter'), ApplicationController.listByJob);
 
 // AI Compatibility Match & Gap Analysis (Task 9.2)
 router.get('/:id/match', JobMatchController.getMatchAnalysis);

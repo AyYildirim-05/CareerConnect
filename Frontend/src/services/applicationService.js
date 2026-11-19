@@ -60,9 +60,20 @@ export async function updateApplicationStatus(token, applicationId, status) {
   return data;
 }
 
-// Get applicants for a job posting
-export async function fetchJobApplicants(token, jobId) {
-  const response = await fetch(`${API_BASE_URL}/applications/job/${jobId}`, {
+// Get applicants for a job posting with optional filters
+export async function fetchJobApplicants(token, jobId, filters = {}) {
+  const query = new URLSearchParams();
+  if (filters.skill) query.set('skill', Array.isArray(filters.skill) ? filters.skill.join(',') : filters.skill);
+  if (filters.experience !== undefined && filters.experience !== '') query.set('experience', filters.experience);
+  if (filters.location) query.set('location', filters.location);
+  if (filters.keyword) query.set('keyword', filters.keyword);
+  if (filters.sortBy) query.set('sortBy', filters.sortBy);
+  if (filters.order) query.set('order', filters.order);
+
+  const queryString = query.toString();
+  const url = `${API_BASE_URL}/jobs/${jobId}/applicants${queryString ? `?${queryString}` : ''}`;
+
+  const response = await fetch(url, {
     method: 'GET',
     headers: getAuthHeaders(token)
   });
