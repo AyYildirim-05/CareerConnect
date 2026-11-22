@@ -44,17 +44,48 @@ export async function fetchMyApplications(token) {
   return data;
 }
 
-// Update applicant status (Applied, Interview, Offered, Rejected)
-export async function updateApplicationStatus(token, applicationId, status) {
+// Update applicant status. `notification` = { send, subject, message, sendEmail } (optional)
+export async function updateApplicationStatus(token, applicationId, status, notification) {
   const response = await fetch(`${API_BASE_URL}/applications/${applicationId}/status`, {
     method: 'PATCH',
     headers: getAuthHeaders(token),
-    body: JSON.stringify({ status })
+    body: JSON.stringify({ status, ...(notification ? { notification } : {}) })
   });
 
   const data = await response.json();
   if (!response.ok) {
     throw new Error(data.error || data.message || 'Failed to update application status.');
+  }
+
+  return data;
+}
+
+// Load the default notification templates (rejected / positionFilled)
+export async function fetchNotificationTemplates(token) {
+  const response = await fetch(`${API_BASE_URL}/applications/notification-templates`, {
+    method: 'GET',
+    headers: getAuthHeaders(token)
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || 'Failed to load notification templates.');
+  }
+
+  return data.templates;
+}
+
+// Close a posting, optionally rejecting + notifying all active candidates
+export async function closeJobPosting(token, jobId, options = {}) {
+  const response = await fetch(`${API_BASE_URL}/applications/job/${jobId}/close`, {
+    method: 'POST',
+    headers: getAuthHeaders(token),
+    body: JSON.stringify(options)
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || data.message || 'Failed to close job posting.');
   }
 
   return data;

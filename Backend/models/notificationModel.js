@@ -16,6 +16,8 @@ class NotificationModel {
       jobId: String(jobId),
       jobTitle,
       message,
+      type,
+      applicationId: applicationId ? String(applicationId) : null,
       expiresAt,
       read: false,
       created_at: now

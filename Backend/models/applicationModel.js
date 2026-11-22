@@ -137,7 +137,26 @@ class ApplicationModel {
     await docRef.update(updates);
     return { ...doc.data(), ...updates, id: doc.id };
   }
+  
+  // Bulk status update (Task 20.2). Firestore batches are limited to 500 writes.
+static async bulkUpdateStatus(ids, status) {
+  if (!this.VALID_STATUSES.includes(status)) {
+    const error = new Error(`Invalid status "${status}".`);
+    error.code = 'INVALID_STATUS';
+    throw error;
+  }
+  const firestore = db.getFirestore();
+  if (!firestore) throw new Error('Firestore database is not initialized');
 
+  const now = new Date().toISOString();
+  for (let i = 0; i < ids.length; i += 400) {
+    const batch = firestore.batch();
+    ids.slice(i, i + 400).forEach((id) => {
+      batch.update(firestore.collection(this.COLLECTION).doc(String(id)), { status, updated_at: now });
+    });
+    await batch.commit();
+  }
+}
    // Aggregate application analytics for a Job Seeker
    // Supports optional ISO date range filtering (startDate, endDate)
   static async getStatsByUser(userId, { startDate, endDate } = {}) {

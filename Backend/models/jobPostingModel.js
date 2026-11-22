@@ -10,6 +10,7 @@ class JobPostingModel {
   static COLLECTION = 'jobPostings';
   static STATUS_DRAFT = 'draft';
   static STATUS_PUBLISHED = 'published';
+  static STATUS_CLOSED = 'closed';
   static JOB_TYPES = ['Full-time', 'Part-time', 'Contract', 'Internship'];
   static WORK_MODES = ['On-site', 'Remote', 'Hybrid'];
 
@@ -228,6 +229,12 @@ class JobPostingModel {
     return this.update(id, {
       status: this.STATUS_PUBLISHED,
       publishedAt: new Date().toISOString()
+    });
+  }
+  static async close(id) {
+    return this.update(id, {
+      status: this.STATUS_CLOSED,
+      closedAt: new Date().toISOString()
     });
   }
 }
