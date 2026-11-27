@@ -99,8 +99,9 @@ const handleStatusChange = async (jobId, applicationId, newStatus, notification)
 // Rejected opens the template modal; every other status applies immediately
 const onStatusSelect = (jobId, applicant, newStatus) => {
   if (newStatus === 'Rejected' && applicant.status !== 'Rejected') {
-    setModal({ type: 'reject', jobId, applicant });
+    setModal({ type: 'reject', jobId, applicant});
   } else {
+    //console.log('handleStatusChange args:', { jobId, applicant, newStatus });
     handleStatusChange(jobId, applicant.id, newStatus);
   }
 };
@@ -241,7 +242,8 @@ const submitClose = async (options) => {
                                 <td>
                                   <select
                                     value={applicant.status}
-                                    onChange={(e) => onStatusSelect(job.id, applicant.id, e.target.value)}
+                                    //onChange={(e) => onStatusSelect(job.id, applicant.id, e.target.value)}
+                                    onChange={(e) => onStatusSelect(job.id, applicant, e.target.value)}
                                     style={{ padding: '0.25rem 0.5rem', borderRadius: '4px' }}
                                   >
                                     <option value="Applied">Applied</option>
