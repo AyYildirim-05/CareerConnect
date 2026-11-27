@@ -93,7 +93,7 @@ export default function NotificationTemplateModal({
             </details>
 
             <label style={{ display: 'block', marginBottom: 6 }}>
-              <input type="checkbox" checked={sendEmail} onChange={(e) => setSendEmail(e.target.checked)} /> Also send by email
+              <input type="checkbox" checked={sendEmail} onChange={(e) => setSendEmail(e.target.checked)} /> Also send by email (placeholder, not actually sent)
             </label>
             {isClose && (
               <label style={{ display: 'block', marginBottom: 6 }}>

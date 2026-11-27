@@ -3,7 +3,7 @@ const db = require('../config/db');
 class NotificationModel {
   static COLLECTION = 'notifications';
 
-  static async create({ userId, jobId, jobTitle, message, expiresAt }) {
+    static async create({ userId, jobId, jobTitle, message, expiresAt = null, type = 'deadline', applicationId = null }) {    
     const firestore = db.getFirestore();
     if (!firestore) throw new Error('Firestore database is not initialized');
 
