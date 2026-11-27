@@ -35,6 +35,12 @@ const seekerTools = [
     description: 'Track your job applications.',
     path: '#application-tracker'
   },
+
+  {
+  title: 'AI Cover Letter Generator',
+  description: 'Draft a tailored cover letter for a job.',
+  path: '/cover-letter'
+},
   {
     title: 'Saved Favorite Jobs',
     description: 'View your saved job listings.',

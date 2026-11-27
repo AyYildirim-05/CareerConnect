@@ -17,6 +17,7 @@ import Messages from './components/Messages';
 import Profile from './pages/Profile';
 import ResumeManagement from './pages/ResumeManagement';
 import ApplicationAnalytics from './pages/ApplicationAnalytics';
+import CoverLetterGenerator from './components/CoverLetterGenerator';
 
 export default function App() {
   return (
@@ -48,6 +49,15 @@ export default function App() {
               element={
                 <ProtectedRoute allowedRoles={['Job Seeker']}>
                   <ApplicationAnalytics />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/cover-letter"
+              element={
+                <ProtectedRoute allowedRoles={['Job Seeker']}>
+                  <CoverLetterGenerator />
                 </ProtectedRoute>
               }
             />
