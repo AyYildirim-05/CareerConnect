@@ -6,6 +6,7 @@ const { authenticateToken } = require('../middleware/authMiddleware');
 router.use(authenticateToken);
 
 router.get('/', NotificationController.list);
+router.patch('/read', NotificationController.markAllRead);
 router.patch('/:id/read', NotificationController.markRead);
 router.delete('/', NotificationController.clearAll);
 

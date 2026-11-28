@@ -3,12 +3,14 @@ const db = require('../config/db');
 class NotificationModel {
   static COLLECTION = 'notifications';
 
-    static async create({ userId, jobId, jobTitle, message, expiresAt = null, type = 'deadline', applicationId = null }) {    
+  static async create({
+    userId, jobId, jobTitle, message, expiresAt = null, type = 'deadline',
+    applicationId = null, createdAt = new Date().toISOString()
+  }, transaction) {
     const firestore = db.getFirestore();
     if (!firestore) throw new Error('Firestore database is not initialized');
 
     const docRef = firestore.collection(this.COLLECTION).doc();
-    const now = new Date().toISOString();
 
     const notification = {
       id: docRef.id,
@@ -20,10 +22,14 @@ class NotificationModel {
       applicationId: applicationId ? String(applicationId) : null,
       expiresAt,
       read: false,
-      created_at: now
+      created_at: createdAt
     };
 
-    await docRef.set(notification);
+    if (transaction) {
+      transaction.set(docRef, notification);
+    } else {
+      await docRef.set(notification);
+    }
     return notification;
   }
 
@@ -52,6 +58,22 @@ class NotificationModel {
 
     await docRef.update({ read: true });
     return { id: doc.id, ...doc.data(), read: true };
+  }
+
+  static async markAllAsRead(userId) {
+    const firestore = db.getFirestore();
+    if (!firestore) throw new Error('Firestore database is not initialized');
+
+    const snapshot = await firestore.collection(this.COLLECTION)
+      .where('userId', '==', String(userId))
+      .get();
+
+    const unread = snapshot.docs.filter((doc) => !doc.data().read);
+    for (let i = 0; i < unread.length; i += 500) {
+      const batch = firestore.batch();
+      unread.slice(i, i + 500).forEach((doc) => batch.update(doc.ref, { read: true }));
+      await batch.commit();
+    }
   }
 
   static async clearAllForUser(userId) {

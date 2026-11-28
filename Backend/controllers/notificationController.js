@@ -24,6 +24,16 @@ class NotificationController {
     }
   }
 
+  static async markAllRead(req, res) {
+    try {
+      await NotificationModel.markAllAsRead(req.user.id);
+      return res.status(200).json({ message: 'All notifications marked as read.' });
+    } catch (error) {
+      console.error('Mark all notifications read error:', error);
+      return res.status(500).json({ error: 'Failed to mark notifications as read.' });
+    }
+  }
+
   static async clearAll(req, res) {
     try {
       await NotificationModel.clearAllForUser(req.user.id);

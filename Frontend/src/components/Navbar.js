@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import {
   fetchNotifications,
   markNotificationRead,
+  markAllNotificationsRead,
   clearAllNotifications
 } from '../services/notificationService';
 
@@ -51,6 +52,16 @@ export default function Navbar() {
       setNotifications([]);
     } catch (err) {
       console.error('Failed to clear notifications', err);
+    }
+  };
+
+  const handleMarkAllRead = async () => {
+    const displayedIds = new Set(notifications.map(n => n.id));
+    try {
+      await markAllNotificationsRead(token);
+      setNotifications(prev => prev.map(n => displayedIds.has(n.id) ? { ...n, read: true } : n));
+    } catch (err) {
+      console.error('Failed to mark notifications read', err);
     }
   };
 
@@ -151,7 +162,12 @@ export default function Navbar() {
                     <div className="cc-notification-header">
                       <strong>Notifications</strong>
 
-                      {notifications.length > 0 && (
+                      {user.role === 'Recruiter' && unreadCount > 0 && (
+                        <button type="button" className="cc-notification-clear" onClick={handleMarkAllRead}>
+                          Mark all as read
+                        </button>
+                      )}
+                      {user.role !== 'Recruiter' && notifications.length > 0 && (
                         <button
                           type="button"
                           className="cc-notification-clear"
@@ -175,7 +191,21 @@ export default function Navbar() {
                               `cc-notification-item${n.read ? '' : ' cc-notification-unread'}`
                             }
                           >
-                            <p>{n.message}</p>
+                            {n.type === 'application_submitted' && n.applicationId ? (
+                              <p>
+                                <Link
+                                  to={`/recruiter/jobs?${new URLSearchParams({ jobId: n.jobId, applicationId: n.applicationId })}`}
+                                  onClick={() => {
+                                    setShowDropdown(false);
+                                    if (!n.read) handleMarkRead(n.id);
+                                  }}
+                                >
+                                  {n.message}
+                                  <br />
+                                  <time dateTime={n.created_at}>{new Date(n.created_at).toLocaleString()}</time>
+                                </Link>
+                              </p>
+                            ) : <p>{n.message}</p>}
 
                             {!n.read && (
                               <button

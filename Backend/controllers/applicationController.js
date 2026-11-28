@@ -56,7 +56,7 @@ class ApplicationController {
         companyName: job.companyName || '',
         applicantName,
         applicantEmail
-      });
+      }, job.recruiterId);
 
       return res.status(201).json({
         message: 'Application submitted successfully!',

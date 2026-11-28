@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { fetchMyJobs, publishJob, deleteJob } from '../services/jobService';
 import { fetchJobApplicants, updateApplicationStatus, fetchNotificationTemplates, closeJobPosting } from '../services/applicationService';
@@ -22,6 +22,42 @@ export default function MyJobPostings() {
   const [loadingApplicants, setLoadingApplicants] = useState(false);
 
   const { token } = useAuth();
+  const location = useLocation();
+  const reviewParams = new URLSearchParams(location.search);
+  const reviewJobId = reviewParams.get('jobId');
+  const reviewApplicationId = reviewParams.get('applicationId');
+  const reviewRow = useRef(null);
+
+  useEffect(() => {
+    if (!reviewJobId || !reviewApplicationId) return;
+
+    let cancelled = false;
+    setActiveJobId(reviewJobId);
+    setLoadingApplicants(true);
+    setMessage('');
+    fetchJobApplicants(token, reviewJobId)
+      .then(({ applications = [] }) => {
+        if (cancelled) return;
+        setJobApplicants(prev => ({ ...prev, [reviewJobId]: applications }));
+        if (!applications.some(app => app.id === reviewApplicationId)) {
+          setMessage('This application is no longer available.');
+        }
+      })
+      .catch(err => {
+        if (!cancelled) setMessage(err.error || err.message || 'Failed to load this application.');
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingApplicants(false);
+      });
+
+    return () => { cancelled = true; };
+  }, [token, reviewJobId, reviewApplicationId, location.key]);
+
+  useEffect(() => {
+    if (!loading && !loadingApplicants && reviewRow.current) {
+      reviewRow.current.focus();
+    }
+  }, [loading, loadingApplicants, reviewApplicationId, location.key]);
 
   useEffect(() => {
     fetchNotificationTemplates(token).then(setTemplates).catch(() => setTemplates(null));
@@ -228,7 +264,11 @@ const submitClose = async (options) => {
                           </thead>
                           <tbody>
                             {jobApplicants[job.id].map((applicant) => (
-                              <tr key={applicant.id}>
+                              <tr
+                                key={applicant.id}
+                                ref={job.id === reviewJobId && applicant.id === reviewApplicationId ? reviewRow : null}
+                                tabIndex={job.id === reviewJobId && applicant.id === reviewApplicationId ? -1 : undefined}
+                              >
                                 <td><strong>{applicant.applicantName || 'Applicant'}</strong></td>
                                 <td>{applicant.applicantEmail || 'N/A'}</td>
                                 <td>{applicant.created_at ? new Date(applicant.created_at).toLocaleDateString() : 'Recent'}</td>
