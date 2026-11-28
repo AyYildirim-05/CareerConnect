@@ -1,7 +1,7 @@
 const { SYSTEM_PROMPT, buildUserPrompt } = require('./coverLetterPrompt');
  
 // Uses the Gemini REST API (same GEMINI_API_KEY as the rest of the backend); no SDK needed.
-const MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+const MODEL = process.env.COVER_LETTER_MODEL || process.env.GEMINI_MODEL || 'gemini-3.6-flash';
 const geminiUrl = (model) =>
   `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
  
@@ -64,6 +64,7 @@ function thinkingConfigFor(model) {
   if (budget !== undefined && budget !== '' && !Number.isNaN(Number(budget))) return { thinkingBudget: Number(budget) };
   if (level) return { thinkingLevel: level };
   if (/flash/i.test(model) && /2\.5/.test(model)) return { thinkingBudget: 0 };
+  if (/^gemini-3\.6-flash(?:-|$)/i.test(model)) return { thinkingLevel: 'minimal' };
   if (/gemini-3/i.test(model)) return { thinkingLevel: 'low' };
   return null;
 }
@@ -78,7 +79,7 @@ function generationConfig(model = MODEL, { skipThinking = false } = {}) {
 async function callModel(prompt, model = MODEL, opts = {}) {
   const startedAt = Date.now();
   const controller = new AbortController();
-  const timeoutMs = Number(process.env.COVER_LETTER_TIMEOUT_MS) || 60000;
+  const timeoutMs = Number(process.env.COVER_LETTER_TIMEOUT_MS) || 20000;
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetch(geminiUrl(model), {
@@ -136,7 +137,7 @@ async function callModel(prompt, model = MODEL, opts = {}) {
 const RETRYABLE = new Set([429, 500, 502, 503, 504]);
 const MAX_ATTEMPTS = 3;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const backoffBase = () => Number(process.env.COVER_LETTER_RETRY_BASE_MS) || 1000;
+const backoffBase = () => Number(process.env.COVER_LETTER_RETRY_BASE_MS) || 500;
  
 /**
  * Try the primary model with retries; if it keeps failing and GEMINI_FALLBACK_MODEL is set,
@@ -151,9 +152,7 @@ async function callWithRetry(prompt) {
         return await callModel(prompt, model);
       } catch (e) {
         lastErr = e;
-        const retryable = e.status ? RETRYABLE.has(e.status) : Boolean(e.timeout);
-        if (!retryable) break; // e.g. 400/403/404: retrying the same model will not help
-        if (e.timeout && attempt >= 2) break; // a slow model rarely speeds up; retry a timeout only once
+        if (!RETRYABLE.has(e.status)) break; // On timeout, move directly to the configured fallback.
         if (attempt < MAX_ATTEMPTS) await sleep(backoffBase() * 2 ** (attempt - 1) + Math.random() * 250);
       }
     }
@@ -216,4 +215,3 @@ async function generateCoverLetter(input) {
 }
  
 module.exports = { generateCoverLetter, toThreeParagraphs, fallbackLetter, generationConfig, thinkingConfigFor };
- 

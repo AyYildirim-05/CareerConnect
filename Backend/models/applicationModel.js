@@ -1,6 +1,8 @@
 const db = require('../config/db');
 const NotificationModel = require('./notificationModel');
 
+const DEADLINE_ALERT_WINDOW_MS = 48 * 60 * 60 * 1000;
+
 /**
  * ApplicationModel
  * Tracks job seeker applications and status (Applied, Interview, Offered, Rejected)
@@ -38,7 +40,7 @@ class ApplicationModel {
     applicantEmail = '',
     coverLetter = '',
     coverLetterSource = null
-  }, recruiterId) {
+  }, { recruiterId, deadline } = {}) {
     const firestore = db.getFirestore();
     if (!firestore) throw new Error('Firestore database is not initialized');
 
@@ -46,6 +48,8 @@ class ApplicationModel {
     const docRef = firestore.collection(this.COLLECTION).doc(id);
 
     const now = new Date().toISOString();
+    const timeUntilDeadline = Date.parse(deadline) - Date.parse(now);
+    const notificationJobTitle = jobTitle || 'the position';
     const data = {
       id,
       userId: String(userId),
@@ -73,7 +77,6 @@ class ApplicationModel {
 
       transaction.set(docRef, data);
       if (recruiterId) {
-        const notificationJobTitle = data.jobTitle || 'the position';
         await NotificationModel.create({
           userId: recruiterId,
           jobId: data.jobId,
@@ -84,6 +87,16 @@ class ApplicationModel {
           createdAt: data.created_at
         }, transaction);
       }
+      await NotificationModel.create({
+        userId: data.userId,
+        jobId: data.jobId,
+        jobTitle: notificationJobTitle,
+        message: `Your application for "${notificationJobTitle}" was submitted successfully.`,
+        type: 'application_confirmation',
+        expiresAt: timeUntilDeadline >= 0 && timeUntilDeadline <= DEADLINE_ALERT_WINDOW_MS ? deadline : null,
+        applicationId: id,
+        createdAt: now
+      }, transaction);
     });
     return data;
   }

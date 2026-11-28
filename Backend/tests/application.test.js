@@ -253,19 +253,22 @@ test('ApplicationModel.updateStatus rejects invalid status not in enum', async (
 // ApplicationController tests
 // -----------------------------------------------------------------------------
 
-test('ApplicationController.submit alerts the posting owner once for a new application', async () => {
+test('ApplicationController.submit notifies the owner and confirms each submission with only nearby deadlines', async () => {
   const origFindJob = JobPostingModel.findById;
   const origFindSeeker = JobSeekerModel.findById;
   const fakeDb = createFakeFirestore();
   const origGet = db.getFirestore;
   db.getFirestore = () => fakeDb;
 
+  const nearDeadline = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+  const laterDeadline = new Date(Date.now() + 49 * 60 * 60 * 1000).toISOString();
   JobPostingModel.findById = async (id) => ({
     id,
     title: 'Senior Developer',
     companyName: 'Acme Corp',
     companyId: 'acme1',
     recruiterId: 'recruiter1',
+    deadline: id === 'job100' ? nearDeadline : id === 'job101' ? laterDeadline : null,
     status: JobPostingModel.STATUS_PUBLISHED
   });
 
@@ -312,6 +315,25 @@ test('ApplicationController.submit alerts the posting owner once for a new appli
     assert.strictEqual((await NotificationModel.findByUser('recruiter1'))[0].read, false);
     await NotificationModel.markAllAsRead('recruiter1');
     assert.strictEqual((await NotificationModel.findByUser('recruiter1'))[0].read, true);
+
+    for (const jobId of ['job101', 'job102']) {
+      const otherSubmission = createMockRes();
+      await ApplicationController.submit({ ...req, body: { jobId } }, otherSubmission);
+      assert.strictEqual(otherSubmission.statusCode, 201);
+    }
+
+    const seekerAlerts = await NotificationModel.findByUser('seeker1');
+    assert.strictEqual(seekerAlerts.length, 3);
+    assert.deepStrictEqual(
+      Object.fromEntries(seekerAlerts.map(alert => [alert.jobId, alert.expiresAt])),
+      { job100: nearDeadline, job101: null, job102: null }
+    );
+    for (const alert of seekerAlerts) {
+      assert.strictEqual(alert.type, 'application_confirmation');
+      assert.strictEqual(alert.applicationId, ApplicationModel.docId('seeker1', alert.jobId));
+      assert.strictEqual(alert.read, false);
+      assert.match(alert.message, /Senior Developer.*submitted successfully/);
+    }
   } finally {
     JobPostingModel.findById = origFindJob;
     JobSeekerModel.findById = origFindSeeker;

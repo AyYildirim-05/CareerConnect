@@ -10,8 +10,8 @@ const TONE_GUIDE = {
 
 // Each tone gets its own length and style rules (a single shared word count made "concise" too long).
 const LENGTH_GUIDE = {
-  professional: 'Length: 220-320 words total.',
-  enthusiastic: 'Length: 220-320 words total.',
+  professional: 'Length: 180-230 words total.',
+  enthusiastic: 'Length: 180-230 words total.',
   concise:
     'Length: 110-150 words total, HARD LIMIT of 160 words. Each paragraph is 2-3 short sentences ' +
     '(under 22 words each). Skip filler such as "I am writing to express my interest", ' +

@@ -205,7 +205,18 @@ export default function Navbar() {
                                   <time dateTime={n.created_at}>{new Date(n.created_at).toLocaleString()}</time>
                                 </Link>
                               </p>
-                            ) : <p>{n.message}</p>}
+                            ) : (
+                              <p>
+                                {n.message}
+                                {n.type === 'application_confirmation' && n.expiresAt && (
+                                  <>
+                                    <br />
+                                    Application deadline{' '}
+                                    <time dateTime={n.expiresAt}>{new Date(n.expiresAt).toLocaleString()}</time>
+                                  </>
+                                )}
+                              </p>
+                            )}
 
                             {!n.read && (
                               <button

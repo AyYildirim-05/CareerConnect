@@ -92,7 +92,7 @@ class ApplicationController {
         applicantEmail,
         coverLetter,
         coverLetterSource: coverLetterSource || 'manual'
-      }, job.recruiterId);
+      }, { recruiterId: job.recruiterId, deadline: job.deadline });
 
       return res.status(201).json({
         message: 'Application submitted successfully!',

@@ -83,6 +83,7 @@ test('generationConfig limits thinking per model family', () => {
   const { generationConfig } = require('../services/coverLetterService');
   assert.ok(generationConfig().maxOutputTokens >= 2048);
   assert.deepStrictEqual(generationConfig('gemini-2.5-flash').thinkingConfig, { thinkingBudget: 0 });
+  assert.deepStrictEqual(generationConfig('gemini-3.6-flash').thinkingConfig, { thinkingLevel: 'minimal' });
   assert.deepStrictEqual(generationConfig('gemini-3.8-flash').thinkingConfig, { thinkingLevel: 'low' });
   assert.strictEqual(generationConfig('some-other-model').thinkingConfig, undefined);
   assert.strictEqual(generationConfig('gemini-3.8-flash', { skipThinking: true }).thinkingConfig, undefined);
@@ -182,16 +183,16 @@ test('concise tone asks for a much shorter letter than professional', () => {
   const concise = buildUserPrompt({ ...value, tone: 'concise' });
   const professional = buildUserPrompt({ ...value, tone: 'professional' });
   assert.ok(/110-150 words/.test(concise) && /HARD LIMIT of 160/.test(concise));
-  assert.ok(!/220-320/.test(concise));
-  assert.ok(/220-320 words/.test(professional));
+  assert.ok(!/180-230/.test(concise));
+  assert.ok(/180-230 words/.test(professional));
 });
 
-test('a timeout is retried once, then reported as a timeout', async () => {
+test('a timeout is reported without retrying the same model', async () => {
   let calls = 0;
   await withMockedGemini(async () => { calls++; const e = new Error('aborted'); e.name = 'AbortError'; throw e; }, async () => {
     const { value } = sanitizeCoverLetterInput(validBody);
     await assert.rejects(() => generateCoverLetter(value), (e) => e.timeout === true);
-    assert.strictEqual(calls, 2);
+    assert.strictEqual(calls, 1);
   });
 });
 
