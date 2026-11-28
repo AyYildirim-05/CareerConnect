@@ -146,10 +146,10 @@ export default function Navbar() {
                   <div
                     id="cc-notification-panel"
                     className="cc-notification-panel"
-                    aria-label="Deadline reminders"
+                    aria-label="Notifications"
                   >
                     <div className="cc-notification-header">
-                      <strong>Deadline Reminders</strong>
+                      <strong>Notifications</strong>
 
                       {notifications.length > 0 && (
                         <button
@@ -164,7 +164,7 @@ export default function Navbar() {
 
                     {notifications.length === 0 ? (
                       <p className="cc-muted">
-                        No deadline alerts yet.
+                        No notifications yet.
                       </p>
                     ) : (
                       <div className="cc-notification-list">

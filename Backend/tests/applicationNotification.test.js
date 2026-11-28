@@ -16,7 +16,7 @@ test('render fills placeholders per candidate', () => {
   assert.strictEqual(Service.render('Hi {{candidateName}} / {{jobTitle}}', { candidateName: 'Sam', jobTitle: 'Dev' }), 'Hi Sam / Dev');
 });
 
-test('updateStatus creates an in-app notification only when status changes', async (t) => {
+test('updateStatus notifies the recruiter and applicant only when status changes', async (t) => {
   const created = [];
   t.mock.method(ApplicationModel, 'findById', async () => app('a1', 'Applied'));
   t.mock.method(JobPostingModel, 'findById', async () => ({ id: 'job1', recruiterId: 'rec1' }));
@@ -26,13 +26,22 @@ test('updateStatus creates an in-app notification only when status changes', asy
   const res = createMockRes();
   await Controller.updateStatus({ user: { id: 'rec1' }, params: { id: 'a1' }, body: { status: 'Rejected' } }, res);
   assert.strictEqual(res.statusCode, 200);
-  assert.strictEqual(created.length, 1);
-  assert.strictEqual(created[0].userId, 'u_a1');
+  assert.strictEqual(created.length, 2);
+  assert.strictEqual(created[0].userId, 'rec1');
+  assert.strictEqual(created[0].applicationId, 'a1');
+  assert.match(created[0].message, /Cand a1.*Dev.*Applied to Rejected/);
+  assert.strictEqual(created[1].userId, 'u_a1');
 
   // Same status again -> no duplicate notification
   ApplicationModel.findById.mock.mockImplementation(async () => app('a1', 'Rejected'));
   await Controller.updateStatus({ user: { id: 'rec1' }, params: { id: 'a1' }, body: { status: 'Rejected' } }, createMockRes());
-  assert.strictEqual(created.length, 1);
+  assert.strictEqual(created.length, 2);
+
+  ApplicationModel.findById.mock.mockImplementation(async () => app('a2', 'Applied'));
+  await Controller.updateStatus({ user: { id: 'rec1' }, params: { id: 'a2' }, body: { status: 'Offered' } }, createMockRes());
+  assert.strictEqual(created.length, 4);
+  assert.strictEqual(created[2].userId, 'rec1');
+  assert.match(created[2].message, /Cand a2.*Dev.*Applied to Offered/);
 });
 
 test('closeJob closes, rejects and notifies only Applied/Interview candidates', async (t) => {
@@ -49,7 +58,8 @@ test('closeJob closes, rejects and notifies only Applied/Interview candidates', 
 
   assert.strictEqual(res.statusCode, 200);
   assert.deepStrictEqual(bulkIds, ['a1', 'a2']);
-  assert.strictEqual(created.length, 2);
+  assert.deepStrictEqual(created.filter((n) => n.userId === 'rec1').map((n) => n.applicationId), ['a1', 'a2']);
+  assert.deepStrictEqual(created.filter((n) => n.userId !== 'rec1').map((n) => n.userId), ['u_a1', 'u_a2']);
   assert.strictEqual(res.data.rejected, 2);
 });
 
