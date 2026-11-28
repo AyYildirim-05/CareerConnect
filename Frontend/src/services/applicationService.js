@@ -13,12 +13,12 @@ function getAuthHeaders(token) {
   };
 }
 
-// Submit application for a job
-export async function submitApplication(token, jobId) {
+// Submit application for a job. coverLetterSource: 'manual' | 'ai-enhanced' | 'ai-generated'
+export async function submitApplication(token, jobId, { coverLetter = '', coverLetterSource = 'manual' } = {}) {
   const response = await fetch(`${API_BASE_URL}/applications`, {
     method: 'POST',
     headers: getAuthHeaders(token),
-    body: JSON.stringify({ jobId })
+    body: JSON.stringify({ jobId, coverLetter, coverLetterSource })
   });
 
   const data = await response.json();
@@ -138,5 +138,36 @@ export async function fetchArchivedJobDetails(applicationId, token) {
     throw new Error(data.error || data.message || 'Failed to fetch posting details.');
   }
 
+  return data;
+}
+
+// Private team notes on an application (recruiter only)
+export async function fetchApplicationNotes(token, applicationId) {
+  const response = await fetch(`${API_BASE_URL}/applications/${applicationId}/notes`, {
+    headers: getAuthHeaders(token)
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Failed to fetch notes.');
+  return data.notes;
+}
+
+export async function addApplicationNote(token, applicationId, text) {
+  const response = await fetch(`${API_BASE_URL}/applications/${applicationId}/notes`, {
+    method: 'POST',
+    headers: getAuthHeaders(token),
+    body: JSON.stringify({ text })
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Failed to save note.');
+  return data.note;
+}
+
+// Applicant profile + resume details for the review panel
+export async function fetchApplicantDetails(token, applicationId) {
+  const response = await fetch(`${API_BASE_URL}/applications/${applicationId}/applicant`, {
+    headers: getAuthHeaders(token)
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Failed to load applicant details.');
   return data;
 }

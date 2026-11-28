@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { fetchMyJobs, publishJob, deleteJob } from '../services/jobService';
 import { fetchJobApplicants, updateApplicationStatus, fetchNotificationTemplates, closeJobPosting } from '../services/applicationService';
 import NotificationTemplateModal from './NotificationTemplateModal';
+import ApplicantReviewPanel from './ApplicantReviewPanel';
 
 
 export default function MyJobPostings() {
@@ -20,6 +21,7 @@ export default function MyJobPostings() {
   const [activeJobId, setActiveJobId] = useState(null);
   const [jobApplicants, setJobApplicants] = useState({});
   const [loadingApplicants, setLoadingApplicants] = useState(false);
+  const [reviewingId, setReviewingId] = useState(null); // applicant whose resume/notes panel is open
 
   const { token } = useAuth();
 
@@ -228,16 +230,15 @@ const submitClose = async (options) => {
                           </thead>
                           <tbody>
                             {jobApplicants[job.id].map((applicant) => (
-                              <tr key={applicant.id}>
+                              <React.Fragment key={applicant.id}>
+                              <tr>
                                 <td><strong>{applicant.applicantName || 'Applicant'}</strong></td>
                                 <td>{applicant.applicantEmail || 'N/A'}</td>
                                 <td>{applicant.created_at ? new Date(applicant.created_at).toLocaleDateString() : 'Recent'}</td>
                                 <td>
-                                  {applicant.resumeUrl ? (
-                                    <span style={{ color: '#2563eb' }}>Resume on file ✓</span>
-                                  ) : (
-                                    <span style={{ color: '#64748b' }}>None</span>
-                                  )}
+                                  <button type="button" onClick={() => setReviewingId(reviewingId === applicant.id ? null : applicant.id)}>
+                                    {reviewingId === applicant.id ? 'Close Review' : 'Review Applicant & Notes'}
+                                  </button>
                                 </td>
                                 <td>
                                   <select
@@ -253,6 +254,14 @@ const submitClose = async (options) => {
                                   </select>
                                 </td>
                               </tr>
+                              {reviewingId === applicant.id && (
+                                <tr>
+                                  <td colSpan="5">
+                                    <ApplicantReviewPanel token={token} applicant={applicant} />
+                                  </td>
+                                </tr>
+                              )}
+                              </React.Fragment>
                             ))}
                           </tbody>
                         </table>

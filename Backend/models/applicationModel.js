@@ -16,6 +16,10 @@ class ApplicationModel {
 
   static VALID_STATUSES = ['Applied', 'Interview', 'Offered', 'Rejected'];
 
+  // How the submitted cover letter was written
+  static COVER_LETTER_SOURCES = ['manual', 'ai-enhanced', 'ai-generated'];
+  static COVER_LETTER_MAX = 6000;
+
   // Compound key so a user can't apply to the same job twice
   static docId(userId, jobId) {
     return `${String(userId)}_${String(jobId)}`;
@@ -30,7 +34,9 @@ class ApplicationModel {
     jobTitle = '',
     companyName = '',
     applicantName = '',
-    applicantEmail = ''
+    applicantEmail = '',
+    coverLetter = '',
+    coverLetterSource = null
   }) {
     const firestore = db.getFirestore();
     if (!firestore) throw new Error('Firestore database is not initialized');
@@ -57,6 +63,8 @@ class ApplicationModel {
       companyName: companyName || '',
       applicantName: applicantName || '',
       applicantEmail: applicantEmail || '',
+      coverLetter: coverLetter || '',
+      coverLetterSource: coverLetter ? coverLetterSource : null,
       created_at: now,
       updated_at: now
     };

@@ -40,9 +40,39 @@ const SYSTEM_PROMPT = [
   'Only state facts about the candidate that are supported by the resume. Never invent employers, degrees, numbers or skills.'
 ].join(' ');
 
-function buildUserPrompt({ resumeText, candidateName, job, tone }) {
+function buildUserPrompt({ resumeText, candidateName, job, tone, draft }) {
   const name = candidateName || 'the candidate';
   const company = job.company || 'the hiring company';
+
+  if (draft) {
+    return `Improve ${name}'s own cover letter draft for the "${job.title}" role at ${company}.
+
+<job_posting>
+Title: ${job.title}
+Company: ${company}
+Description:
+${job.description || '(not provided)'}
+Requirements:
+${job.requirements || '(not provided)'}
+</job_posting>
+
+<resume>
+${resumeText}
+</resume>
+
+<draft>
+${draft}
+</draft>
+
+<instructions>
+- Rewrite the draft so it is clearer, better tailored to the job posting and more persuasive.
+- Keep the candidate's own voice, points and facts. Do not drop specific facts the draft mentions.
+- Only add facts supported by the resume or the draft. Never invent employers, degrees, numbers or skills.
+- Output EXACTLY 3 paragraphs separated by one blank line. No greeting line, no sign-off, no headings, no bullet points, no markdown.
+- Tone: ${TONE_GUIDE[tone] || TONE_GUIDE.professional}.
+${STYLE_RULES[tone] ? `- ${STYLE_RULES[tone]}\n` : ''}- ${LENGTH_GUIDE[tone] || LENGTH_GUIDE.professional}
+</instructions>`;
+  }
 
   return `Write a draft cover letter for ${name} applying to the "${job.title}" role at ${company}.
 

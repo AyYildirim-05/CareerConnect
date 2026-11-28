@@ -11,7 +11,8 @@ const LIMITS = {
   jobDescription: 8000,
   requirements: 4000,
   candidateName: 100,
-  tone: 30
+  tone: 30,
+  draft: 6000
 };
 
 const ALLOWED_TONES = ['professional', 'enthusiastic', 'concise'];
@@ -30,7 +31,7 @@ function stripHtml(s) {
 
 // Prevent user text from closing/opening the prompt's own delimiter tags.
 function neutraliseDelimiters(s) {
-  return s.replace(/<\/?\s*(resume|job_posting|instructions|system)[^>]*>/gi, ' ');
+  return s.replace(/<\/?\s*(resume|job_posting|instructions|system|draft)[^>]*>/gi, ' ');
 }
 
 function cleanText(value, maxLen) {
@@ -52,6 +53,8 @@ function sanitizeCoverLetterInput(body = {}) {
   const value = {
     resumeText: cleanText(body.resumeText, LIMITS.resumeText),
     candidateName: cleanText(body.candidateName, LIMITS.candidateName),
+    // Optional: the seeker's own letter to enhance instead of writing from scratch
+    draft: cleanText(body.draft, LIMITS.draft),
     job: {
       title: cleanText(job.title, LIMITS.jobTitle),
       company: cleanText(job.company, LIMITS.company),

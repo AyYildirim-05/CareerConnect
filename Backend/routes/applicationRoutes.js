@@ -20,6 +20,9 @@ router.get('/notification-templates', authorizeRoles('Recruiter'), ApplicationCo
 router.patch('/:id/status', authorizeRoles('Recruiter'), ApplicationController.updateStatus);
 router.get('/job/:jobId', authorizeRoles('Recruiter'), ApplicationController.listByJob);
 router.post('/job/:jobId/close', authorizeRoles('Recruiter'), ApplicationController.closeJob);
+router.get('/:id/applicant', authorizeRoles('Recruiter'), ApplicationController.viewApplicant);
+router.get('/:id/notes', authorizeRoles('Recruiter'), ApplicationController.listNotes);
+router.post('/:id/notes', authorizeRoles('Recruiter'), ApplicationController.addNote);
 
 module.exports = router;
 

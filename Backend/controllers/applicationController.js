@@ -2,16 +2,47 @@ const ApplicationModel = require('../models/applicationModel');
 const JobPostingModel = require('../models/jobPostingModel');
 const JobSeekerModel = require('../models/jobSeekerModel');
 const ApplicationNotificationService = require('../services/applicationNotificationService');
+const ApplicationNoteModel = require('../models/applicationNoteModel');
+const CompanyModel = require('../models/companyModel');
+const ResumeParserService = require('../services/resumeParserService');
+
+/**
+ * Load an application for a recruiter on the posting's company team
+ * (the job's own recruiter, or any member of the job's company).
+ * Returns { application, job } or { status, error }.
+ */
+async function loadForTeam(applicationId, userId) {
+  const application = await ApplicationModel.findById(applicationId);
+  if (!application) return { status: 404, error: 'Application not found.' };
+
+  const job = await JobPostingModel.findById(application.jobId);
+  if (!job) return { status: 404, error: 'Associated job posting not found.' };
+
+  if (String(job.recruiterId) !== String(userId)) {
+    const company = job.companyId ? await CompanyModel.findForUser(userId) : null;
+    if (!company || String(company.id) !== String(job.companyId)) {
+      return { status: 403, error: 'Forbidden: This application belongs to another company.' };
+    }
+  }
+  return { application, job };
+}
 
 class ApplicationController {
   // POST /api/applications - Job seeker applies to a job
   static async submit(req, res) {
     try {
       const userId = req.user.id;
-      const { jobId, resumeUrl: customResumeUrl } = req.body;
+      const { jobId, resumeUrl: customResumeUrl, coverLetterSource } = req.body;
+      const coverLetter = typeof req.body.coverLetter === 'string' ? req.body.coverLetter.trim() : '';
 
       if (!jobId) {
         return res.status(400).json({ error: 'Job ID is required.' });
+      }
+      if (coverLetter.length > ApplicationModel.COVER_LETTER_MAX) {
+        return res.status(400).json({ error: `Cover letter must be ${ApplicationModel.COVER_LETTER_MAX} characters or fewer.` });
+      }
+      if (coverLetter && !ApplicationModel.COVER_LETTER_SOURCES.includes(coverLetterSource || 'manual')) {
+        return res.status(400).json({ error: `Invalid cover letter source. Allowed values: ${ApplicationModel.COVER_LETTER_SOURCES.join(', ')}` });
       }
 
       // Make sure job exists and is published
@@ -55,7 +86,9 @@ class ApplicationController {
         jobTitle: job.title || '',
         companyName: job.companyName || '',
         applicantName,
-        applicantEmail
+        applicantEmail,
+        coverLetter,
+        coverLetterSource: coverLetterSource || 'manual'
       });
 
       return res.status(201).json({
@@ -146,6 +179,69 @@ class ApplicationController {
 static async getNotificationTemplates(req, res) {
   return res.status(200).json({ templates: ApplicationNotificationService.TEMPLATES });
 }
+
+  // GET /api/applications/:id/applicant - Applicant profile + resume details for review
+  static async viewApplicant(req, res) {
+    try {
+      const access = await loadForTeam(req.params.id, req.user.id);
+      if (access.error) return res.status(access.status).json({ error: access.error });
+
+      const seeker = await JobSeekerModel.findById(access.application.userId);
+      const profile = seeker?.profile || {};
+      return res.status(200).json({
+        applicant: {
+          name: access.application.applicantName,
+          email: access.application.applicantEmail,
+          phone: profile.phone || '',
+          headline: profile.headline || ''
+        },
+        resumeText: ResumeParserService.profileToText(profile.resumeJson || profile)
+      });
+    } catch (err) {
+      console.error('ApplicationController.viewApplicant error:', err);
+      return res.status(500).json({ error: 'Failed to load applicant details.' });
+    }
+  }
+
+  // GET /api/applications/:id/notes - Private team notes (never exposed to the applicant)
+  static async listNotes(req, res) {
+    try {
+      const access = await loadForTeam(req.params.id, req.user.id);
+      if (access.error) return res.status(access.status).json({ error: access.error });
+
+      const notes = await ApplicationNoteModel.findByApplication(access.application.id);
+      return res.status(200).json({ notes });
+    } catch (err) {
+      console.error('ApplicationController.listNotes error:', err);
+      return res.status(500).json({ error: 'Failed to fetch notes.' });
+    }
+  }
+
+  // POST /api/applications/:id/notes - Body: { text }
+  static async addNote(req, res) {
+    try {
+      const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+      if (!text) return res.status(400).json({ error: 'Note text is required.' });
+      if (text.length > ApplicationNoteModel.MAX_LENGTH) {
+        return res.status(400).json({ error: `Note must be ${ApplicationNoteModel.MAX_LENGTH} characters or fewer.` });
+      }
+
+      const access = await loadForTeam(req.params.id, req.user.id);
+      if (access.error) return res.status(access.status).json({ error: access.error });
+
+      const note = await ApplicationNoteModel.create({
+        applicationId: access.application.id,
+        companyId: access.job.companyId,
+        authorId: req.user.id,
+        authorName: req.user.email || 'Recruiter',
+        text
+      });
+      return res.status(201).json({ note });
+    } catch (err) {
+      console.error('ApplicationController.addNote error:', err);
+      return res.status(500).json({ error: 'Failed to save note.' });
+    }
+  }
 
   // GET /api/applications/job/:jobId - Recruiter views applicants for a posting
   static async listByJob(req, res) {

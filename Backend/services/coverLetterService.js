@@ -203,6 +203,8 @@ function fallbackLetter({ resumeText, job, candidateName }) {
  */
 async function generateCoverLetter(input) {
   if (!process.env.GEMINI_API_KEY) {
+    // shortcut: without an API key, "enhance" returns the draft unchanged; set GEMINI_API_KEY for real enhancement
+    if (input.draft) return { paragraphs: input.draft.split(/\n\s*\n/).filter(Boolean), source: 'template' };
     return { paragraphs: fallbackLetter(input), source: 'template' };
   }
   const raw = await callWithRetry(buildUserPrompt(input));

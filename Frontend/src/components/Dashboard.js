@@ -175,11 +175,6 @@ export default function Dashboard() {
               <p>Manage screening questions.</p>
             </div>
 
-            <div className="cc-tool-card">
-              <h3>Manage Candidate Applications</h3>
-              <p>Review candidate applications.</p>
-            </div>
-
           </div>
         )}
       </section>
