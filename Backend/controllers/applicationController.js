@@ -89,7 +89,7 @@ class ApplicationController {
         applicantEmail,
         coverLetter,
         coverLetterSource: coverLetterSource || 'manual'
-      });
+      }, job.recruiterId);
 
       return res.status(201).json({
         message: 'Application submitted successfully!',
@@ -152,6 +152,7 @@ class ApplicationController {
 
     let notificationResult = null;
     if (changed) {
+      await ApplicationNotificationService.notifyRecruiter(application, job.recruiterId, status);
       notificationResult = await ApplicationNotificationService.notifyApplicant(updated, {
         status,
         templateKey: 'rejected',
@@ -350,7 +351,9 @@ static async closeJob(req, res) {
     let rejectedCount = 0;
     if (markRejected && active.length > 0) {
       await ApplicationModel.bulkUpdateStatus(active.map((a) => a.id), 'Rejected');
-      active.forEach((a) => { a.status = 'Rejected'; });
+      await Promise.all(active.map((app) =>
+        ApplicationNotificationService.notifyRecruiter(app, job.recruiterId, 'Rejected')
+      ));
       rejectedCount = active.length;
     }
 

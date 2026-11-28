@@ -47,6 +47,24 @@ class ApplicationNotificationService {
   static render = render;
   static validateCustom = validateCustom;
 
+  static async notifyRecruiter(app, recruiterId, status) {
+    const jobTitle = app.jobTitle || 'the position';
+    const applicant = app.applicantName || app.applicantEmail || 'A candidate';
+
+    try {
+      await NotificationModel.create({
+        userId: recruiterId,
+        jobId: app.jobId,
+        jobTitle,
+        message: `${applicant}'s application for "${jobTitle}" changed from ${app.status} to ${status}.`,
+        type: 'application_status',
+        applicationId: app.id
+      });
+    } catch (err) {
+      console.error('Recruiter in-app notification failed:', err);
+    }
+  }
+
   /**
    * Notify one applicant. Always creates the in-app notification (drives the navbar badge).
    * Sends an email only when `send` is true and `sendEmail` isn't false.

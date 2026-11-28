@@ -1,4 +1,5 @@
 const db = require('../config/db');
+const NotificationModel = require('./notificationModel');
 
 /**
  * ApplicationModel
@@ -37,19 +38,12 @@ class ApplicationModel {
     applicantEmail = '',
     coverLetter = '',
     coverLetterSource = null
-  }) {
+  }, recruiterId) {
     const firestore = db.getFirestore();
     if (!firestore) throw new Error('Firestore database is not initialized');
 
     const id = this.docId(userId, jobId);
     const docRef = firestore.collection(this.COLLECTION).doc(id);
-
-    const existing = await docRef.get();
-    if (existing.exists) {
-      const error = new Error('You have already applied for this job.');
-      error.code = 'DUPLICATE_APPLICATION';
-      throw error;
-    }
 
     const now = new Date().toISOString();
     const data = {
@@ -69,7 +63,28 @@ class ApplicationModel {
       updated_at: now
     };
 
-    await docRef.set(data);
+    await firestore.runTransaction(async (transaction) => {
+      const existing = await transaction.get(docRef);
+      if (existing.exists) {
+        const error = new Error('You have already applied for this job.');
+        error.code = 'DUPLICATE_APPLICATION';
+        throw error;
+      }
+
+      transaction.set(docRef, data);
+      if (recruiterId) {
+        const notificationJobTitle = data.jobTitle || 'the position';
+        await NotificationModel.create({
+          userId: recruiterId,
+          jobId: data.jobId,
+          jobTitle: notificationJobTitle,
+          message: `${data.applicantName || 'A candidate'} applied for "${notificationJobTitle}".`,
+          type: 'application_submitted',
+          applicationId: id,
+          createdAt: data.created_at
+        }, transaction);
+      }
+    });
     return data;
   }
 

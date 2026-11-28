@@ -4,6 +4,7 @@ const db = require('../config/db');
 const ApplicationModel = require('../models/applicationModel');
 const JobPostingModel = require('../models/jobPostingModel');
 const JobSeekerModel = require('../models/jobSeekerModel');
+const NotificationModel = require('../models/notificationModel');
 const ApplicationController = require('../controllers/applicationController');
 
 /**
@@ -32,6 +33,21 @@ function createFakeFirestore() {
 
   return {
     store,
+    async runTransaction(callback) {
+      const writes = [];
+      await callback({
+        get: (doc) => doc.get(),
+        set: (doc, data) => { writes.push(() => doc.set(data)); }
+      });
+      await Promise.all(writes.map((write) => write()));
+    },
+    batch() {
+      const writes = [];
+      return {
+        update: (doc, data) => { writes.push(() => doc.update(data)); },
+        commit: () => Promise.all(writes.map((write) => write()))
+      };
+    },
     collection(name) {
       store[name] = store[name] || {};
       return {
@@ -64,6 +80,7 @@ function createFakeFirestore() {
           };
         },
         where(field, op, value) {
+          const collection = this;
           return {
             async get() {
               const docs = Object.entries(store[name] || {})
@@ -73,6 +90,7 @@ function createFakeFirestore() {
                 })
                 .map(([docId, v]) => ({
                   id: docId,
+                  ref: collection.doc(docId),
                   data: () => ({ ...v })
                 }));
 
@@ -235,17 +253,19 @@ test('ApplicationModel.updateStatus rejects invalid status not in enum', async (
 // ApplicationController tests
 // -----------------------------------------------------------------------------
 
-test('ApplicationController.submit succeeds for published job with profile resume', async () => {
+test('ApplicationController.submit alerts the posting owner once for a new application', async () => {
   const origFindJob = JobPostingModel.findById;
   const origFindSeeker = JobSeekerModel.findById;
-  const origHasApplied = ApplicationModel.hasUserApplied;
-  const origCreateApp = ApplicationModel.create;
+  const fakeDb = createFakeFirestore();
+  const origGet = db.getFirestore;
+  db.getFirestore = () => fakeDb;
 
   JobPostingModel.findById = async (id) => ({
     id,
     title: 'Senior Developer',
     companyName: 'Acme Corp',
     companyId: 'acme1',
+    recruiterId: 'recruiter1',
     status: JobPostingModel.STATUS_PUBLISHED
   });
 
@@ -260,8 +280,6 @@ test('ApplicationController.submit succeeds for published job with profile resum
   });
 
   JobPostingModel.STATUS_PUBLISHED = 'published';
-  ApplicationModel.hasUserApplied = async () => false;
-  ApplicationModel.create = async (params) => ({ id: `${params.userId}_${params.jobId}`, ...params, status: 'Applied' });
 
   try {
     const req = {
@@ -276,11 +294,28 @@ test('ApplicationController.submit succeeds for published job with profile resum
     assert.strictEqual(res.data.application.status, 'Applied');
     assert.strictEqual(res.data.application.applicantName, 'John Doe');
     assert.strictEqual(res.data.application.resumeUrl, 'https://cloud.com/resume.pdf');
+
+    const duplicate = createMockRes();
+    await ApplicationController.submit(req, duplicate);
+    assert.strictEqual(duplicate.statusCode, 409);
+
+    const alerts = await NotificationModel.findByUser('recruiter1');
+    assert.strictEqual(alerts.length, 1);
+    assert.strictEqual(alerts[0].type, 'application_submitted');
+    assert.strictEqual(alerts[0].applicationId, res.data.application.id);
+    assert.strictEqual(alerts[0].jobId, 'job100');
+    assert.strictEqual(alerts[0].created_at, res.data.application.created_at);
+    assert.match(alerts[0].message, /John Doe.*Senior Developer/);
+    assert.strictEqual(alerts[0].read, false);
+
+    await NotificationModel.markAllAsRead('another-recruiter');
+    assert.strictEqual((await NotificationModel.findByUser('recruiter1'))[0].read, false);
+    await NotificationModel.markAllAsRead('recruiter1');
+    assert.strictEqual((await NotificationModel.findByUser('recruiter1'))[0].read, true);
   } finally {
     JobPostingModel.findById = origFindJob;
     JobSeekerModel.findById = origFindSeeker;
-    ApplicationModel.hasUserApplied = origHasApplied;
-    ApplicationModel.create = origCreateApp;
+    db.getFirestore = origGet;
   }
 });
 
