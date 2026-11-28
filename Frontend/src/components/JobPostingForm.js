@@ -14,7 +14,15 @@ const EMPTY_FORM = {
   location: '',
   jobType: JOB_TYPES[0],
   workMode: WORK_MODES[0],
-  requirements: ''
+  requirements: '',
+  deadline: '' // YYYY-MM-DD from the date input; empty = no deadline
+};
+
+// ISO date-time -> local YYYY-MM-DD for the date input
+const toDateInput = (iso) => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
 /**
@@ -42,8 +50,8 @@ export default function JobPostingForm() {
     async function loadJob() {
       try {
         const res = await fetchJob(id, token);
-        const { title, description, department, location, jobType, workMode, requirements } = res.job;
-        setForm({ title, description, department, location, jobType, workMode, requirements });
+        const { title, description, department, location, jobType, workMode, requirements, deadline } = res.job;
+        setForm({ title, description, department, location, jobType, workMode, requirements, deadline: toDateInput(deadline) });
         setStatus(res.job.status);
       } catch (err) {
         setServerError(err.error || err.message || 'Failed to load job posting.');
@@ -86,14 +94,16 @@ export default function JobPostingForm() {
     if (!validateForm()) return;
 
     setSaving(true);
+    // Deadline closes at the end of the chosen day in the recruiter's local time
+    const payload = { ...form, deadline: form.deadline ? new Date(`${form.deadline}T23:59:59`).toISOString() : '' };
     try {
       if (isEditing) {
-        await updateJob(id, form, token);
+        await updateJob(id, payload, token);
         if (publish && status !== 'published') {
           await publishJob(id, token);
         }
       } else {
-        await createJob({ ...form, publish }, token);
+        await createJob({ ...payload, publish }, token);
       }
       navigate('/recruiter/jobs');
     } catch (err) {
@@ -175,6 +185,14 @@ export default function JobPostingForm() {
           <label htmlFor="requirements">Requirements:</label><br />
           <textarea id="requirements" name="requirements" rows={4} cols={60} value={form.requirements} onChange={handleChange} />
           {errors.requirements && <p style={{ color: 'red' }}>{errors.requirements}</p>}
+        </div>
+        <br />
+
+        <div>
+          <label htmlFor="deadline">Application Deadline (optional):</label><br />
+          <input id="deadline" name="deadline" type="date" value={form.deadline} min={toDateInput(new Date().toISOString())} onChange={handleChange} />
+          {form.deadline && <>{' '}<button type="button" onClick={() => setForm({ ...form, deadline: '' })}>Clear</button></>}
+          {errors.deadline && <p style={{ color: 'red' }}>{errors.deadline}</p>}
         </div>
         <br />
 

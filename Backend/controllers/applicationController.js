@@ -50,6 +50,9 @@ class ApplicationController {
       if (!job || job.status !== JobPostingModel.STATUS_PUBLISHED) {
         return res.status(404).json({ error: 'Job posting not found or is no longer active.' });
       }
+      if (job.deadline && Date.now() > Date.parse(job.deadline)) {
+        return res.status(400).json({ error: 'The application deadline for this job has passed.' });
+      }
 
       // Avoid duplicate applications
       const alreadyApplied = await ApplicationModel.hasUserApplied(userId, jobId);

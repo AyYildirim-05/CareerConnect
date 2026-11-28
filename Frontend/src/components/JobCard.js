@@ -28,6 +28,11 @@ export default function JobCard({ job }) {
       )
     : 'Date unavailable';
 
+  const deadlinePassed = job.deadline && Date.now() > Date.parse(job.deadline);
+  const deadlineLabel = job.deadline
+    ? new Date(job.deadline).toLocaleDateString('en-CA', { year: 'numeric', month: 'short', day: 'numeric' })
+    : null;
+
   const requirements = Array.isArray(job.requirements)
     ? job.requirements
     : typeof job.requirements === 'string'
@@ -94,6 +99,12 @@ export default function JobCard({ job }) {
               {job.department && (
                 <span className="cc-modern-job-badge">
                   {job.department}
+                </span>
+              )}
+
+              {deadlineLabel && (
+                <span className="cc-modern-job-badge" style={deadlinePassed ? { color: '#b91c1c' } : undefined}>
+                  {deadlinePassed ? 'Deadline passed' : `Apply by ${deadlineLabel}`}
                 </span>
               )}
             </div>

@@ -9,7 +9,7 @@ class SavedJobController {
   static async save(req, res) {
     try {
       const job = await JobPostingModel.findById(req.params.id);
-      if (!job || job.status !== JobPostingModel.STATUS_PUBLISHED) {
+      if (!job || job.status !== JobPostingModel.STATUS_PUBLISHED || !JobPostingModel.isOpen(job)) {
         return res.status(404).json({ error: 'Job not found.' });
       }
       await SavedJobModel.save(req.user.id, job.id);
@@ -36,14 +36,14 @@ class SavedJobController {
 
   /**
    * GET /api/jobs/saved
-   * The logged-in user's saved jobs (deleted/unpublished jobs are skipped)
+   * The logged-in user's saved jobs (deleted, unpublished and past-deadline jobs are skipped)
    */
   static async listMine(req, res) {
     try {
       const saves = await SavedJobModel.findByUser(req.user.id);
       const jobs = await Promise.all(saves.map((s) => JobPostingModel.findById(s.jobId)));
       return res.status(200).json({
-        jobs: jobs.filter((j) => j && j.status === JobPostingModel.STATUS_PUBLISHED)
+        jobs: jobs.filter((j) => j && j.status === JobPostingModel.STATUS_PUBLISHED && JobPostingModel.isOpen(j))
       });
     } catch (error) {
       console.error('List saved jobs error:', error);
