@@ -118,7 +118,61 @@ const removeButtonStyle = {
   backgroundColor: '#fff7f7',
   color: '#b91c1c'
 };
+function CollapsibleSection({
+  title,
+  count,
+  defaultOpen = false,
+  children
+}) {
+  const [isOpen, setIsOpen] = useState(defaultOpen);
 
+  return (
+    <section className="cc-resume-editor-section">
+      <h3 className="cc-resume-editor-section-heading">
+        <button
+          type="button"
+          className="cc-resume-editor-toggle"
+          aria-expanded={isOpen}
+          onClick={() => setIsOpen(prev => !prev)}
+        >
+          <span className="cc-resume-editor-title">
+            {title}
+
+            {typeof count === 'number' && (
+              <span className="cc-resume-editor-count">
+                {count}
+              </span>
+            )}
+          </span>
+
+          <svg
+            className={
+              `cc-resume-editor-chevron${isOpen ? ' is-open' : ''}`
+            }
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+      </h3>
+
+      <div
+        className="cc-resume-editor-content"
+        hidden={!isOpen}
+      >
+        {children}
+      </div>
+    </section>
+  );
+}
 function Field({ name, value, onChange }) {
   const isArray = Array.isArray(value);
   const isObject = value !== null &&
@@ -328,53 +382,57 @@ export default function ResumeProfileEditor() {
 
   const additional = resume.additional || {};
 
-  return (
-    <section style={{
-      width: '100%',
-      maxWidth: 950,
-      minWidth: 0,
-      boxSizing: 'border-box',
-      margin: '24px auto',
-      padding: 'clamp(0px, 2vw, 20px)',
-      color: '#1e293b',
-      overflowWrap: 'anywhere'
-    }}>
-      <h2>Resume Information</h2>
-      <p>
-        Review and edit the information extracted
-        from your resume.
-      </p>
+    return (
+    <section className="cc-resume-editor">
+      <header className="cc-resume-editor-header">
+        <h2>Resume Information</h2>
+        <p>
+          Review and edit the information extracted
+          from your resume.
+        </p>
+      </header>
 
       {error && (
-        <p role="alert" style={{ color: '#b91c1c' }}>
+        <div
+          className="cc-resume-editor-error"
+          role="alert"
+        >
           {error}
-        </p>
+        </div>
       )}
 
       {message && (
-        <p role="status" style={{ color: '#15803d' }}>
+        <div
+          className="cc-resume-editor-success"
+          role="status"
+        >
           {message}
-        </p>
+        </div>
       )}
 
-      <div style={cardStyle}>
-        <h3>Personal Information</h3>
+      {/* Personal Information */}
 
-        {personalKeys.map(field => (
-          <Field
-            key={field}
-            name={field}
-            value={info[field] ?? ''}
-            onChange={value =>
-              updateObject('personalInfo', field, value)
-            }
-          />
-        ))}
-      </div>
+      <CollapsibleSection
+        title="Personal Information"
+        defaultOpen
+      >
+        <div className="cc-resume-editor-grid">
+          {personalKeys.map(field => (
+            <Field
+              key={field}
+              name={field}
+              value={info[field] ?? ''}
+              onChange={value =>
+                updateObject('personalInfo', field, value)
+              }
+            />
+          ))}
+        </div>
+      </CollapsibleSection>
 
-      <div style={cardStyle}>
-        <h3>Skills</h3>
+      {/* Skills */}
 
+      <CollapsibleSection title="Skills">
         <Field
           name="all"
           value={skills.all || []}
@@ -408,14 +466,24 @@ export default function ResumeProfileEditor() {
               }
             />
           ))}
-      </div>
+      </CollapsibleSection>
+
+      {/* Resume sections */}
 
       {Object.keys(templates).map(section => {
         const items = resume[section] || [];
 
         return (
-          <div key={section} style={cardStyle}>
-            <h3>{sectionLabels[section]}</h3>
+          <CollapsibleSection
+            key={section}
+            title={sectionLabels[section]}
+            count={items.length}
+          >
+            {items.length === 0 && (
+              <p className="cc-resume-editor-empty">
+                No entries added yet.
+              </p>
+            )}
 
             {items.map((item, index) => {
               const fields = [
@@ -428,17 +496,23 @@ export default function ResumeProfileEditor() {
               return (
                 <div
                   key={index}
-                  style={{
-                    padding: 'clamp(10px, 3vw, 16px)',
-                    minWidth: 0,
-                    border: '1px solid #e2e8f0',
-                    borderRadius: 8,
-                    marginBottom: 14
-                  }}
+                  className="cc-resume-editor-entry"
                 >
-                  <h4>
-                    {sectionLabels[section]} #{index + 1}
-                  </h4>
+                  <div className="cc-resume-editor-entry-header">
+                    <h4>
+                      {sectionLabels[section]} #{index + 1}
+                    </h4>
+
+                    <button
+                      type="button"
+                      className="cc-resume-editor-remove"
+                      onClick={() =>
+                        removeItem(section, index)
+                      }
+                    >
+                      Remove Entry
+                    </button>
+                  </div>
 
                   {fields.map(field => (
                     <Field
@@ -459,34 +533,24 @@ export default function ResumeProfileEditor() {
                       }
                     />
                   ))}
-
-                  <button
-                    type="button"
-                    style={removeButtonStyle}
-                    onClick={() =>
-                      removeItem(section, index)
-                    }
-                  >
-                    Remove Entry
-                  </button>
                 </div>
               );
             })}
 
             <button
               type="button"
+              className="cc-resume-editor-add"
               onClick={() => addItem(section)}
-              style={actionButtonStyle}
             >
               + Add {sectionLabels[section]}
             </button>
-          </div>
+          </CollapsibleSection>
         );
       })}
 
-      <div style={cardStyle}>
-        <h3>Additional Information</h3>
+      {/* Additional Information */}
 
+      <CollapsibleSection title="Additional Information">
         {[
           ...new Set([
             'languages',
@@ -504,11 +568,12 @@ export default function ResumeProfileEditor() {
             }
           />
         ))}
-      </div>
+      </CollapsibleSection>
 
-      <div style={cardStyle}>
-        <h3>Resume Metadata</h3>
-        <p style={{ color: '#64748b' }}>
+      {/* Metadata */}
+
+      <CollapsibleSection title="Resume Metadata">
+        <p className="cc-muted">
           Automatically generated information.
         </p>
 
@@ -519,31 +584,22 @@ export default function ResumeProfileEditor() {
               {String(value ?? '')}
             </p>
           ))}
-      </div>
+      </CollapsibleSection>
 
-      <button
-        type="button"
-        disabled={saving}
-        onClick={save}
-        style={{
-          padding: '12px 24px',
-          width: '100%',
-          maxWidth: 360,
-          minHeight: 44,
-          font: 'inherit',
-          background: '#2563eb',
-          color: '#fff',
-          border: 0,
-          borderRadius: 8,
-          fontWeight: 600,
-          cursor: saving ? 'wait' : 'pointer',
-          opacity: saving ? 0.7 : 1
-        }}
-      >
-        {saving
-          ? 'Saving...'
-          : 'Save Resume Information'}
-      </button>
+      {/* Save */}
+
+      <div className="cc-resume-editor-footer">
+        <button
+          type="button"
+          className="cc-button cc-button-primary cc-resume-editor-save"
+          disabled={saving}
+          onClick={save}
+        >
+          {saving
+            ? 'Saving...'
+            : 'Save Resume Information'}
+        </button>
+      </div>
     </section>
   );
 }

@@ -1,0 +1,1546 @@
+
+/* ==========================================
+   CareerConnect
+   US-25 - Recruiter Job Management Dashboard
+   ========================================== */
+
+.cc-mjp-page {
+  --mjp-primary: var(--color-primary, #2563eb);
+  --mjp-text: var(--color-text, #0f172a);
+  --mjp-muted: #475569;
+  --mjp-border: var(--color-border, #cbd5e1);
+  --mjp-surface: var(--color-surface, #ffffff);
+  --mjp-divider: #e2e8f0;
+  --mjp-danger: #b91c1c;
+
+  width: 100%;
+  max-width: 1200px;
+  min-width: 0;
+
+  margin: 0 auto;
+  padding: 32px 24px 48px;
+
+  color: var(--mjp-text);
+  box-sizing: border-box;
+}
+
+.cc-mjp-page *,
+.cc-mjp-page *::before,
+.cc-mjp-page *::after {
+  box-sizing: border-box;
+}
+
+.cc-mjp-page svg {
+  flex-shrink: 0;
+}
+
+/* ==========================================
+   Page Header
+   ========================================== */
+
+.cc-mjp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 20px;
+
+  margin-bottom: 28px;
+}
+
+.cc-mjp-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.cc-mjp-title {
+  margin: 0 0 8px;
+
+  color: var(--mjp-text);
+
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.6px;
+}
+
+.cc-mjp-subtitle {
+  margin: 0;
+
+  color: var(--mjp-muted);
+
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ==========================================
+   Buttons
+   ========================================== */
+
+.cc-mjp-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-height: 42px;
+  max-width: 100%;
+
+  margin: 0;
+  padding: 10px 16px;
+
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+
+  text-decoration: none;
+  text-align: center;
+
+  cursor: pointer;
+
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.cc-mjp-button-primary {
+  background: var(--mjp-primary);
+  border-color: var(--mjp-primary);
+  color: #ffffff;
+}
+
+.cc-mjp-button-primary:hover:not(:disabled) {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.cc-mjp-button-secondary {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+
+.cc-mjp-button-secondary:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #0f172a;
+  text-decoration: none;
+}
+
+.cc-mjp-button-danger {
+  background: #ffffff;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.cc-mjp-button-danger:hover:not(:disabled) {
+  background: #fef2f2;
+  border-color: #f87171;
+}
+
+.cc-mjp-button-applicants {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+}
+
+.cc-mjp-button-applicants:hover:not(:disabled),
+.cc-mjp-applicants-active {
+  background: #dbeafe;
+  border-color: #93c5fd;
+  color: #1e40af;
+}
+
+.cc-mjp-button:disabled,
+.cc-mjp-button[aria-disabled="true"] {
+  background: #e2e8f0;
+  border-color: #cbd5e1;
+  color: #475569;
+
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* ==========================================
+   Summary Statistics
+   ========================================== */
+
+.cc-mjp-stats {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+
+  gap: 18px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin-bottom: 24px;
+}
+
+.cc-mjp-stat-card {
+  display: flex;
+  align-items: center;
+
+  gap: 16px;
+
+  min-width: 0;
+  min-height: 110px;
+
+  padding: 20px;
+
+  background: var(--mjp-surface);
+
+  border: 1px solid var(--mjp-border);
+  border-radius: 12px;
+
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.035);
+}
+
+.cc-mjp-stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 48px;
+  height: 48px;
+
+  border-radius: 11px;
+}
+
+.cc-mjp-stat-blue {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.cc-mjp-stat-green {
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+.cc-mjp-stat-amber {
+  background: #fffbeb;
+  color: #a16207;
+}
+
+.cc-mjp-stat-info {
+  display: flex;
+  flex-direction: column;
+
+  gap: 5px;
+
+  min-width: 0;
+}
+
+.cc-mjp-stat-value {
+  color: var(--mjp-text);
+
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.2;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.cc-mjp-stat-label {
+  color: var(--mjp-muted);
+
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* ==========================================
+   Search and Filter Card
+   ========================================== */
+
+.cc-mjp-filter-card {
+  width: 100%;
+  min-width: 0;
+
+  margin-bottom: 22px;
+  padding: 16px 20px;
+
+  background: var(--mjp-surface);
+
+  border: 1px solid var(--mjp-border);
+  border-radius: 12px;
+
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.035);
+}
+
+.cc-mjp-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 16px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.cc-mjp-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 6px;
+
+  min-width: 0;
+}
+
+.cc-mjp-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  min-height: 40px;
+
+  margin: 0;
+  padding: 8px 12px;
+
+  background: transparent;
+  color: #475569;
+
+  border: 1px solid transparent;
+  border-radius: 7px;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+
+  cursor: pointer;
+}
+
+.cc-mjp-tab:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.cc-mjp-tab-active,
+.cc-mjp-tab-active:hover {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+}
+
+.cc-mjp-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 22px;
+  min-height: 22px;
+
+  padding: 2px 6px;
+
+  background: #e2e8f0;
+  color: #334155;
+
+  border-radius: 6px;
+
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.cc-mjp-tab-active .cc-mjp-tab-count {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+/* Search input */
+
+.cc-mjp-search {
+  display: flex;
+  align-items: center;
+
+  gap: 9px;
+
+  width: 260px;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 42px;
+
+  padding: 0 12px;
+
+  background: #ffffff;
+  color: #64748b;
+
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+
+.cc-mjp-search:focus-within {
+  border-color: #2563eb;
+
+  box-shadow:
+    0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.cc-mjp-search input {
+  flex: 1;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 10px 0;
+
+  background: transparent;
+  color: var(--mjp-text);
+
+  border: none;
+  outline: none;
+  box-shadow: none;
+
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cc-mjp-search input::placeholder {
+  color: #64748b;
+  opacity: 1;
+}
+
+.cc-mjp-results {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 8px;
+
+  margin-top: 14px;
+  padding-top: 14px;
+
+  border-top: 1px solid var(--mjp-divider);
+
+  color: var(--mjp-muted);
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.cc-mjp-reset {
+  padding: 4px 0;
+
+  background: transparent;
+  color: #1d4ed8;
+
+  border: none;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.cc-mjp-reset:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ==========================================
+   Job Posting Cards
+   ========================================== */
+
+.cc-mjp-list {
+  display: flex;
+  flex-direction: column;
+
+  gap: 18px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.cc-mjp-job-card {
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 22px;
+
+  background: var(--mjp-surface);
+
+  border: 1px solid var(--mjp-border);
+  border-radius: 12px;
+
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.cc-mjp-job-card:hover {
+  border-color: #b5c4d8;
+
+  box-shadow:
+    0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+.cc-mjp-job-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 16px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.cc-mjp-job-identity {
+  display: flex;
+  align-items: flex-start;
+
+  flex: 1;
+
+  gap: 14px;
+
+  min-width: 0;
+}
+
+.cc-mjp-job-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 48px;
+  height: 48px;
+
+  background: #eff6ff;
+  color: #2563eb;
+
+  border-radius: 10px;
+}
+
+.cc-mjp-job-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.cc-mjp-job-title {
+  margin: 0 0 10px;
+
+  color: var(--mjp-text);
+
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+.cc-mjp-job-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 8px 16px;
+
+  color: var(--mjp-muted);
+
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cc-mjp-job-meta > span {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 6px;
+
+  min-width: 0;
+
+  overflow-wrap: anywhere;
+}
+
+.cc-mjp-job-meta svg {
+  color: #64748b;
+}
+
+/* ==========================================
+   Job Type and Work Mode Badges
+   ========================================== */
+
+.cc-mjp-job-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 8px;
+
+  margin-top: 12px;
+}
+
+.cc-mjp-badge {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 4px 9px;
+
+  border: 1px solid transparent;
+  border-radius: 5px;
+
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.cc-mjp-badge-type {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+}
+
+.cc-mjp-badge-mode {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #166534;
+}
+
+/* ==========================================
+   Posting Status
+   ========================================== */
+
+.cc-mjp-status {
+  display: inline-flex;
+  align-items: center;
+
+  flex-shrink: 0;
+
+  gap: 7px;
+
+  min-height: 30px;
+
+  padding: 5px 11px;
+
+  border: 1px solid transparent;
+  border-radius: 20px;
+
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.cc-mjp-status-dot {
+  width: 7px;
+  height: 7px;
+
+  background: currentColor;
+  border-radius: 50%;
+}
+
+.cc-mjp-status-published {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #166534;
+}
+
+.cc-mjp-status-draft {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+
+.cc-mjp-status-other {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #475569;
+}
+
+/* ==========================================
+   Job Footer and Actions
+   ========================================== */
+
+.cc-mjp-job-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 16px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin-top: 20px;
+  padding-top: 18px;
+
+  border-top: 1px solid var(--mjp-divider);
+}
+
+.cc-mjp-job-footer-left,
+.cc-mjp-job-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+  min-width: 0;
+}
+
+.cc-mjp-job-actions {
+  margin-left: auto;
+  justify-content: flex-end;
+}
+
+.cc-mjp-date {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 7px;
+
+  color: var(--mjp-muted);
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.cc-mjp-date svg {
+  color: #64748b;
+}
+
+.cc-mjp-chevron {
+  display: inline-flex;
+
+  transition: transform 150ms ease;
+}
+
+.cc-mjp-chevron-open {
+  transform: rotate(180deg);
+}
+
+.cc-mjp-applicant-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 22px;
+  min-height: 22px;
+
+  padding: 2px 6px;
+
+  background: #dbeafe;
+  color: #1e40af;
+
+  border-radius: 6px;
+
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ==========================================
+   Applicants Panel
+   ========================================== */
+
+.cc-mjp-applicants {
+  width: 100%;
+  min-width: 0;
+
+  margin-top: 20px;
+  padding: 20px;
+
+  background: #f8fafc;
+
+  border: 1px solid #dbe3ee;
+  border-radius: 10px;
+}
+
+.cc-mjp-applicants[hidden] {
+  display: none;
+}
+
+.cc-mjp-applicants-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 14px;
+
+  margin-bottom: 18px;
+}
+
+.cc-mjp-applicants-heading {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  flex: 1;
+  min-width: 0;
+}
+
+.cc-mjp-applicants-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 42px;
+  height: 42px;
+
+  background: #dbeafe;
+  color: #1d4ed8;
+
+  border-radius: 9px;
+}
+
+.cc-mjp-applicants-heading h3 {
+  margin: 0 0 4px;
+
+  color: var(--mjp-text);
+
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.cc-mjp-applicants-heading p {
+  margin: 0;
+
+  color: var(--mjp-muted);
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.cc-mjp-applicants-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 10px;
+}
+
+.cc-mjp-candidate-total {
+  color: #475569;
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ==========================================
+   Candidate List
+   ========================================== */
+
+.cc-mjp-candidate-list {
+  display: flex;
+  flex-direction: column;
+
+  gap: 10px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.cc-mjp-candidate {
+  display: grid;
+  align-items: center;
+
+  grid-template-columns:
+    minmax(0, 1.5fr)
+    minmax(0, 0.8fr)
+    minmax(0, 1fr)
+    minmax(0, 1fr);
+
+  gap: 16px;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 16px;
+
+  background: #ffffff;
+
+  border: 1px solid #dbe3ee;
+  border-radius: 9px;
+}
+
+.cc-mjp-candidate-identity {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  min-width: 0;
+}
+
+.cc-mjp-candidate-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 40px;
+  height: 40px;
+
+  background: #e0e7ff;
+  color: #3730a3;
+
+  border-radius: 50%;
+
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cc-mjp-candidate-info {
+  display: flex;
+  flex-direction: column;
+
+  gap: 5px;
+
+  min-width: 0;
+}
+
+.cc-mjp-candidate-info strong {
+  color: var(--mjp-text);
+
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+.cc-mjp-candidate-info > span {
+  color: var(--mjp-muted);
+
+  font-size: 12px;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+.cc-mjp-candidate-detail,
+.cc-mjp-candidate-status {
+  display: flex;
+  flex-direction: column;
+
+  gap: 7px;
+
+  min-width: 0;
+
+  color: var(--mjp-text);
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.cc-mjp-detail-label {
+  color: #475569;
+
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.cc-mjp-resume-available {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 5px;
+
+  color: #166534;
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cc-mjp-resume-none {
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* ==========================================
+   Candidate Status Dropdown
+   ========================================== */
+
+.cc-mjp-status-select {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+
+  margin: 0;
+  padding: 8px 10px;
+
+  background: #ffffff;
+  color: #334155;
+
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+
+  cursor: pointer;
+}
+
+.cc-mjp-select-applied {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+}
+
+.cc-mjp-select-interview {
+  background: #f5f3ff;
+  border-color: #ddd6fe;
+  color: #6d28d9;
+}
+
+.cc-mjp-select-offered {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #166534;
+}
+
+.cc-mjp-select-rejected {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.cc-mjp-status-select option {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.cc-mjp-status-select:focus {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.cc-mjp-status-select:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.cc-mjp-updating {
+  color: #475569;
+  font-size: 11px;
+}
+
+/* ==========================================
+   Success and Error Messages
+   ========================================== */
+
+.cc-mjp-alert {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 10px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin-bottom: 20px;
+  padding: 14px 16px;
+
+  border: 1px solid transparent;
+  border-radius: 9px;
+
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.cc-mjp-alert > span {
+  flex: 1;
+  min-width: 0;
+
+  overflow-wrap: anywhere;
+}
+
+.cc-mjp-alert-success {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #166534;
+}
+
+.cc-mjp-alert-error {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+.cc-mjp-dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 28px;
+  height: 28px;
+
+  padding: 0;
+
+  background: transparent;
+  color: inherit;
+
+  border: none;
+  border-radius: 5px;
+
+  cursor: pointer;
+}
+
+.cc-mjp-dismiss:hover {
+  background: rgba(15, 23, 42, 0.06);
+}
+
+/* ==========================================
+   Empty, Error and Loading States
+   ========================================== */
+
+.cc-mjp-state,
+.cc-mjp-applicants-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 14px;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 44px 24px;
+
+  text-align: center;
+}
+
+.cc-mjp-state {
+  min-height: 280px;
+
+  background: var(--mjp-surface);
+
+  border: 1px solid var(--mjp-border);
+  border-radius: 12px;
+}
+
+.cc-mjp-applicants-state {
+  min-height: 170px;
+
+  padding: 24px 16px;
+
+  background: #ffffff;
+
+  border: 1px dashed #cbd5e1;
+  border-radius: 9px;
+}
+
+.cc-mjp-state-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 60px;
+  height: 60px;
+
+  background: #eff6ff;
+  color: #2563eb;
+
+  border-radius: 15px;
+}
+
+.cc-mjp-state-error {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.cc-mjp-state h2,
+.cc-mjp-applicants-state h4 {
+  margin: 0;
+
+  color: var(--mjp-text);
+
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.cc-mjp-applicants-state h4 {
+  font-size: 15px;
+}
+
+.cc-mjp-state p,
+.cc-mjp-applicants-state p {
+  max-width: 440px;
+
+  margin: 0;
+
+  color: var(--mjp-muted);
+
+  font-size: 13px;
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+.cc-mjp-spinner {
+  width: 30px;
+  height: 30px;
+
+  border: 3px solid #dbeafe;
+  border-top-color: #2563eb;
+  border-radius: 50%;
+
+  animation: cc-mjp-spin 0.8s linear infinite;
+}
+
+@keyframes cc-mjp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==========================================
+   Keyboard Accessibility
+   ========================================== */
+
+.cc-mjp-page button:focus-visible,
+.cc-mjp-page a:focus-visible,
+.cc-mjp-page select:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}
+
+/* ==========================================
+   Tablet
+   ========================================== */
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  .cc-mjp-page {
+    padding: 24px 20px 40px;
+  }
+
+  .cc-mjp-title {
+    font-size: 28px;
+  }
+
+  .cc-mjp-stats {
+    gap: 12px;
+  }
+
+  .cc-mjp-stat-card {
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .cc-mjp-stat-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .cc-mjp-stat-value {
+    font-size: 26px;
+  }
+
+  .cc-mjp-candidate {
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, 1fr);
+
+    gap: 16px;
+  }
+
+  .cc-mjp-candidate-identity {
+    grid-column: 1 / -1;
+  }
+
+  .cc-mjp-candidate-status {
+    grid-column: 1 / -1;
+  }
+
+  .cc-mjp-status-select {
+    max-width: 240px;
+  }
+}
+
+/* ==========================================
+   Mobile
+   ========================================== */
+
+@media (max-width: 767px) {
+  .cc-mjp-page {
+    padding: 20px 16px 32px;
+  }
+
+  .cc-mjp-header {
+    flex-direction: column;
+    align-items: stretch;
+
+    gap: 16px;
+
+    margin-bottom: 20px;
+  }
+
+  .cc-mjp-title {
+    font-size: 25px;
+  }
+
+  .cc-mjp-subtitle {
+    font-size: 13px;
+  }
+
+  .cc-mjp-header > .cc-mjp-button {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .cc-mjp-stats {
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 10px;
+
+    margin-bottom: 18px;
+  }
+
+  .cc-mjp-stat-card {
+    min-height: 84px;
+
+    gap: 14px;
+
+    padding: 14px 16px;
+  }
+
+  .cc-mjp-stat-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .cc-mjp-stat-value {
+    font-size: 25px;
+  }
+
+  .cc-mjp-filter-card {
+    padding: 14px;
+    margin-bottom: 18px;
+  }
+
+  .cc-mjp-filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+
+    gap: 14px;
+  }
+
+  .cc-mjp-tabs {
+    gap: 5px;
+  }
+
+  .cc-mjp-tab {
+    flex: 1 1 auto;
+
+    padding: 8px;
+
+    font-size: 12px;
+  }
+
+  .cc-mjp-search {
+    width: 100%;
+  }
+
+  .cc-mjp-search input {
+    font-size: 16px;
+  }
+
+  .cc-mjp-list {
+    gap: 14px;
+  }
+
+  .cc-mjp-job-card {
+    padding: 16px;
+  }
+
+  .cc-mjp-job-header {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .cc-mjp-job-identity {
+    flex-basis: 100%;
+    gap: 12px;
+  }
+
+  .cc-mjp-job-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .cc-mjp-job-title {
+    font-size: 16px;
+  }
+
+  .cc-mjp-job-meta {
+    font-size: 12px;
+    gap: 7px 12px;
+  }
+
+  .cc-mjp-status {
+    margin-left: 54px;
+  }
+
+  .cc-mjp-job-footer {
+    flex-direction: column;
+    align-items: stretch;
+
+    gap: 12px;
+
+    margin-top: 16px;
+    padding-top: 16px;
+  }
+
+  .cc-mjp-job-footer-left,
+  .cc-mjp-job-actions {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .cc-mjp-job-footer-left {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cc-mjp-job-actions {
+    justify-content: flex-start;
+  }
+
+  .cc-mjp-job-actions > .cc-mjp-button {
+    flex: 1 1 100px;
+  }
+
+  .cc-mjp-button {
+    min-height: 44px;
+  }
+
+  .cc-mjp-applicants {
+    margin-top: 16px;
+    padding: 14px;
+  }
+
+  .cc-mjp-applicants-header {
+    align-items: stretch;
+  }
+
+  .cc-mjp-applicants-heading {
+    flex-basis: 100%;
+    align-items: flex-start;
+  }
+
+  .cc-mjp-applicants-heading h3 {
+    font-size: 15px;
+  }
+
+  .cc-mjp-applicants-tools {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .cc-mjp-candidate {
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 14px;
+
+    padding: 14px;
+  }
+
+  .cc-mjp-candidate-identity {
+    padding-bottom: 12px;
+
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .cc-mjp-candidate-detail {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 8px;
+  }
+
+  .cc-mjp-status-select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .cc-mjp-state {
+    min-height: 240px;
+    padding: 30px 16px;
+  }
+}
+
+/* ==========================================
+   Small Mobile Screens
+   ========================================== */
+
+@media (max-width: 360px) {
+  .cc-mjp-page {
+    padding: 16px 12px 24px;
+  }
+
+  .cc-mjp-job-card {
+    padding: 14px;
+  }
+
+  .cc-mjp-job-actions > .cc-mjp-button {
+    flex: 1 1 100%;
+  }
+
+  .cc-mjp-applicants {
+    padding: 10px;
+  }
+
+  .cc-mjp-candidate {
+    padding: 12px;
+  }
+
+  .cc-mjp-status {
+    margin-left: 0;
+  }
+}
+
+/* ==========================================
+   Reduced Motion
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-mjp-spinner {
+    animation: none;
+  }
+
+  .cc-mjp-button,
+  .cc-mjp-job-card,
+  .cc-mjp-chevron {
+    transition: none;
+  }
+}

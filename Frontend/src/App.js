@@ -1,6 +1,14 @@
+
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate
+} from 'react-router-dom';
+
 import { AuthProvider } from './context/AuthContext';
+
 import Navbar from './components/Navbar';
 import Login from './components/Login';
 import Register from './components/Register';
@@ -14,19 +22,35 @@ import CompanyPage from './components/CompanyPage';
 import CompanyForm from './components/CompanyForm';
 import SavedJobs from './components/SavedJobs';
 import Messages from './components/Messages';
+
 import Profile from './pages/Profile';
 import ResumeManagement from './pages/ResumeManagement';
 import ApplicationAnalytics from './pages/ApplicationAnalytics';
+import ApplicationTracking from './pages/ApplicationTracking';
 
 export default function App() {
   return (
     <AuthProvider>
       <Router>
         <Navbar />
+
         <main>
           <Routes>
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
+
+            {/* Authentication */}
+
+            <Route
+              path="/login"
+              element={<Login />}
+            />
+
+            <Route
+              path="/register"
+              element={<Register />}
+            />
+
+            {/* Dashboard */}
+
             <Route
               path="/dashboard"
               element={
@@ -35,6 +59,9 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
+
+            {/* Job Listings */}
+
             <Route
               path="/jobs"
               element={
@@ -43,6 +70,9 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
+
+            {/* Application Analytics */}
+
             <Route
               path="/application-analytics"
               element={
@@ -52,6 +82,19 @@ export default function App() {
               }
             />
 
+            {/* Application Status Tracking */}
+
+            <Route
+              path="/application-tracking"
+              element={
+                <ProtectedRoute allowedRoles={['Job Seeker']}>
+                  <ApplicationTracking />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Saved Jobs */}
+
             <Route
               path="/saved-jobs"
               element={
@@ -60,6 +103,9 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
+
+            {/* Companies */}
+
             <Route
               path="/companies"
               element={
@@ -68,6 +114,7 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
+
             <Route
               path="/companies/:id"
               element={
@@ -76,14 +123,23 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
+
+            {/* Recruiter Company Management */}
+
             <Route
               path="/recruiter/company"
               element={
-                <ProtectedRoute allowedRoles={['Recruiter']} allowWithoutCompany>
+                <ProtectedRoute
+                  allowedRoles={['Recruiter']}
+                  allowWithoutCompany
+                >
                   <CompanyForm />
                 </ProtectedRoute>
               }
             />
+
+            {/* Recruiter Job Management */}
+
             <Route
               path="/recruiter/jobs"
               element={
@@ -92,6 +148,7 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
+
             <Route
               path="/recruiter/jobs/new"
               element={
@@ -100,6 +157,7 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
+
             <Route
               path="/recruiter/jobs/:id/edit"
               element={
@@ -108,6 +166,8 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
+
+            {/* Resume Management */}
 
             <Route
               path="/resume-management"
@@ -118,7 +178,18 @@ export default function App() {
               }
             />
 
-            <Route path="/messages" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
+            {/* Messages */}
+
+            <Route
+              path="/messages"
+              element={
+                <ProtectedRoute>
+                  <Messages />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* User Profile */}
 
             <Route
               path="/profile"
@@ -129,7 +200,13 @@ export default function App() {
               }
             />
 
-            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+            {/* Default Route */}
+
+            <Route
+              path="*"
+              element={<Navigate to="/dashboard" replace />}
+            />
+
           </Routes>
         </main>
       </Router>
