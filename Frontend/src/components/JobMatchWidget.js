@@ -1,39 +1,75 @@
-import React, { useState, useEffect } from 'react';
+
+import React, {
+  useState,
+  useEffect
+} from 'react';
+
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { fetchJobMatch } from '../services/jobMatchService';
-import CompatibilityProgressBadge from './CompatibilityProgressBadge';
-import SkillGapAnalysisPanel from './SkillGapAnalysisPanel';
+
+import {
+  fetchJobMatch
+} from '../services/jobMatchService';
+
+import CompatibilityProgressBadge
+  from './CompatibilityProgressBadge';
+
+import SkillGapAnalysisPanel
+  from './SkillGapAnalysisPanel';
 
 /**
- * JobMatchWidget (Task 9.3)
- * Self-contained widget that fetches and displays the 0-100% compatibility badge
- * and 2-3 bullet skill gap analysis for a job posting.
+ * JobMatchWidget - Task 9.3
+ *
+ * Displays compatibility score and
+ * skill gap analysis.
  */
 export default function JobMatchWidget({ jobId }) {
   const { user, token } = useAuth();
+
   const [match, setMatch] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [missingProfile, setMissingProfile] = useState(false);
-  const [expanded, setExpanded] = useState(false);
 
-  const isJobSeeker = !user || user.role === 'Job Seeker';
+  const [missingProfile, setMissingProfile] =
+    useState(false);
+
+  const [expanded, setExpanded] =
+    useState(false);
+
+  const isJobSeeker =
+    !user || user.role === 'Job Seeker';
 
   useEffect(() => {
     let isMounted = true;
 
     async function loadMatch() {
-      if (!jobId || !token || !isJobSeeker) return;
+      if (!jobId || !token || !isJobSeeker) {
+        return;
+      }
+
       setLoading(true);
       setMissingProfile(false);
+      setMatch(null);
+      setExpanded(false);
 
       try {
-        const res = await fetchJobMatch(jobId, token);
-        if (isMounted && res && res.match) {
+        const res = await fetchJobMatch(
+          jobId,
+          token
+        );
+
+        if (
+          isMounted &&
+          res &&
+          res.match
+        ) {
           setMatch(res.match);
         }
       } catch (err) {
-        if (isMounted && err && err.status === 400) {
+        if (
+          isMounted &&
+          err &&
+          err.status === 400
+        ) {
           setMissingProfile(true);
         }
       } finally {
@@ -48,6 +84,7 @@ export default function JobMatchWidget({ jobId }) {
     return () => {
       isMounted = false;
     };
+
   }, [jobId, token, isJobSeeker]);
 
   if (!isJobSeeker) {
@@ -56,41 +93,80 @@ export default function JobMatchWidget({ jobId }) {
 
   if (missingProfile) {
     return (
-      <div
-        style={{
-          display: 'inline-block',
-          padding: '0.4rem 0.7rem',
-          borderRadius: '6px',
-          backgroundColor: '#f1f5f9',
-          border: '1px solid #cbd5e1',
-          fontSize: '0.78rem',
-          color: '#475569'
-        }}
-      >
-        <Link to="/dashboard" style={{ color: '#2563eb', fontWeight: '600', textDecoration: 'none' }}>
-          Upload Resume
-        </Link>{' '}
-        for AI Match %
+      <div className="cc-jc-match-widget">
+
+        <div className="cc-jc-match-summary">
+
+          <div className="cc-jc-match-missing">
+
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M6 3h8l5 5v13H6z" />
+              <path d="M14 3v6h5" />
+              <path d="M9 14h7M9 17h7" />
+            </svg>
+
+            <div>
+              <Link to="/dashboard">
+                Upload Resume
+              </Link>
+
+              <span>
+                Get your AI compatibility score.
+              </span>
+            </div>
+
+          </div>
+
+        </div>
+
       </div>
     );
   }
 
   return (
-    <div>
-      <CompatibilityProgressBadge
-        score={match ? match.matchScore : undefined}
-        loading={loading}
-        expanded={expanded}
-        onToggleDetails={match ? () => setExpanded((prev) => !prev) : undefined}
-      />
+    <div className="cc-jc-match-widget">
+
+      <div className="cc-jc-match-summary">
+
+        <CompatibilityProgressBadge
+          score={
+            match
+              ? match.matchScore
+              : undefined
+          }
+          loading={loading}
+          expanded={expanded}
+          onToggleDetails={
+            match
+              ? () => setExpanded(prev => !prev)
+              : undefined
+          }
+        />
+
+      </div>
 
       {expanded && match && (
-        <SkillGapAnalysisPanel
-          summaryBullets={match.summaryBullets}
-          matchedSkills={match.matchedSkills}
-          missingSkills={match.missingSkills}
-        />
+        <div className="cc-jc-match-details">
+
+          <SkillGapAnalysisPanel
+            summaryBullets={match.summaryBullets}
+            matchedSkills={match.matchedSkills}
+            missingSkills={match.missingSkills}
+          />
+
+        </div>
       )}
+
     </div>
   );
 }

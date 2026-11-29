@@ -1,0 +1,746 @@
+
+/* =========================================
+   US-25 - Application Status Tracking
+   CareerConnect UI Consistency
+   ========================================= */
+
+.cc-application-tracker {
+  --tracker-primary: var(--color-primary, #2563eb);
+  --tracker-text: var(--color-text, #0f172a);
+  --tracker-muted: var(--color-text-muted, #475569);
+  --tracker-border: var(--color-border, #cbd5e1);
+  --tracker-surface: var(--color-surface, #ffffff);
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  color: var(--tracker-text);
+  font-family: inherit;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+}
+
+.cc-application-tracker *,
+.cc-application-tracker *::before,
+.cc-application-tracker *::after {
+  box-sizing: border-box;
+}
+
+.cc-tracker-icon {
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+/* =========================================
+   Page header
+   ========================================= */
+
+.cc-tracker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding-bottom: 24px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--tracker-border);
+}
+
+.cc-tracker-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.cc-tracker-heading-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 54px;
+  height: 54px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-radius: 12px;
+}
+
+.cc-tracker-heading h1 {
+  margin: 0 0 4px;
+  color: var(--tracker-text);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.cc-tracker-heading p {
+  margin: 0;
+  color: var(--tracker-muted);
+  font-size: 0.875rem;
+}
+
+/* =========================================
+   Refresh button
+   ========================================= */
+
+.cc-tracker-refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 9px 16px;
+  margin: 0;
+  background: var(--tracker-surface);
+  color: #334155;
+  border: 1px solid var(--tracker-border);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.cc-tracker-refresh:hover:not(:disabled) {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.cc-tracker-refresh:disabled {
+  background: #f1f5f9;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.cc-tracker-refresh-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cc-tracker-refresh-icon.is-spinning {
+  animation: cc-tracker-spin 1s linear infinite;
+}
+
+/* =========================================
+   Application statistics
+   ========================================= */
+
+.cc-tracker-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.cc-tracker-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 110px;
+  padding: 18px;
+  border: 1px solid;
+  border-radius: 10px;
+}
+
+.cc-tracker-stat-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.cc-tracker-stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.cc-tracker-stat-total {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+
+.cc-tracker-stat-applied {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1e40af;
+}
+
+.cc-tracker-stat-interview {
+  background: #f5f3ff;
+  border-color: #ddd6fe;
+  color: #5b21b6;
+}
+
+.cc-tracker-stat-offered {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #166534;
+}
+
+.cc-tracker-stat-rejected {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+/* =========================================
+   Applications list header
+   ========================================= */
+
+.cc-tracker-list-section {
+  width: 100%;
+  min-width: 0;
+}
+
+.cc-tracker-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.cc-tracker-list-header h2 {
+  margin: 0 0 4px;
+  color: var(--tracker-text);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.cc-tracker-list-header p {
+  margin: 0;
+  color: var(--tracker-muted);
+  font-size: 0.875rem;
+}
+
+.cc-tracker-count {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* =========================================
+   Desktop table
+   ========================================= */
+
+.cc-tracker-table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid var(--tracker-border);
+  border-radius: 10px;
+}
+
+.cc-tracker-table {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+  background: var(--tracker-surface);
+  font-size: 0.875rem;
+}
+
+.cc-tracker-table thead {
+  background: #f8fafc;
+}
+
+.cc-tracker-table th {
+  padding: 14px 16px;
+  color: #475569;
+  border: 0;
+  border-bottom: 1px solid var(--tracker-border);
+  text-align: left;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.cc-tracker-table th:nth-child(1) {
+  width: 32%;
+}
+
+.cc-tracker-table th:nth-child(2) {
+  width: 25%;
+}
+
+.cc-tracker-table th:nth-child(3) {
+  width: 25%;
+}
+
+.cc-tracker-table th:nth-child(4) {
+  width: 18%;
+}
+
+.cc-tracker-table td {
+  padding: 18px 16px;
+  color: #334155;
+  border: 0;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.cc-tracker-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.cc-tracker-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.cc-tracker-job-title {
+  color: var(--tracker-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.cc-tracker-company {
+  color: var(--tracker-muted);
+}
+
+.cc-tracker-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #475569;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.cc-tracker-date svg {
+  color: #64748b;
+}
+
+/* =========================================
+   Application status badges
+   ========================================= */
+
+.cc-tracker-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 5px 10px;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.cc-tracker-status-dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+}
+
+.cc-tracker-status-applied {
+  background: #dbeafe;
+  color: #1e40af;
+  border-color: #93c5fd;
+}
+
+.cc-tracker-status-interview {
+  background: #ede9fe;
+  color: #5b21b6;
+  border-color: #c4b5fd;
+}
+
+.cc-tracker-status-offered {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+
+.cc-tracker-status-rejected {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+
+.cc-tracker-status-unknown {
+  background: #f1f5f9;
+  color: #374151;
+  border-color: #cbd5e1;
+}
+
+/* =========================================
+   Empty state
+   ========================================= */
+
+.cc-tracker-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 260px;
+  padding: 32px 20px;
+  background: #f8fafc;
+  border: 1px dashed var(--tracker-border);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.cc-tracker-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  background: #e2e8f0;
+  color: #475569;
+  border-radius: 16px;
+}
+
+.cc-tracker-empty h3 {
+  margin: 4px 0 0;
+  color: var(--tracker-text);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.cc-tracker-empty p {
+  max-width: 420px;
+  margin: 0;
+  color: var(--tracker-muted);
+  font-size: 0.875rem;
+}
+
+.cc-tracker-browse {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 10px 20px;
+  margin-top: 8px;
+  background: var(--tracker-primary);
+  color: #ffffff;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+
+.cc-tracker-browse:hover {
+  background: #1d4ed8;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+/* =========================================
+   Loading state
+   ========================================= */
+
+.cc-tracker-loading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  background: #eff6ff;
+  color: #1e40af;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+}
+
+.cc-tracker-loading strong {
+  font-size: 0.9375rem;
+}
+
+.cc-tracker-loading p {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+}
+
+.cc-tracker-spinner {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border: 3px solid #bfdbfe;
+  border-top-color: #2563eb;
+  border-radius: 50%;
+  animation: cc-tracker-spin 0.8s linear infinite;
+}
+
+@keyframes cc-tracker-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================
+   Error state
+   ========================================= */
+
+.cc-tracker-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px;
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+}
+
+.cc-tracker-error-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.cc-tracker-error-content strong {
+  font-size: 0.9375rem;
+}
+
+.cc-tracker-error-content p {
+  margin: 4px 0 12px;
+  font-size: 0.875rem;
+}
+
+.cc-tracker-retry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  background: #ffffff;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cc-tracker-retry:hover {
+  background: #fee2e2;
+}
+
+/* =========================================
+   Accessibility
+   ========================================= */
+
+.cc-application-tracker button:focus-visible,
+.cc-application-tracker a:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}
+
+/* =========================================
+   Mobile application cards
+   ========================================= */
+
+.cc-tracker-mobile-list {
+  display: none;
+}
+
+.cc-tracker-mobile-card {
+  min-width: 0;
+  padding: 16px;
+  background: var(--tracker-surface);
+  border: 1px solid var(--tracker-border);
+  border-radius: 10px;
+}
+
+.cc-tracker-mobile-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.cc-tracker-mobile-identity {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+.cc-tracker-mobile-header h3 {
+  margin: 0 0 4px;
+  color: var(--tracker-text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.cc-tracker-mobile-header p {
+  margin: 0;
+  color: var(--tracker-muted);
+  font-size: 0.8125rem;
+}
+
+.cc-tracker-mobile-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 12px;
+  margin-top: 14px;
+  border-top: 1px solid #e2e8f0;
+  color: var(--tracker-muted);
+  font-size: 0.8125rem;
+}
+
+/* =========================================
+   Tablet responsive
+   ========================================= */
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  .cc-tracker-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .cc-tracker-stat {
+    padding: 14px;
+  }
+
+  .cc-tracker-table th,
+  .cc-tracker-table td {
+    padding: 12px 10px;
+  }
+
+  .cc-tracker-heading h1 {
+    font-size: 1.375rem;
+  }
+}
+
+/* =========================================
+   Mobile responsive
+   ========================================= */
+
+@media (max-width: 767px) {
+  .cc-tracker-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+  }
+
+  .cc-tracker-heading {
+    flex: 1 1 auto;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .cc-tracker-heading-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .cc-tracker-heading h1 {
+    font-size: 1.125rem;
+  }
+
+  .cc-tracker-heading p {
+    font-size: 0.8125rem;
+  }
+
+  .cc-tracker-refresh {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .cc-tracker-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .cc-tracker-stat-total {
+    grid-column: 1 / -1;
+  }
+
+  .cc-tracker-stat {
+    min-height: 96px;
+    padding: 14px;
+    gap: 8px;
+  }
+
+  .cc-tracker-stat-header {
+    font-size: 0.75rem;
+  }
+
+  .cc-tracker-stat-value {
+    font-size: 1.75rem;
+  }
+
+  .cc-tracker-table-wrapper {
+    display: none;
+  }
+
+  .cc-tracker-mobile-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .cc-tracker-list-header {
+    align-items: flex-start;
+  }
+
+  .cc-tracker-empty {
+    min-height: 220px;
+    padding: 24px 16px;
+  }
+
+  .cc-tracker-browse {
+    width: 100%;
+  }
+
+  .cc-tracker-loading {
+    padding: 16px;
+  }
+
+  .cc-tracker-error {
+    padding: 14px;
+  }
+}
+
+/* =========================================
+   Reduced motion
+   ========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-application-tracker *,
+  .cc-application-tracker *::before,
+  .cc-application-tracker *::after {
+    animation: none;
+    transition: none;
+  }
+}

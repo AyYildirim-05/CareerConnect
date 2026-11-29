@@ -1,8 +1,8 @@
-
 import React, { useEffect, useState } from 'react';
 import { getProfile, updateProfile } from '../services/profileService';
 import ResumeProfileEditor from '../components/ResumeProfileEditor';
 import ProfileResumeManager from '../components/ProfileResumeManager';
+import './Profile.css';
 
 const emptyProfile = {
   firstName: '',
@@ -13,10 +13,10 @@ const emptyProfile = {
 };
 
 const profileFields = [
-  ['firstName', 'First Name'],
-  ['lastName', 'Last Name'],
-  ['phone', 'Phone Number'],
-  ['headline', 'Professional Headline']
+  ['firstName', 'First Name', 'given-name'],
+  ['lastName', 'Last Name', 'family-name'],
+  ['phone', 'Phone Number', 'tel'],
+  ['headline', 'Professional Headline', 'off']
 ];
 
 export default function Profile() {
@@ -56,11 +56,12 @@ export default function Profile() {
       ...prev,
       [name]: value
     }));
+
+    setMessage('');
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
-
     setSaving(true);
     setMessage('');
     setError('');
@@ -75,119 +76,155 @@ export default function Profile() {
     }
   }
 
-  if (loading) {
-    return (
-      <main className="cc-page">
-        <p role="status">Loading your profile...</p>
-      </main>
-    );
-  }
+  const initials = (
+    `${profile.firstName.charAt(0)}${profile.lastName.charAt(0)}`
+  ).toUpperCase();
 
   return (
-    <main className="cc-page cc-profile-page">
-      <header className="cc-profile-header">
-        <h1 className="cc-page-title">My Profile</h1>
-        <p className="cc-muted">
-          Manage your Job Seeker information and resume.
-        </p>
-      </header>
+    <div className="cc-page cc-profile-page">
+      <div className="cc-profile-layout">
 
-      <section
-        className="cc-card cc-section"
-        aria-labelledby="personal-profile-heading"
-      >
-        <h2
-          id="personal-profile-heading"
-          className="cc-card-title"
-        >
-          Personal Profile
-        </h2>
-
-        <p className="cc-muted cc-profile-description">
-          Update your contact information and professional details.
-        </p>
-
-        {error && (
-          <p role="alert" className="cc-alert cc-alert-error">
-            {error}
-          </p>
-        )}
-
-        {message && (
-          <p role="status" className="cc-alert cc-alert-success">
-            {message}
-          </p>
-        )}
-
-        <form onSubmit={handleSubmit}>
-          <div className="cc-profile-grid">
-            {profileFields.map(([name, label]) => (
-              <div className="cc-form-group" key={name}>
-                <label className="cc-label" htmlFor={name}>
-                  {label}
-                </label>
-
-                <input
-                  className="cc-input"
-                  id={name}
-                  name={name}
-                  type={name === 'phone' ? 'tel' : 'text'}
-                  autoComplete={
-                    name === 'firstName'
-                      ? 'given-name'
-                      : name === 'lastName'
-                      ? 'family-name'
-                      : name === 'phone'
-                      ? 'tel'
-                      : 'off'
-                  }
-                  value={profile[name]}
-                  onChange={handleChange}
-                />
-              </div>
-            ))}
+        <header className="cc-profile-header">
+          <div className="cc-profile-avatar">
+            {initials || (
+              <svg
+                width="28"
+                height="28"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
+              </svg>
+            )}
           </div>
 
-          <div className="cc-form-group">
-            <label className="cc-label" htmlFor="bio">
-              About Me
-            </label>
-
-            <textarea
-              className="cc-textarea"
-              id="bio"
-              name="bio"
-              value={profile.bio}
-              onChange={handleChange}
-              rows={5}
-            />
+          <div className="cc-profile-heading">
+            <h1>My Profile</h1>
+            <p>Manage your professional information and resume.</p>
           </div>
 
-          <div className="cc-profile-actions">
-            <button
-              type="submit"
-              className="cc-button cc-button-primary"
-              disabled={saving}
+          <span className="cc-profile-role">
+            Job Seeker
+          </span>
+        </header>
+
+        {loading ? (
+          <div className="cc-profile-panel" role="status">
+            Loading your profile...
+          </div>
+        ) : (
+          <>
+            <section
+              className="cc-profile-panel"
+              aria-labelledby="personal-profile-heading"
             >
-              {saving ? 'Saving...' : 'Save Changes'}
-            </button>
-          </div>
-        </form>
-      </section>
+              <header className="cc-profile-panel-header">
+                <div className="cc-profile-section-icon">
+                  <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
+                  </svg>
+                </div>
 
-      <section
-        className="cc-card cc-section"
-        aria-label="PDF Resume Management"
-      >
-        <ProfileResumeManager />
-      </section>
+                <div>
+                  <h2 id="personal-profile-heading">
+                    Personal Profile
+                  </h2>
+                  <p>Update your contact and professional details.</p>
+                </div>
+              </header>
 
-      <section
-        className="cc-card cc-section"
-        aria-label="Resume Information Editor"
-      >
-        <ResumeProfileEditor />
-      </section>
-    </main>
+              {error && (
+                <p role="alert" className="cc-alert cc-alert-error">
+                  {error}
+                </p>
+              )}
+
+              {message && (
+                <p role="status" className="cc-alert cc-alert-success">
+                  {message}
+                </p>
+              )}
+
+              <form onSubmit={handleSubmit}>
+                <div className="cc-profile-grid">
+                  {profileFields.map(([name, label, autocomplete]) => (
+                    <div className="cc-form-group" key={name}>
+                      <label className="cc-label" htmlFor={name}>
+                        {label}
+                      </label>
+
+                      <input
+                        className="cc-input"
+                        id={name}
+                        name={name}
+                        type={name === 'phone' ? 'tel' : 'text'}
+                        autoComplete={autocomplete}
+                        value={profile[name]}
+                        onChange={handleChange}
+                        disabled={saving}
+                      />
+                    </div>
+                  ))}
+                </div>
+
+                <div className="cc-form-group cc-profile-bio">
+                  <label className="cc-label" htmlFor="bio">
+                    About Me
+                  </label>
+
+                  <textarea
+                    className="cc-textarea"
+                    id="bio"
+                    name="bio"
+                    value={profile.bio}
+                    onChange={handleChange}
+                    rows={4}
+                    disabled={saving}
+                    placeholder="Tell employers about yourself..."
+                  />
+                </div>
+
+                <div className="cc-profile-actions">
+                  <button
+                    type="submit"
+                    className="cc-profile-primary-button"
+                    disabled={saving}
+                  >
+                    {saving ? 'Saving...' : 'Save Changes'}
+                  </button>
+                </div>
+              </form>
+            </section>
+
+            <section
+              className="cc-profile-panel cc-profile-pdf-panel"
+              aria-label="PDF Resume Management"
+            >
+              <ProfileResumeManager />
+            </section>
+
+            <section
+              className="cc-profile-panel cc-profile-editor-panel"
+              aria-label="Resume Information"
+            >
+              <ResumeProfileEditor />
+            </section>
+          </>
+        )}
+      </div>
+    </div>
   );
 }

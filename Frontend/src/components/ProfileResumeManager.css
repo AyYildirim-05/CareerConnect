@@ -1,0 +1,388 @@
+
+/* ==========================================
+   Modern PDF Resume Management
+   ========================================== */
+
+.cc-profile-resume-manager {
+  --prm-primary: var(--color-primary, #2563eb);
+  --prm-text: var(--color-text, #0f172a);
+  --prm-muted: var(--color-text-muted, #475569);
+  --prm-border: var(--color-border, #cbd5e1);
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--prm-text);
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.cc-profile-resume-manager *,
+.cc-profile-resume-manager *::before,
+.cc-profile-resume-manager *::after {
+  box-sizing: border-box;
+}
+
+/* Header */
+
+.cc-prm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 0 0 22px;
+  padding: 0 0 18px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.cc-prm-heading {
+  display: flex;
+  align-items: center;
+  flex: 1 1 260px;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cc-prm-heading > div:last-child {
+  min-width: 0;
+}
+
+.cc-prm-heading-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-radius: 9px;
+}
+
+.cc-prm-header h2 {
+  margin: 0 0 4px;
+  color: var(--prm-text);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.cc-prm-description {
+  margin: 0;
+  color: var(--prm-muted);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+/* Upload status */
+
+.cc-prm-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.cc-prm-status-empty {
+  background: #f1f5f9;
+  color: #475569;
+  border-color: #e2e8f0;
+}
+
+.cc-prm-status-uploaded {
+  background: #f0fdf4;
+  color: #166534;
+  border-color: #bbf7d0;
+}
+
+/* Upload area */
+
+.cc-prm-upload-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 26px 20px;
+  background: #f8fafc;
+  border: 1.5px dashed #94a3b8;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.cc-prm-upload-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  margin-bottom: 4px;
+  background: #e0edff;
+  color: #1d4ed8;
+  border-radius: 12px;
+}
+
+.cc-prm-upload-zone h3 {
+  margin: 0;
+  color: var(--prm-text);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.cc-prm-upload-zone p {
+  margin: 0 0 6px;
+  color: var(--prm-muted);
+  font-size: 0.8125rem;
+}
+
+.cc-prm-hidden-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Shared buttons */
+
+.cc-prm-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  max-width: 100%;
+  margin: 0;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.cc-prm-button svg {
+  flex-shrink: 0;
+}
+
+.cc-prm-choose {
+  background: #ffffff;
+  color: #1d4ed8;
+  border-color: #bfdbfe;
+}
+
+.cc-prm-choose:hover:not(:disabled) {
+  background: #eff6ff;
+  border-color: #93c5fd;
+}
+
+.cc-prm-primary {
+  background: var(--prm-primary);
+  color: #ffffff;
+  border-color: var(--prm-primary);
+}
+
+.cc-prm-primary:hover:not(:disabled) {
+  background: #1e40af;
+  border-color: #1e40af;
+}
+
+.cc-prm-secondary {
+  background: #ffffff;
+  color: #334155;
+  border-color: var(--prm-border);
+}
+
+.cc-prm-secondary:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+
+.cc-prm-danger {
+  background: #ffffff;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+.cc-prm-danger:hover:not(:disabled) {
+  background: #fef2f2;
+}
+
+.cc-prm-button:disabled {
+  background: #f1f5f9;
+  color: #64748b;
+  border-color: #e2e8f0;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+/* Selected file */
+
+.cc-prm-selected-file {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  margin-top: 14px;
+  padding: 12px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+}
+
+.cc-prm-selected-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  border-radius: 7px;
+}
+
+.cc-prm-selected-details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cc-prm-selected-details strong {
+  color: #1e40af;
+  font-size: 0.875rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cc-prm-selected-details span {
+  color: #475569;
+  font-size: 0.75rem;
+}
+
+.cc-prm-clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  color: #475569;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.cc-prm-clear:hover:not(:disabled) {
+  background: #dbeafe;
+}
+
+.cc-prm-clear:disabled {
+  cursor: not-allowed;
+}
+
+/* Bottom action bar */
+
+.cc-prm-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.cc-prm-secondary-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Feedback and accessibility */
+
+.cc-profile-resume-manager .cc-alert {
+  margin: 0 0 16px;
+}
+
+.cc-profile-resume-manager button:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Mobile */
+
+@media (max-width: 767px) {
+  .cc-prm-header {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .cc-prm-heading {
+    flex: 1 1 100%;
+  }
+
+  .cc-prm-upload-zone {
+    padding: 22px 12px;
+  }
+
+  .cc-prm-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .cc-prm-secondary-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .cc-prm-footer .cc-prm-button {
+    width: 100%;
+    padding: 10px 8px;
+    font-size: 0.8125rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .cc-prm-secondary-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-profile-resume-manager * {
+    transition: none;
+    animation: none;
+  }
+}

@@ -1,8 +1,7 @@
 
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import ApplicationTracker from './ApplicationTracker';
 
 const seekerTools = [
   {
@@ -32,8 +31,8 @@ const seekerTools = [
   },
   {
     title: 'Application Status Tracking',
-    description: 'Track your job applications.',
-    path: '#application-tracker'
+    description: 'Track and manage your job applications.',
+    path: '/application-tracking'
   },
 
   {
@@ -51,20 +50,15 @@ const seekerTools = [
 export default function Dashboard() {
   const { user, company } = useAuth();
 
-  const [showTracker, setShowTracker] = useState(false);
-
   if (!user) return null;
 
   const isSeeker = user.role === 'Job Seeker';
-
-  const handleTrackerToggle = () => {
-    setShowTracker(prev => !prev);
-  };
 
   return (
     <div className="cc-container cc-dashboard">
 
       {/* Dashboard header */}
+
       <header className="cc-dashboard-header">
         <div>
           <h1>Welcome, {user.email}</h1>
@@ -80,6 +74,7 @@ export default function Dashboard() {
       </header>
 
       {/* Dashboard tools */}
+
       <section aria-labelledby="dashboard-tools-heading">
         <h2 id="dashboard-tools-heading">
           {isSeeker ? 'Job Seeker Tools' : 'Recruiter Tools'}
@@ -87,43 +82,18 @@ export default function Dashboard() {
 
         {isSeeker ? (
           <div className="cc-grid">
-            {seekerTools.map(tool => {
-              const isTracker =
-                tool.path === '#application-tracker';
 
-              if (isTracker) {
-                return (
-                  <button
-                    key={tool.title}
-                    type="button"
-                    className={
-                      `cc-tool-card cc-tracker-toggle${
-                        showTracker
-                          ? ' cc-tracker-toggle-active'
-                          : ''
-                      }`
-                    }
-                    onClick={handleTrackerToggle}
-                    aria-expanded={showTracker}
-                    aria-controls="application-tracker"
-                  >
-                    <h3>{tool.title}</h3>
-                    <p>{tool.description}</p>
-                  </button>
-                );
-              }
+            {seekerTools.map(tool => (
+              <Link
+                key={tool.title}
+                to={tool.path}
+                className="cc-tool-card"
+              >
+                <h3>{tool.title}</h3>
+                <p>{tool.description}</p>
+              </Link>
+            ))}
 
-              return (
-                <Link
-                  key={tool.title}
-                  to={tool.path}
-                  className="cc-tool-card"
-                >
-                  <h3>{tool.title}</h3>
-                  <p>{tool.description}</p>
-                </Link>
-              );
-            })}
           </div>
         ) : (
           <div className="cc-grid">
@@ -178,18 +148,6 @@ export default function Dashboard() {
           </div>
         )}
       </section>
-
-      {/* Application Status Tracking:
-          Visible only when the user clicks its card */}
-      {isSeeker && showTracker && (
-        <section
-          id="application-tracker"
-          className="cc-dashboard-tracker cc-card"
-          aria-label="Application Status Tracking"
-        >
-          <ApplicationTracker />
-        </section>
-      )}
 
     </div>
   );

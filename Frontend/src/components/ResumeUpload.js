@@ -9,6 +9,7 @@ import {
 } from '../services/resumeService';
 
 import './ResumeUpload.css';
+import './ResumeUploadClean.css';
 
 function ResumeUpload() {
   const { user, token } = useAuth();
@@ -770,11 +771,9 @@ function ResumeUpload() {
   };
 
   return (
-    <div className="resume-container">
-      <h2 className="resume-header-title">Resume Management & Parsing</h2>
+    <div className="resume-container cc-resume-clean">
       <p className="resume-subtitle">
-        Upload your resume in PDF format or JSON format. You can manually edit, add, or remove any field
-        over the parsed data, and all modifications sync directly to your profile in Firebase.
+        Upload your resume in PDF or JSON format. Review, edit, and save your profile information.
       </p>
 
       {/* Upload Controls Box */}
