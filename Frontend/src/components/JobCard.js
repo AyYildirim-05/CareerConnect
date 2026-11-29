@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Link } from 'react-router-dom';
 import JobMatchWidget from './JobMatchWidget';
@@ -14,29 +13,40 @@ function JobIcon({ name, size = 18 }) {
         <path d="M3 13h18" />
       </>
     ),
+
     location: (
       <>
         <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" />
         <circle cx="12" cy="10" r="2.5" />
       </>
     ),
+
     calendar: (
       <>
         <rect x="3" y="5" width="18" height="16" rx="2" />
         <path d="M16 3v4M8 3v4M3 10h18" />
       </>
     ),
+
     description: (
       <>
         <path d="M6 3h8l5 5v13H6z" />
         <path d="M14 3v6h5M9 13h7M9 17h7" />
       </>
     ),
+
     requirements: (
       <>
         <path d="m3 6 2 2 4-4M11 6h10" />
         <path d="m3 12 2 2 4-4M11 12h10" />
         <path d="m3 18 2 2 4-4M11 18h10" />
+      </>
+    ),
+
+    clock: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
       </>
     )
   };
@@ -58,30 +68,54 @@ function JobIcon({ name, size = 18 }) {
   );
 }
 
+function parseDate(value) {
+  if (!value) return null;
+
+  const date = new Date(value);
+
+  return Number.isNaN(date.getTime())
+    ? null
+    : date;
+}
+
+function formatDate(date) {
+  if (!date) return 'Date unavailable';
+
+  return date.toLocaleDateString('en-CA', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric'
+  });
+}
+
 /**
  * US-25: Standardized job posting card.
  *
- * Supports optional Apply and Save actions.
- * Compatible with Job Listings and Company Pages.
+ * Preserves:
+ * - Apply and Save actions
+ * - AI Match and Skill Gap Analysis
+ * - Mock Interview
+ * - Application Deadline from main
+ * - Responsive job card styling
+ *
+ * Used in Job Listings, Saved Jobs and Company Pages.
  */
 export default function JobCard({ job, actions = null }) {
   if (!job) return null;
 
-  const publishedDate = job.publishedAt
-    ? new Date(job.publishedAt)
+  const publishedDate = parseDate(job.publishedAt);
+  const formattedDate = formatDate(publishedDate);
+
+  const deadlineDate = parseDate(job.deadline);
+
+  const deadlinePassed = Boolean(
+    deadlineDate &&
+    Date.now() > deadlineDate.getTime()
+  );
+
+  const deadlineLabel = deadlineDate
+    ? formatDate(deadlineDate)
     : null;
-
-  const validDate =
-    publishedDate &&
-    !Number.isNaN(publishedDate.getTime());
-
-  const formattedDate = validDate
-    ? publishedDate.toLocaleDateString('en-CA', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric'
-      })
-    : 'Date unavailable';
 
   const companyInitials =
     (job.companyName || 'Company')
@@ -90,6 +124,23 @@ export default function JobCard({ job, actions = null }) {
       .slice(0, 2)
       .map(word => word.charAt(0).toUpperCase())
       .join('') || 'C';
+
+  const requirements = Array.isArray(job.requirements)
+    ? job.requirements
+        .map(item => String(item).trim())
+        .filter(Boolean)
+    : typeof job.requirements === 'string'
+      ? job.requirements
+          .split(/[,;\n]+/)
+          .map(item => item.trim())
+          .filter(Boolean)
+      : [];
+
+  const requirementsText = Array.isArray(job.requirements)
+    ? requirements.join(', ')
+    : typeof job.requirements === 'string'
+      ? job.requirements
+      : '';
 
   return (
     <article className="cc-jc-card">
@@ -114,6 +165,7 @@ export default function JobCard({ job, actions = null }) {
             </h3>
 
             <div className="cc-jc-company">
+
               {job.companyId ? (
                 <Link to={`/companies/${job.companyId}`}>
                   {job.companyName || 'View Company'}
@@ -121,21 +173,32 @@ export default function JobCard({ job, actions = null }) {
               ) : (
                 job.companyName || 'Company not specified'
               )}
+
             </div>
+
+            {/* Department and location */}
 
             {(job.department || job.location) && (
               <div className="cc-jc-meta">
 
                 {job.department && (
                   <span className="cc-jc-meta-item">
-                    <JobIcon name="briefcase" size={16} />
+                    <JobIcon
+                      name="briefcase"
+                      size={16}
+                    />
+
                     {job.department}
                   </span>
                 )}
 
                 {job.location && (
                   <span className="cc-jc-meta-item">
-                    <JobIcon name="location" size={16} />
+                    <JobIcon
+                      name="location"
+                      size={16}
+                    />
+
                     {job.location}
                   </span>
                 )}
@@ -143,7 +206,12 @@ export default function JobCard({ job, actions = null }) {
               </div>
             )}
 
-            {(job.jobType || job.workMode) && (
+            {/* Job type, work mode and deadline */}
+
+            {(job.jobType ||
+              job.workMode ||
+              deadlineLabel) && (
+
               <div className="cc-jc-tags">
 
                 {job.jobType && (
@@ -158,13 +226,50 @@ export default function JobCard({ job, actions = null }) {
                   </span>
                 )}
 
+                {deadlineLabel && (
+                  <span
+                    className="cc-jc-tag"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                      backgroundColor: deadlinePassed
+                        ? '#fef2f2'
+                        : '#fffbeb',
+                      color: deadlinePassed
+                        ? '#991b1b'
+                        : '#92400e',
+                      border: deadlinePassed
+                        ? '1px solid #fecaca'
+                        : '1px solid #fde68a'
+                    }}
+                    title={`Application deadline: ${deadlineLabel}`}
+                  >
+                    <JobIcon
+                      name="clock"
+                      size={14}
+                    />
+
+                    {deadlinePassed ? (
+                      'Deadline passed'
+                    ) : (
+                      <>
+                        Apply by{' '}
+                        <time dateTime={deadlineDate.toISOString()}>
+                          {deadlineLabel}
+                        </time>
+                      </>
+                    )}
+                  </span>
+                )}
+
               </div>
             )}
 
           </div>
         </div>
 
-        {/* Apply and Save */}
+        {/* Apply and Save actions */}
 
         {actions && (
           <div className="cc-jc-actions">
@@ -182,15 +287,18 @@ export default function JobCard({ job, actions = null }) {
 
       {/* Main content */}
 
-      {(job.description || job.requirements) && (
+      {(job.description || requirementsText) && (
         <div className="cc-jc-body">
 
           {job.description && (
             <section className="cc-jc-section">
 
               <h4 className="cc-jc-section-title">
+
                 <JobIcon name="description" />
+
                 Job Description
+
               </h4>
 
               <p className="cc-jc-description">
@@ -200,16 +308,23 @@ export default function JobCard({ job, actions = null }) {
             </section>
           )}
 
-          {job.requirements && (
+          {/* Requirements */}
+
+          {requirementsText && (
             <section className="cc-jc-section">
 
               <h4 className="cc-jc-section-title">
+
                 <JobIcon name="requirements" />
+
                 Requirements
+
               </h4>
 
               <div className="cc-jc-requirements">
-                <p>{job.requirements}</p>
+
+                <p>{requirementsText}</p>
+
               </div>
 
             </section>
@@ -228,7 +343,10 @@ export default function JobCard({ job, actions = null }) {
             className="cc-jc-date-icon"
             aria-hidden="true"
           >
-            <JobIcon name="calendar" size={20} />
+            <JobIcon
+              name="calendar"
+              size={20}
+            />
           </div>
 
           <div className="cc-jc-date-info">
@@ -237,7 +355,7 @@ export default function JobCard({ job, actions = null }) {
               Date posted
             </span>
 
-            {validDate ? (
+            {publishedDate ? (
               <time
                 className="cc-jc-date-value"
                 dateTime={publishedDate.toISOString()}
@@ -252,6 +370,8 @@ export default function JobCard({ job, actions = null }) {
 
           </div>
         </div>
+
+        {/* Mock Interview */}
 
         <MockInterviewWidget job={job} />
 

@@ -11,6 +11,7 @@ const profileRoutes = require('./routes/profileRoutes');
 const applicationRoutes = require('./routes/applicationRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const mockInterviewRoutes = require('./routes/mockInterviewRoutes');
+const aiRoutes = require('./routes/aiRoutes');
 const DeadlineService = require('./services/deadlineService');
 
 const app = express();
@@ -54,6 +55,8 @@ app.use('/api/applications', applicationRoutes);
 // Automated Mock Interview Routes
 app.use('/api/mock-interviews', mockInterviewRoutes);
 app.use('/api/interviews', mockInterviewRoutes);
+// GenAI Routes (cover letter generation) 
+app.use('/api/ai', aiRoutes); 
 
 // 404 Handler
 app.use((req, res) => {

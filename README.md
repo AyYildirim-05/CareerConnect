@@ -1,7 +1,9 @@
 # CareerConnect — Job Search & Application Tracking Platform
 
 [![Course](https://img.shields.io/badge/SOEN-341_Software_Process-blue.svg)](https://www.concordia.ca/)
-[![Sprint](https://img.shields.io/badge/Sprint-1_Delivery-green.svg)](#)
+[![Node.js](https://img.shields.io/badge/Node.js-20.x-339933.svg?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![React](https://img.shields.io/badge/React-18-61DAFB.svg?logo=react&logoColor=black)](https://react.dev/)
+[![CI](https://github.com/AyYildirim-05/CareerConnect/actions/workflows/ci.yml/badge.svg)](https://github.com/AyYildirim-05/CareerConnect/actions/workflows/ci.yml)
 
 > **Repository URL**: [https://github.com/AyYildirim-05/CareerConnect](https://github.com/AyYildirim-05/CareerConnect)  
 > **Course**: SOEN 341 — Software Process (Fall 2026)  
@@ -10,54 +12,58 @@
 ---
 
 ## Table of Contents
-- [CareerConnect — Job Search \& Application Tracking Platform](#careerconnect--job-search--application-tracking-platform)
-  - [Table of Contents](#table-of-contents)
-  - [Project Overview](#project-overview)
-  - [Identified Problem \& Proposed Solution](#identified-problem--proposed-solution)
-    - [The Problem](#the-problem)
-    - [The Proposed Solution](#the-proposed-solution)
-  - [System Architecture \& Tech Stack](#system-architecture--tech-stack)
-  - [Key Features](#key-features)
-    - [Core Features](#core-features)
-    - [Generative AI Feature](#generative-ai-feature)
-    - [Team-Generated Original Features](#team-generated-original-features)
-  - [Development Setup \& Installation](#development-setup--installation)
-    - [Prerequisites](#prerequisites)
-    - [1. Clone the Repository](#1-clone-the-repository)
-    - [2. Environment Variables Configuration](#2-environment-variables-configuration)
-    - [3. Backend Setup](#3-backend-setup)
-    - [4. Frontend Setup](#4-frontend-setup)
-  - [Team Process \& Agile Governance](#team-process--agile-governance)
-    - [Branching \& Pull Request Strategy](#branching--pull-request-strategy)
-    - [Definition of Ready (DoR)](#definition-of-ready-dor)
-    - [Definition of Done (DoD)](#definition-of-done-dod)
-    - [Code Review Guidelines](#code-review-guidelines)
-  - [Sprint 1 Scope \& Demo](#sprint-1-scope--demo)
-    - [Deliverables](#deliverables)
-    - [Sprint 1 Code Demonstration (Two Basic Features)](#sprint-1-code-demonstration-two-basic-features)
-  - [Repository Directory Structure](#repository-directory-structure)
-  - [Team Members \& Contributions](#team-members--contributions)
+- [Project Overview](#project-overview)
+- [Identified Problem & Proposed Solution](#identified-problem--proposed-solution)
+  - [The Problem](#the-problem)
+  - [The Proposed Solution](#the-proposed-solution)
+- [System Architecture & Tech Stack](#system-architecture--tech-stack)
+- [Key Features](#key-features)
+  - [Job Seeker & Core Platform Features](#job-seeker--core-platform-features)
+  - [Recruiter & Company Management Features](#recruiter--company-management-features)
+  - [Communication & Notifications](#communication--notifications)
+  - [Generative AI Suite](#generative-ai-suite)
+- [API Overview](#api-overview)
+- [Development Setup & Installation](#development-setup--installation)
+  - [Prerequisites](#prerequisites)
+  - [1. Clone & Install Dependencies](#1-clone--install-dependencies)
+  - [2. Environment Variables Configuration](#2-environment-variables-configuration)
+  - [3. Run the Application](#3-run-the-application)
+  - [4. Demo Mode & Pre-Seeded Accounts](#4-demo-mode--pre-seeded-accounts)
+  - [5. Running Tests](#5-running-tests)
+- [Team Process, Agile Governance & CI/CD](#team-process-agile-governance--cicd)
+  - [Branching & Pull Request Strategy](#branching--pull-request-strategy)
+  - [Definition of Ready (DoR)](#definition-of-ready-dor)
+  - [Definition of Done (DoD)](#definition-of-done-dod)
+  - [Code Review Guidelines](#code-review-guidelines)
+  - [Continuous Integration (GitHub Actions)](#continuous-integration-github-actions)
+- [Sprint Progression](#sprint-progression)
+- [Repository Directory Structure](#repository-directory-structure)
+- [Team Members & Contributions](#team-members--contributions)
 
 ---
 
 ## Project Overview
 
-**CareerConnect** is a centralized, full-stack web application designed to simplify and optimize the employment lifecycle for both job candidates and talent acquisition teams. The platform equips candidates with tools to store resumes, monitor recruitment funnels (Applied $\to$ Interview $\to$ Offer $\to$ Rejection), and receive intelligent resume/job-matching insights. Simultaneously, recruiters are provided with intuitive dashboards to publish openings, screen candidate pools, and streamline communication.
+**CareerConnect** is a centralized, full-stack web application designed to simplify and optimize the employment lifecycle for both job seekers and talent acquisition teams.
+
+Job seekers can manage their profiles and PDF resumes, automatically parse resumes into editable structured data, search and filter job openings, bookmark roles with automatic deadline alerts, submit applications with tailored cover letters, monitor their recruitment funnel (`Applied` → `Interview` → `Offered` → `Rejected`) with analytics visualizations, message recruiters directly, and prepare for roles using a full **Generative AI suite** (resume critiques, job compatibility & skill-gap analysis, AI cover letter generation, and automated mock interviews with 100-point rubric evaluations).
+
+Simultaneously, recruiters can create or join branded company pages (with custom cropped logos and banners), publish and manage job postings with application deadlines, review candidate applications alongside resumes, cover letters, and internal team notes, update pipeline statuses with customizable notification templates, and communicate with candidates in real time.
 
 ---
 
 ## Identified Problem & Proposed Solution
 
 ### The Problem
-* **Fragmented Job Tracking**: Job seekers apply across disparate job boards, resulting in disorganized records, missed deadlines, and lost follow-up opportunities.
-* **Resume Misalignment & Manual Ingestion**: Applicants struggle to align their resumes with job requirements, while manually re-entering employment history into application forms causes excessive friction.
-* **Recruiter Screening Inefficiencies**: Recruiters face large volumes of unstructured candidate submissions, requiring tedious manual reviews and repetitive questionnaire administration.
+* **Fragmented Job Tracking**: Job seekers apply across disparate job boards, resulting in disorganized records, missed application deadlines, and poor visibility into application progress.
+* **Resume Misalignment & Interview Prep Gaps**: Applicants struggle to tailor resumes and cover letters to specific roles, identify missing skills, or practice targeted technical and behavioral interview questions.
+* **Recruiter Screening Inefficiencies**: Recruiters manage high volumes of applications across disconnected tools, making candidate review, status communication, and team collaboration slow and inconsistent.
 
 ### The Proposed Solution
-* **Unified Application Dashboard**: A Kanban and tabular pipeline that centralizes application statuses, reminders, and historical data in real time.
-* **Intelligent Resume Ingestion**: Automated extraction of work experiences and education from uploaded PDF resumes into editable profile records.
-* **Screening Question Ecosystem**: A centralized question library allowing recruiters to attach standardized prompts to postings and enabling seekers to maintain reusable responses that auto-fill applications.
-* **GenAI-Powered Optimization Engine**: Automated tailoring, ATS gap analysis, and candidate-job match evaluation powered by large language models.
+* **Unified Application & Analytics Dashboard**: Centralizes application tracking, status history, archived job snapshots, interactive charts, and deadline reminders in one workspace.
+* **Automated Resume Parsing & Management**: Extracts structured career details from uploaded PDF resumes into editable profile records alongside PDF preview and JSON import/export.
+* **End-to-End Recruiter Workspace**: Branded company profiles, multi-recruiter support, job posting lifecycle controls, applicant review panels with internal notes, templated status notifications, and direct in-app messaging.
+* **GenAI Career Assistant**: Powered by Google Gemini (with local fallback analyzers where applicable) to deliver resume critiques, job compatibility scoring, tailored cover letters, and graded mock interviews.
 
 ---
 
@@ -65,139 +71,216 @@
 
 | Layer | Technology | Description |
 |---|---|---|
-| **Frontend** | React.js, Tailwind CSS | Responsive, component-driven client architecture |
-| **Backend / API** | Node.js, Express.js | RESTful API architecture handling business logic and auth |
-| **Database** | PostgreSQL | Relational database modeling users, postings, questions, and applications |
-| **Authentication** | JWT (JSON Web Tokens) & BCrypt | Role-Based Access Control (RBAC) separating Job Seekers and Recruiters |
-| **Document Processing** | `pdf-parse` / PDF Extraction Service | Ingestion and structured extraction of PDF resumes |
-| **AI Integration** | OpenAI API / Google Gemini API | LLM integration for resume evaluation and job matching |
-| **Version Control & CI/CD** | Git, GitHub, GitHub Projects | Automated linting, test suites, branch protection, and Agile Kanban boards |
+| **Frontend** | React 18, React Router v6, Custom CSS Design System | Responsive, component-driven SPA with centralized CSS variables (`Frontend/src/index.css`) and role-based route protection |
+| **Backend / API** | Node.js (v20.x), Express.js (v4.19) | Modular RESTful API (routes, controllers, models, services, middleware) running on port `5500` |
+| **Database** | Firebase Cloud Firestore (`firebase-admin`), In-Memory Mock Firestore, optional PostgreSQL (`pg`) | Cloud Firestore primary store with an automatic pre-seeded in-memory Firestore provider for zero-config local dev & demos, plus optional PostgreSQL support |
+| **Authentication & Security** | JWT (`jsonwebtoken`), `bcryptjs`, Rate Limiting, Input Sanitization | Role-Based Access Control (`Job Seeker` / `Recruiter`), hashed passwords, and burst/hourly rate limiting on GenAI endpoints |
+| **Document & Media Processing** | `multer`, `pdf-parse`, HTML5 Canvas (`ImageCropper.js`) | Multipart PDF resume upload/extraction and interactive client-side cropping for company logos and banners |
+| **Generative AI** | Google Gemini API (`gemini-flash-lite-latest` / `gemini-3.6-flash`) | Resume critique, job compatibility & skill-gap analysis (with local analyzer fallback), cover letter generation, and automated mock interview generation & evaluation |
+| **Testing & CI/CD** | Node.js Built-in Test Runner (`node --test`), GitHub Actions | 16 backend unit/integration test suites and automated CI verifying backend tests and frontend production builds |
 
 ---
 
 ## Key Features
 
-### Core Features
-1. **Role-Based Authentication & Profiles**: Secure registration and login separating Job Seekers and Recruiters with role-specific views.
-2. **Resume Management**: Upload, preview, update, and manage candidate resumes in PDF format.
-3. **Recruiter Job Posting Portal**: Full CRUD management of job listings with criteria, salary ranges, deadlines, and employment types.
-4. **Job Search & Advanced Filters**: Multi-parameter search by keyword, location, remote status, job type, and experience level.
-5. **Application Funnel Tracking**: End-to-end status tracking (`Applied` $\to$ `Interview` $\to$ `Offered` $\to$ `Rejected`).
-6. **Notifications & Deadlines**: In-app alert system reminding users of upcoming deadlines and application status updates.
-7. **Saved Favourites**: Bookmark jobs for later review and application.
+### Job Seeker & Core Platform Features
+1. **Role-Based Authentication (US-01)**: Secure registration and login separating `Job Seeker` and `Recruiter` roles with salted `bcryptjs` password hashing and JWT bearer tokens.
+2. **Job Seeker Profile & PDF Resume Management (US-02)**: Manage personal profile information and upload, preview, replace, or delete PDF resumes directly from the profile and resume management pages.
+3. **Automated Resume Parsing & Editable JSON Profile (US-21)**: Extracts work experience, education, skills, and personal details from uploaded PDF resumes into structured, manually editable fields with JSON upload and download support.
+4. **Job Search & Multi-Criteria Filtering (US-04)**: Debounced search and multi-parameter filtering across published job postings (keywords, location, work mode, job type, company, etc.).
+5. **Saved Jobs & Automated Deadline Alerts**: Bookmark jobs to a Saved Jobs dashboard; a background `DeadlineService` periodically checks upcoming job deadlines and notifies candidates before postings expire.
+6. **Application Submission, Funnel Tracking & Analytics History (US-05)**: Apply to jobs with a resume and optional cover letter, track statuses (`Applied` → `Interview` → `Offered` → `Rejected`), inspect archived job details even after postings close, and view visual pipeline analytics on `/application-analytics`.
+7. **Unified Responsive UI (US-25)**: Consistent global design system across dashboards, job cards, company pages, navigation, and modals.
 
-### Generative AI Feature
-* **AI-Assisted Resume Feedback & Match Analyzer**: An LLM-powered module evaluating candidate resumes against target job postings, generating an ATS compatibility score, identifying missing keywords, and suggesting concrete resume revisions.
+### Recruiter & Company Management Features
+1. **Company Profiles & Multi-Recruiter Support**: Recruiters can create a new company page or join an existing company, preventing duplicate company entries while allowing collaborative hiring.
+2. **Company Branding (Logo & Banner Cropping)**: Upload, interactively crop, update, and remove company logos and banners with file-type validation (`PNG`, `JPEG`, `WebP`).
+3. **Job Posting Lifecycle & Deadlines**: Create, edit, publish, close, and delete job postings with structured requirements, work modes, job types, and application deadlines.
+4. **Applicant Review Panel & Internal Notes**: View all applicants for a job posting, inspect applicant profiles, resumes, and submitted cover letters, and attach private recruiter review notes.
+5. **Status Pipeline & Notification Templates (US-20)**: Update applicant statuses and close postings using customizable notification templates to keep candidates informed automatically.
 
-### Team-Generated Original Features
-*(Formulated through internal team brainstorming to exceed baseline AI outputs)*
-1. **Automated Resume Parsing & Editable Experience Extraction (US-21)**: Automated parsing of uploaded PDF resumes that maps unstructured career text into structured database fields (work history, skills, education) which applicants can review, modify, or extend manually.
-2. **Recruiter Screening Question Template Library (US-22)**: A centralized repository where recruiters can define, store, and attach standardized screening questions across active job postings.
-3. **Candidate Screening Bank, Auto-Fill & Question Badges (US-23)**: A dedicated questionnaire hub where seekers can answer recruiter screening questions in advance; matching questions auto-populate during job applications, while an unread notification counter alerts seekers to newly introduced recruiter questions.
+### Communication & Notifications
+1. **In-App Direct Messaging (US-07)**: Dedicated `/messages` hub enabling direct conversation threads between Job Seekers and Recruiters.
+2. **In-App Notification Center**: Real-time notifications for application submissions, status updates, and approaching saved-job deadlines, with per-item read, mark-all-read, and clear-all controls.
+
+### Generative AI Suite
+1. **AI Resume Feedback & Critique**: Analyzes an uploaded PDF resume (optionally targeted toward a desired role/job) and returns structured strengths, weaknesses, and actionable revision recommendations.
+2. **AI Job Compatibility & Skill-Gap Analyzer**: Evaluates candidate-job fit for any posting, generating a compatibility score, matched skills, missing skills, and tailored improvement tips — backed by a deterministic local fallback analyzer (`localCompatibilityAnalyzer.js`) when no external API key is available.
+3. **AI Cover Letter Generator**: Generates tailored multi-paragraph cover letters from the candidate's saved resume profile or pasted resume text and a target job description (with burst & hourly rate limiting and direct attachment during job applications).
+4. **Automated Mock Interview Engine & 100-Point AI Evaluation (US-12)**:
+   * Generates 5 job-specific interview questions (3 technical/role-specific + 2 behavioral STAR questions) inside an interactive modal (`MockInterviewModal.js`).
+   * Supports adding extra AI-generated or custom questions to an active session (`POST /api/mock-interviews/:interviewId/questions`).
+   * Evaluates candidate transcripts on a **100-point grading rubric** with letter grades and per-question feedback (`MockInterviewScorecard.js`), with the option to save and revisit past critiques (`SavedCritiques.js`).
+
+---
+
+## API Overview
+
+All endpoints are served under `/api` (default base URL: `http://localhost:5500/api`):
+
+| Route Prefix | Purpose |
+|---|---|
+| `GET /api/health` | Service health check |
+| `/api/auth` | User registration, login, and current session profile (`/register`, `/login`, `/me`) |
+| `/api/profile` | Job Seeker profile management and profile PDF resume upload, preview, and deletion |
+| `/api/resumes` | PDF resume upload & parsing, structured JSON profile CRUD/download, and AI resume feedback |
+| `/api/companies` | Public company directory/pages, recruiter company create/join/update, and logo/banner media endpoints |
+| `/api/jobs` | Job search & listing, recruiter job CRUD/publish, saved job bookmarks, and AI job match analysis |
+| `/api/applications` | Application submission, seeker tracking/stats/archived details, recruiter applicant review, notes, status updates, notification templates, and job closure |
+| `/api/conversations` | In-app direct messaging conversations and message threads |
+| `/api/notifications` | In-app notification listing, read toggles, and clear-all |
+| `/api/mock-interviews` *(alias `/api/interviews`)* | Start/resume mock interviews, save transcripts, add custom/AI questions, run AI evaluations, and manage saved critiques |
+| `/api/ai` | Rate-limited GenAI endpoints (tailored cover letter generation via `POST /api/ai/cover-letter`) |
 
 ---
 
 ## Development Setup & Installation
 
 ### Prerequisites
-* **Node.js**: `v18.x` or higher
-* **npm** (`v9.x` or higher)
-* **Git** installed locally
-* **PostgreSQL**: Local instance running on port 5432 or a valid remote connection URI
+* **Node.js**: `v20.x` recommended (`v18.x` or higher supported)
+* **npm**: `v9.x` or higher
+* **Git**
+* *(Optional)* **Firebase Firestore** service account credentials (if omitted, the backend automatically starts in **In-Memory Demo Mode** with pre-seeded data)
+* *(Optional)* **Google Gemini API Key** for live GenAI responses
 
-### 1. Clone the Repository
+### 1. Clone & Install Dependencies
 ```bash
-git clone [https://github.com/AyYildirim-05/CareerConnect.git](https://github.com/AyYildirim-05/CareerConnect.git)
+git clone https://github.com/AyYildirim-05/CareerConnect.git
 cd CareerConnect
+
+# Install root, Backend, and Frontend dependencies in one command
+npm run install:all
 ```
 
 ### 2. Environment Variables Configuration
-Create a `.env` file in `/server` and `/client`:
 
-**`/server/.env`**:
+Create `.env` files in `Backend/` and `Frontend/`:
+
+**`Backend/.env`**:
 ```env
-PORT=5000
-DATABASE_URL=postgresql://postgres:password@localhost:5432/careerconnect
+PORT=5500
 JWT_SECRET=your_super_secret_jwt_key
-GEMINI_API_KEY=your_gemini_or_openai_api_key
+JWT_EXPIRES_IN=24h
+
+# Database provider: "firebase" (default), "mock" (in-memory demo), or "postgres"
+DB_PROVIDER=firebase
+
+# Option A: Firebase Firestore via service account file (relative to Backend/)
+FIREBASE_SERVICE_ACCOUNT_PATH=config/firebase-service-account.json
+FIREBASE_PROJECT_ID=your_firebase_project_id
+
+# Option B: Firebase Firestore via inline credentials
+# FIREBASE_CLIENT_EMAIL=your_service_account_email
+# FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
+
+# Option C: PostgreSQL (requires DB_PROVIDER=postgres)
+# DATABASE_URL=postgresql://postgres:password@localhost:5432/careerconnect
+# PG_SSL=false
+
+# Generative AI (Google Gemini)
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-flash-lite-latest
+# Optional overrides for cover letter generation:
+# COVER_LETTER_MODEL=gemini-3.6-flash
+# GEMINI_FALLBACK_MODEL=gemini-flash-lite-latest
 ```
 
-**`/client/.env`**:
+**`Frontend/.env`**:
 ```env
-REACT_APP_API_BASE_URL=http://localhost:5000/api
+REACT_APP_API_BASE_URL=http://localhost:5500/api
 ```
 
-### 3. Backend Setup
+### 3. Run the Application
+
+Run both Backend and Frontend concurrently from the repository root:
 ```bash
-cd server
-npm install
 npm run dev
 ```
 
-### 4. Frontend Setup
+Or start each service individually in separate terminals:
 ```bash
-cd ../client
-npm install
+# Terminal 1 — Backend API (http://localhost:5500)
+cd Backend
+npm run dev
+
+# Terminal 2 — Frontend Client (http://localhost:3000)
+cd Frontend
 npm start
 ```
-The application will launch at `http://localhost:3000`.
+
+The frontend runs at `http://localhost:3000` and communicates with the backend at `http://localhost:5500/api`.
+
+### 4. Demo Mode & Pre-Seeded Accounts
+If no Firebase credentials are configured (or when `DB_PROVIDER=mock`), the backend seamlessly initializes an **In-Memory Firestore Provider** (`Backend/config/mockFirestore.js`) pre-seeded with **CloudScale Technologies**, **52 sample job postings across Canada**, and two ready-to-use demo accounts:
+
+| Role | Email | Password |
+|---|---|---|
+| **Job Seeker** | `jobseeker@careerconnect.com` | `Password123!` |
+| **Recruiter** | `recruiter@careerconnect.com` | `Password123!` |
+
+### 5. Running Tests
+Backend unit and integration tests use Node's native test runner (`node --test`) across 16 test suites covering authentication, resume parsing/updates, company branding, job postings/deadlines/search, saved jobs, applications, notifications, cover letters, job matching, resume feedback, and mock interviews:
+
+```bash
+# From the repository root
+npm test
+
+# Or directly inside Backend/
+cd Backend
+npm test
+```
 
 ---
 
-## Team Process & Agile Governance
+## Team Process, Agile Governance & CI/CD
 
 ### Branching & Pull Request Strategy
-* **Protected Branches**:
-  * `main`: Production-ready release code. Direct pushes are disabled.
-  * `develop`: Integration branch for sprint deliverables.
-* **Feature Branches**:
-  * Format: `feature/US-<id>-<short-description>` (e.g., `feature/US-01-user-auth`)
+* **Primary Branches**:
+  * `main`: Integration and release branch verified by CI.
+  * `develop` / `dev`: Integration branches for sprint work when active.
+* **Feature & Fix Branches**:
+  * Features: `feature/US-<id>-<short-description>` (e.g., `feature/US-04-job-search-filtering`, `feature/US-25-ui-consistency`)
   * Bugfixes: `bugfix/<issue-id>-<short-description>`
 * **Pull Request (PR) Requirements**:
-  1. PR must link to its corresponding GitHub Issue (`Closes #IssueNumber`).
-  2. At least **one peer code review approval** is mandatory before merging.
-  3. All automated CI checks must pass.
-  4. Branches must be merged into `develop` via squashed/rebased commits.
+  1. Link the PR to its corresponding GitHub Issue (`Closes #IssueNumber`).
+  2. Obtain at least **one peer code review approval** before merging.
+  3. Ensure all GitHub Actions CI checks pass (Backend unit tests + Frontend production build).
 
 ### Definition of Ready (DoR)
 A User Story is ready for sprint backlog inclusion when:
-- [ ] It follows standard Agile syntax: *"As a `<role>`, I want `<feature>` so that `<benefit>`"*.
-- [ ] Explicit Acceptance Criteria are defined.
-- [ ] Effort estimation (story points) has been assigned.
-- [ ] Technical dependencies and schema impacts are documented.
-- [ ] Assigned team member has reviewed and accepted the scope.
+- [x] It follows standard Agile syntax: *"As a `<role>`, I want `<feature>` so that `<benefit>`"*.
+- [x] Explicit Acceptance Criteria are defined.
+- [x] Effort estimation (story points) has been assigned.
+- [x] Technical dependencies and schema impacts are documented.
+- [x] Assigned team member has reviewed and accepted the scope.
 
 ### Definition of Done (DoD)
 A task or user story is considered Done when:
-- [ ] Code is fully implemented adhering to project style guidelines.
-- [ ] Unit and integration tests pass locally and on GitHub Actions CI.
-- [ ] Code has been reviewed and approved by at least one peer.
-- [ ] Feature branch merges into `develop` without conflicts.
-- [ ] Acceptance criteria have been verified in the running application.
-- [ ] Any GenAI interactions involved are documented in the member's `/AI_Log/<Name>/` report.
+- [x] Code is implemented adhering to project conventions and UI consistency standards.
+- [x] Backend tests pass (`npm test`) and Frontend builds cleanly (`npm run build`).
+- [x] Code has been reviewed and merged cleanly without conflicts.
+- [x] Acceptance criteria are verified in the running application.
+- [x] GenAI interactions involved are logged in `Documentation/AI_Usage_Log.md` and `Documentation/AI_Log/`.
 
 ### Code Review Guidelines
-* **Readability**: Logic is modular, clean, and well-commented where complex.
-* **Security**: Input validation, password hashing, and token checks are enforced.
-* **Scope Verification**: Implements all acceptance criteria stated in the linked user story without unnecessary scope creep.
+* **Readability**: Logic is modular, clean, and separated cleanly across routes, controllers, models, and services.
+* **Security**: Input validation/sanitization, password hashing, JWT verification, RBAC role guards, and AI rate limiting are enforced.
+* **Scope Verification**: Implements all acceptance criteria stated in the linked user story with accompanying tests.
+
+### Continuous Integration (GitHub Actions)
+The workflow in `.github/workflows/ci.yml` runs automatically on pushes and pull requests to `main`, `dev`, and `develop` using Node.js `20.x`:
+1. **Backend Tests**: Installs dependencies with `npm ci` in `Backend/` and runs `npm test` (`NODE_ENV=test`).
+2. **Frontend Build**: Installs dependencies with `npm ci` in `Frontend/` and verifies the production build with `npm run build` (`CI=true`).
+
+Team meeting logs and AI usage transcripts are maintained in [`Documentation/Meeting Notes.md`](Documentation/Meeting%20Notes.md) and [`Documentation/AI_Usage_Log.md`](Documentation/AI_Usage_Log.md).
 
 ---
 
-## Sprint 1 Scope & Demo
+## Sprint Progression
 
-### Deliverables
-* **Repository Architecture**: Initialized repository, GitHub Projects Kanban board, labels, milestones, and issue tracking.
-* **User Stories & Tasks**: Comprehensive backlog containing at least 15 user stories and broken-down child tasks with assignees and priorities.
-* **Team Process Definition**: Formal branching policy, PR review gates, DoR, and DoD.
-* **AI Usage Documentation**: `AI_Log/` directory containing individual member subdirectories and Sprint 1 PDF logs.
-
-### Sprint 1 Code Demonstration (Two Basic Features)
-1. **Feature 1: User Registration & Authentication (US-01)**
-   - Role-based registration (`Job Seeker` vs. `Recruiter`).
-   - Secure login endpoint utilizing salted password hashes and JWT token issuance.
-2. **Feature 2: Profile Management & Resume Parsing Ingestion (US-02 & US-21)**
-   - Candidate profile view with contact, bio, and education fields.
-   - Multipart PDF upload that extracts work experience blocks directly into editable form fields before profile persistence.
+* **Sprint 1 — Foundation & Core Auth**: Repository & Agile board initialization, Firestore OOP data models + in-memory demo provider, role-based registration & JWT login (US-01), initial PDF resume upload & viewer, and project documentation.
+* **Sprint 2 — Core Job Marketplace & First GenAI Features**: Job Seeker profile & PDF resume management (US-02), automated PDF-to-JSON resume parsing with manual editing (US-21), company profiles & recruiter job postings CRUD with logo cropping, job search & multi-criteria filtering (US-04), saved jobs & bookmarks, in-app direct messaging (US-07), GitHub Actions CI pipeline, AI resume feedback, and AI job compatibility & skill-gap analyzer.
+* **Sprint 3 — Full Pipeline, Analytics & Advanced GenAI**: Application submission & pipeline tracking (US-05), application analytics & history charts, notification & deadline reminder system, job posting deadlines, company banner cropping, AI automated mock interview engine with 100-point rubric evaluation & custom questions (US-12), recruiter notification templates & job closure workflow (US-20), AI cover letter generator with application attachment & recruiter review panel with notes, and responsive UI standardization (US-25).
 
 ---
 
@@ -206,43 +289,48 @@ A task or user story is considered Done when:
 ```text
 CareerConnect/
 ├── .github/
-│   ├── workflows/             # CI/CD automation pipelines
-│   └── PULL_REQUEST_TEMPLATE.md
-├── AI_Log/                    # GenAI tracking reports
-│   ├── Student_A/             #
-│   │   └── Sprint1_AI_Log.pdf #
-│   ├── Student_B/             #
-│   │   └── Sprint1_AI_Log.pdf #
-│   └── ...                    #
-├── docs/                      # Sprint documentation
-│   ├── meeting_minutes/       # Weekly meeting minutes & attendance
-│   ├── sprint_backlog.md      # Sprint 1 work plan & effort estimates
-│   └── user_stories.md        # Comprehensive backlog of user stories
-├── client/                    # React frontend client
+│   └── workflows/
+│       └── ci.yml                       # GitHub Actions CI (Backend tests + Frontend build)
+├── Backend/
+│   ├── config/
+│   │   ├── db.js                        # Firestore / Mock Firestore / PostgreSQL initializer
+│   │   └── mockFirestore.js             # Pre-seeded in-memory Firestore provider for local dev & tests
+│   ├── controllers/                     # Route handlers (auth, jobs, applications, companies, profile, resumes, messages, notifications, mock interviews, job match)
+│   ├── middleware/                      # JWT auth & RBAC, Multer file uploads, AI rate limiter
+│   ├── models/                          # Firestore data models (user, jobSeeker, recruiter, company, jobPosting, savedJob, application, applicationNote, conversation, message, notification, mockInterview)
+│   ├── routes/                          # Express REST API routers
+│   ├── services/                        # Business logic & GenAI services (Gemini resume feedback, compatibility & local fallback, cover letter, mock interview & evaluation, PDF parser, deadlines, notifications, sanitization)
+│   ├── tests/                           # 16 Node test suites (node --test)
+│   ├── uploads/                         # Local storage for uploaded PDF resumes
+│   ├── package.json
+│   └── server.js                        # Express entry point (port 5500)
+├── Frontend/
 │   ├── public/
 │   └── src/
-├── server/                    # Node/Express backend API
-│   ├── controllers/
-│   ├── models/
-│   ├── routes/
-│   └── config/
-├── .gitignore
-├── package.json
-└── README.md                  #
+│       ├── components/                  # UI components (Dashboard, Navbar, JobListings, JobCard, JobSearchFilter, MyJobPostings, JobPostingForm, Companies, CompanyPage, CompanyForm, ImageCropper, ApplyButton, ApplicationTracker, ApplicationCharts, ApplicantReviewPanel, SavedJobs, Messages, ResumeUpload, ResumeProfileEditor, ProfileResumeManager, ResumeFeedbackCard, JobMatchWidget, SkillGapAnalysisPanel, CoverLetterGenerator, MockInterviewModal, MockInterviewScorecard, MockInterviewWidget, SavedCritiques, NotificationTemplateModal)
+│       ├── context/                     # AuthContext
+│       ├── hooks/                       # Custom hooks (useDebounce)
+│       ├── pages/                       # Page views (Profile, ResumeManagement, ApplicationAnalytics)
+│       ├── services/                    # Frontend API client modules
+│       ├── App.js                       # Router & role-protected routes
+│       └── index.css                    # Global CSS Design System
+├── Documentation/
+│   ├── AI_Log/                          # Detailed member AI session transcripts
+│   ├── AI_Usage_Log.md                  # Consolidated GenAI usage table
+│   └── Meeting Notes.md                 # Weekly sprint meeting minutes
+├── package.json                         # Root workspace scripts (install:all, dev, test)
+└── README.md
 ```
 
 ---
 
 ## Team Members & Contributions
 
-| Member Name | Student ID | GitHub Handle | Primary Role / Responsibility | Sprint 1 Contributions |
+| Member Name | Student ID | GitHub Handle | Primary Role | Key Contributions |
 |---|---|---|---|---|
-| *Ahmet Yusuf Yildirim* | *40340020* | `@AyYildirim-05` | Scrum Master | Repository setup, board initialization, registration UI/API, finalizing user stories |
-| *Le Viet Cuong* | *40151142* | `@cuonglv1108` | Backend Lead | Database schemas, JWT authentication, Express routing |
-| *Full Name 3* | *Concordia ID* | `@github3` | Frontend Lead | Profile dashboard view, editable experience UI components |
-| *Full Name 4* | *Concordia ID* | `@github4` | Backend / AI Specialist | PDF parsing ingestion pipeline, AI log documentation |
-| *Full Name 5* | *Concordia ID* | `@github5` | QA / DevOps / Product Owner | README documentation, DoD/DoR definitions, CI pipeline |
-| *Darwinsh Saint-Jean* | *40341644* | `@Darivaci` | - | - |
-| *Shaarav Dhingra* | *40297531* | `@shaaravd` | - | - |
-| *Nassim Saidi4* | *40345885* | `@nassimsaidipro` | - | - |
-| *Andy Su* | *40226463* | `@su_andy` | QA / DevOps / Product Owner | README documentation, DoD/DoR definitions, CI pipeline |
+| **Ahmet Yusuf Yildirim** | `40340020` | `@AyYildirim-05` | Scrum Master / Full-Stack & AI | Repository & Agile setup, Auth (US-01), Firestore OOP models, PDF viewer & JSON resume parser (US-21), GitHub Actions CI, AI resume feedback, AI job compatibility & skill-gap analyzer, Automated mock interview engine & grading UI, meeting minutes & AI logs |
+| **Le Viet Cuong** | `40151142` | `@cuonglv1108` | Frontend & Profile Lead | Job Seeker profile management (US-02), PDF resume upload/preview/delete integration, Global CSS design system & responsive UI consistency (US-25) |
+| **Nassim Saidi** | `40345885` | `@nassimsaidipro` | Backend & Recruiter Lead | Company profiles & multi-recruiter support, logo & banner upload/cropping, recruiter job postings CRUD & deadlines, cover letter attachment & recruiter applicant review panel with notes, backend unit tests |
+| **Darwinsh Saint-Jean** | `40341644` | `@Darivaci` | Full-Stack Developer | Job model, Saved Jobs & bookmarking, Notification & deadline reminder system (seeker & recruiter status alerts), Application history & analytics charts, AI Cover Letter generator |
+| **Shaarav Dhingra** | `40297531` | `@shaaravd` | Full-Stack Developer | Job search & multi-criteria filtering (US-04), Application submission & status tracking pipeline (US-05) |
+| **Andy Su** | `40226463` | `@su_andy` | Full-Stack & AI / QA | In-app direct messaging (US-07), AI mock interview evaluation (US-12), Recruiter notification templates & job closure workflow (US-20), Agile governance & README documentation |

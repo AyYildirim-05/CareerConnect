@@ -1,4 +1,3 @@
-
 import React from 'react';
 import {
   BrowserRouter as Router,
@@ -22,6 +21,7 @@ import CompanyPage from './components/CompanyPage';
 import CompanyForm from './components/CompanyForm';
 import SavedJobs from './components/SavedJobs';
 import Messages from './components/Messages';
+import CoverLetterGenerator from './components/CoverLetterGenerator';
 
 import Profile from './pages/Profile';
 import ResumeManagement from './pages/ResumeManagement';
@@ -89,6 +89,17 @@ export default function App() {
               element={
                 <ProtectedRoute allowedRoles={['Job Seeker']}>
                   <ApplicationTracking />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Cover Letter Generator */}
+
+            <Route
+              path="/cover-letter"
+              element={
+                <ProtectedRoute allowedRoles={['Job Seeker']}>
+                  <CoverLetterGenerator />
                 </ProtectedRoute>
               }
             />

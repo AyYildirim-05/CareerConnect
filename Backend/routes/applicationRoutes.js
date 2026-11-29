@@ -15,6 +15,14 @@ router.get('/:id/job-details', authorizeRoles('Job Seeker'), ApplicationControll
 // Recruiter pipeline endpoints
 router.patch('/:id/status', authorizeRoles('Recruiter'), ApplicationController.updateStatus);
 router.get('/job/:jobId', authorizeRoles('Recruiter'), ApplicationController.listByJob);
+// Recruiter pipeline endpoints
+router.get('/notification-templates', authorizeRoles('Recruiter'), ApplicationController.getNotificationTemplates);
+router.patch('/:id/status', authorizeRoles('Recruiter'), ApplicationController.updateStatus);
+router.get('/job/:jobId', authorizeRoles('Recruiter'), ApplicationController.listByJob);
+router.post('/job/:jobId/close', authorizeRoles('Recruiter'), ApplicationController.closeJob);
+router.get('/:id/applicant', authorizeRoles('Recruiter'), ApplicationController.viewApplicant);
+router.get('/:id/notes', authorizeRoles('Recruiter'), ApplicationController.listNotes);
+router.post('/:id/notes', authorizeRoles('Recruiter'), ApplicationController.addNote);
 
 module.exports = router;
 

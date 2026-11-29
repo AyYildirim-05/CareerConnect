@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -12,7 +11,6 @@ import {
 
 import './JobPostingForm.css';
 
-// Must match Backend/models/jobPostingModel.js
 const JOB_TYPES = [
   'Full-time',
   'Part-time',
@@ -33,8 +31,32 @@ const EMPTY_FORM = {
   location: '',
   jobType: JOB_TYPES[0],
   workMode: WORK_MODES[0],
-  requirements: ''
+  requirements: '',
+  deadline: ''
 };
+
+// Convert ISO date-time to local YYYY-MM-DD.
+function toDateInput(value) {
+  if (!value) return '';
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return '';
+  }
+
+  const year = date.getFullYear();
+
+  const month = String(
+    date.getMonth() + 1
+  ).padStart(2, '0');
+
+  const day = String(
+    date.getDate()
+  ).padStart(2, '0');
+
+  return `${year}-${month}-${day}`;
+}
 
 function FormIcon({ name, size = 20 }) {
   const icons = {
@@ -87,6 +109,13 @@ function FormIcon({ name, size = 20 }) {
       <>
         <circle cx="12" cy="12" r="9" />
         <path d="M12 8v4M12 16h.01" />
+      </>
+    ),
+
+    calendar: (
+      <>
+        <rect x="3" y="5" width="18" height="16" rx="2" />
+        <path d="M16 3v4M8 3v4M3 10h18" />
       </>
     )
   };
@@ -159,12 +188,15 @@ function FormField({
 /**
  * US-25: Modern Recruiter Job Posting Form.
  *
- * Used for:
- * /recruiter/jobs/new
- * /recruiter/jobs/:id/edit
+ * Supports:
+ * - Create and edit job postings
+ * - Save drafts
+ * - Publish job postings
+ * - Application deadlines
+ * - Form validation
+ * - Responsive layout
  *
- * Preserves existing create, update,
- * validation and publish functionality.
+ * Preserves deadline functionality from main.
  */
 export default function JobPostingForm() {
   const { id } = useParams();
@@ -181,6 +213,8 @@ export default function JobPostingForm() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveAction, setSaveAction] = useState(null);
+
+  const today = toDateInput(new Date());
 
   // Load existing posting in edit mode.
   useEffect(() => {
@@ -214,7 +248,10 @@ export default function JobPostingForm() {
           location: job.location || '',
           jobType: job.jobType || JOB_TYPES[0],
           workMode: job.workMode || WORK_MODES[0],
-          requirements: job.requirements || ''
+          requirements: Array.isArray(job.requirements)
+            ? job.requirements.join(', ')
+            : job.requirements || '',
+          deadline: toDateInput(job.deadline)
         });
 
         setStatus(job.status || 'draft');
@@ -229,6 +266,7 @@ export default function JobPostingForm() {
           err.message ||
           'Failed to load job posting.'
         );
+
       } finally {
         if (active) {
           setLoading(false);
@@ -241,6 +279,7 @@ export default function JobPostingForm() {
     return () => {
       active = false;
     };
+
   }, [id, isEditing, token]);
 
   function handleChange(event) {
@@ -251,13 +290,25 @@ export default function JobPostingForm() {
       [name]: value
     }));
 
-    // Clear the field error when the user edits it.
     setErrors(prev => {
       if (!prev[name]) return prev;
 
       const updated = { ...prev };
       delete updated[name];
 
+      return updated;
+    });
+  }
+
+  function clearDeadline() {
+    setForm(prev => ({
+      ...prev,
+      deadline: ''
+    }));
+
+    setErrors(prev => {
+      const updated = { ...prev };
+      delete updated.deadline;
       return updated;
     });
   }
@@ -279,6 +330,29 @@ export default function JobPostingForm() {
           `${labels[name]} is required.`;
       }
     });
+
+    if (!JOB_TYPES.includes(form.jobType)) {
+      newErrors.jobType = 'Select a valid job type.';
+    }
+
+    if (!WORK_MODES.includes(form.workMode)) {
+      newErrors.workMode = 'Select a valid work mode.';
+    }
+
+    // Optional application deadline.
+    if (form.deadline) {
+      const deadlineDate = new Date(
+        `${form.deadline}T23:59:59`
+      );
+
+      if (Number.isNaN(deadlineDate.getTime())) {
+        newErrors.deadline =
+          'Please select a valid application deadline.';
+      } else if (form.deadline < today) {
+        newErrors.deadline =
+          'Application deadline cannot be in the past.';
+      }
+    }
 
     setErrors(newErrors);
 
@@ -307,15 +381,32 @@ export default function JobPostingForm() {
     setSaveAction(publish ? 'publish' : 'draft');
 
     try {
+      // Preserve deadline behavior from main:
+      // applications close at the end of the selected
+      // day in the recruiter's local time.
+
+      const payload = {
+        ...form,
+        deadline: form.deadline
+          ? new Date(
+              `${form.deadline}T23:59:59`
+            ).toISOString()
+          : ''
+      };
+
       if (isEditing) {
-        await updateJob(id, form, token);
+        await updateJob(id, payload, token);
 
         if (publish && status !== 'published') {
           await publishJob(id, token);
         }
+
       } else {
         await createJob(
-          { ...form, publish },
+          {
+            ...payload,
+            publish
+          },
           token
         );
       }
@@ -381,6 +472,7 @@ export default function JobPostingForm() {
       {/* Page header */}
 
       <header className="cc-jpf-header">
+
         <div>
           <h1 className="cc-jpf-title">
             {isEditing
@@ -412,8 +504,10 @@ export default function JobPostingForm() {
             />
 
             {statusLabel}
+
           </span>
         )}
+
       </header>
 
       {/* Company information */}
@@ -427,6 +521,7 @@ export default function JobPostingForm() {
         </div>
 
         <div className="cc-jpf-company-info">
+
           <span className="cc-jpf-company-label">
             Posting for
           </span>
@@ -443,6 +538,7 @@ export default function JobPostingForm() {
               {company?.name || 'Company unavailable'}
             </span>
           )}
+
         </div>
       </section>
 
@@ -481,15 +577,20 @@ export default function JobPostingForm() {
 
           <p>Loading job posting...</p>
         </section>
+
       ) : loadFailed ? (
+
         <section className="cc-jpf-loading">
+
           <Link
             to="/recruiter/jobs"
             className="cc-jpf-button cc-jpf-button-secondary"
           >
             Return to My Postings
           </Link>
+
         </section>
+
       ) : (
 
         <form
@@ -506,6 +607,7 @@ export default function JobPostingForm() {
             aria-labelledby="basic-information-heading"
           >
             <div className="cc-jpf-section-header">
+
               <div className="cc-jpf-section-icon">
                 <FormIcon name="briefcase" size={22} />
               </div>
@@ -520,11 +622,10 @@ export default function JobPostingForm() {
                   this position.
                 </p>
               </div>
+
             </div>
 
             <div className="cc-jpf-grid">
-
-              {/* Job Title */}
 
               <FormField
                 name="title"
@@ -541,8 +642,6 @@ export default function JobPostingForm() {
                 />
               </FormField>
 
-              {/* Department */}
-
               <FormField
                 name="department"
                 label="Department"
@@ -557,8 +656,6 @@ export default function JobPostingForm() {
                 />
               </FormField>
 
-              {/* Location */}
-
               <FormField
                 name="location"
                 label="Location"
@@ -572,8 +669,6 @@ export default function JobPostingForm() {
                   placeholder="e.g. Montreal, QC"
                 />
               </FormField>
-
-              {/* Job Type */}
 
               <FormField
                 name="jobType"
@@ -595,8 +690,6 @@ export default function JobPostingForm() {
                   ))}
                 </select>
               </FormField>
-
-              {/* Work Mode */}
 
               <FormField
                 name="workMode"
@@ -620,6 +713,7 @@ export default function JobPostingForm() {
               </FormField>
 
             </div>
+
           </section>
 
           {/* Job Details */}
@@ -629,6 +723,7 @@ export default function JobPostingForm() {
             aria-labelledby="job-details-heading"
           >
             <div className="cc-jpf-section-header">
+
               <div className="cc-jpf-section-icon">
                 <FormIcon name="document" size={22} />
               </div>
@@ -643,11 +738,10 @@ export default function JobPostingForm() {
                   and its expectations.
                 </p>
               </div>
+
             </div>
 
             <div className="cc-jpf-grid">
-
-              {/* Description */}
 
               <FormField
                 name="description"
@@ -664,6 +758,7 @@ export default function JobPostingForm() {
                 />
 
                 <div className="cc-jpf-field-footer">
+
                   <span>
                     Explain what the successful
                     candidate will be doing.
@@ -672,10 +767,10 @@ export default function JobPostingForm() {
                   <span className="cc-jpf-character-count">
                     {form.description.length} characters
                   </span>
-                </div>
-              </FormField>
 
-              {/* Requirements */}
+                </div>
+
+              </FormField>
 
               <FormField
                 name="requirements"
@@ -692,6 +787,7 @@ export default function JobPostingForm() {
                 />
 
                 <div className="cc-jpf-field-footer">
+
                   <span>
                     Include the essential skills
                     and qualifications.
@@ -700,10 +796,100 @@ export default function JobPostingForm() {
                   <span className="cc-jpf-character-count">
                     {form.requirements.length} characters
                   </span>
+
                 </div>
+
               </FormField>
 
             </div>
+
+          </section>
+
+          {/* Application Deadline */}
+
+          <section
+            className="cc-jpf-card"
+            aria-labelledby="application-deadline-heading"
+          >
+            <div className="cc-jpf-section-header">
+
+              <div className="cc-jpf-section-icon">
+                <FormIcon name="calendar" size={22} />
+              </div>
+
+              <div>
+                <h2 id="application-deadline-heading">
+                  Application Deadline
+                </h2>
+
+                <p>
+                  Set an optional closing date for
+                  this job posting.
+                </p>
+              </div>
+
+            </div>
+
+            <div className="cc-jpf-grid">
+
+              <FormField
+                name="deadline"
+                label="Closing Date (Optional)"
+                error={errors.deadline}
+                fullWidth
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: '12px'
+                  }}
+                >
+                  <input
+                    {...fieldProps('deadline')}
+                    type="date"
+                    min={today}
+                    className="cc-jpf-input"
+                    aria-describedby={
+                      errors.deadline
+                        ? 'deadline-help deadline-error'
+                        : 'deadline-help'
+                    }
+                    style={{
+                      flex: '1 1 220px',
+                      minWidth: 0
+                    }}
+                  />
+
+                  {form.deadline && (
+                    <button
+                      type="button"
+                      className="cc-jpf-button cc-jpf-button-secondary"
+                      onClick={clearDeadline}
+                      disabled={saving}
+                    >
+                      Clear Date
+                    </button>
+                  )}
+
+                </div>
+
+                <div
+                  id="deadline-help"
+                  className="cc-jpf-field-footer"
+                >
+                  <span>
+                    {form.deadline
+                      ? 'Applications close at 11:59 PM on the selected date in your local time.'
+                      : 'Leave this field empty if the position has no application deadline.'}
+                  </span>
+                </div>
+
+              </FormField>
+
+            </div>
+
           </section>
 
           {/* Form actions */}
@@ -711,6 +897,7 @@ export default function JobPostingForm() {
           <footer className="cc-jpf-actions">
 
             <div className="cc-jpf-actions-left">
+
               <Link
                 to="/recruiter/jobs"
                 className="cc-jpf-button cc-jpf-button-secondary"
@@ -725,11 +912,13 @@ export default function JobPostingForm() {
               <span className="cc-jpf-required-note">
                 <span>*</span> Required fields
               </span>
+
             </div>
 
             <div className="cc-jpf-actions-right">
 
               {isPublished ? (
+
                 <button
                   type="submit"
                   className="cc-jpf-button cc-jpf-button-primary"
@@ -741,8 +930,11 @@ export default function JobPostingForm() {
                     ? 'Saving...'
                     : 'Save Changes'}
                 </button>
+
               ) : (
+
                 <>
+
                   <button
                     type="button"
                     className="cc-jpf-button cc-jpf-button-secondary"
@@ -754,6 +946,7 @@ export default function JobPostingForm() {
                     {saving && saveAction === 'draft'
                       ? 'Saving...'
                       : 'Save Draft'}
+
                   </button>
 
                   <button
@@ -766,15 +959,21 @@ export default function JobPostingForm() {
                     {saving && saveAction === 'publish'
                       ? 'Publishing...'
                       : 'Publish Job'}
+
                   </button>
+
                 </>
+
               )}
 
             </div>
+
           </footer>
 
         </form>
+
       )}
+
     </main>
   );
 }

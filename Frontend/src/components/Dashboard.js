@@ -34,6 +34,12 @@ const seekerTools = [
     description: 'Track and manage your job applications.',
     path: '/application-tracking'
   },
+
+  {
+  title: 'AI Cover Letter Generator',
+  description: 'Draft a tailored cover letter for a job.',
+  path: '/cover-letter'
+},
   {
     title: 'Saved Favorite Jobs',
     description: 'View your saved job listings.',
@@ -137,11 +143,6 @@ export default function Dashboard() {
             <div className="cc-tool-card">
               <h3>Screening Question Library</h3>
               <p>Manage screening questions.</p>
-            </div>
-
-            <div className="cc-tool-card">
-              <h3>Manage Candidate Applications</h3>
-              <p>Review candidate applications.</p>
             </div>
 
           </div>
