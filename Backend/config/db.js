@@ -141,7 +141,7 @@ async function createPostgresTables() {
       user_id VARCHAR(255) NOT NULL,
       job_id VARCHAR(255) NOT NULL,
       resume_url TEXT,
-      status VARCHAR(50) NOT NULL DEFAULT 'Applied' CHECK (status IN ('Applied', 'Interview', 'Offered', 'Rejected')),
+      status VARCHAR(50) NOT NULL DEFAULT 'Applied' CHECK (status IN ('Applied', 'Under Review', 'Interview', 'Offered', 'Rejected')),
       created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
       updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
       CONSTRAINT unique_user_job_application UNIQUE (user_id, job_id)

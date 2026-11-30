@@ -231,23 +231,6 @@ function createMockFirestore() {
           }
         }
       };
-    },
-    async runTransaction(updateFunction) {
-      const transaction = {
-        async get(ref) {
-          return ref.get();
-        },
-        set(ref, data) {
-          ref.set(data);
-        },
-        update(ref, data) {
-          ref.update(data);
-        },
-        delete(ref) {
-          ref.delete();
-        }
-      };
-      return updateFunction(transaction);
     }
   };
 

@@ -23,7 +23,9 @@ function getDisplayName(user) {
   );
   if (recruiterName) return recruiterName;
 
-  const topLevelName = formatNameParts(user.firstName, user.lastName) ||
+  const topLevelName =
+    formatNameParts(user.firstName, user.lastName) ||
+    (typeof user.fullName === 'string' ? user.fullName.trim() : '') ||
     (typeof user.name === 'string' ? user.name.trim() : '');
   if (topLevelName) return topLevelName;
 
@@ -92,12 +94,6 @@ export default function Dashboard() {
 
   const isSeeker = user.role === 'Job Seeker';
   const displayName = getDisplayName(user);
-
-  const displayName =
-    (user.profile && [user.profile.firstName, user.profile.lastName].filter(Boolean).join(' ')) ||
-    (user.recruiterProfile && [user.recruiterProfile.firstName, user.recruiterProfile.lastName].filter(Boolean).join(' ')) ||
-    user.fullName ||
-    user.email;
 
   return (
     <div className="cc-container cc-dashboard">
