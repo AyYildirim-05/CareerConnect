@@ -428,7 +428,7 @@ export default function InterviewReviewHub({ companyId }) {
 
               <strong className="cc-irh-stat-value">
                 {summary.averageDifficulty == null
-                  ? 'â€”'
+                  ? '-'
                   : `${Number(summary.averageDifficulty).toFixed(1)}/5`}
               </strong>
 
@@ -442,7 +442,7 @@ export default function InterviewReviewHub({ companyId }) {
 
               <strong className="cc-irh-stat-value">
                 {summary.averageRounds == null
-                  ? 'â€”'
+                  ? '-'
                   : Number(summary.averageRounds).toFixed(1)}
               </strong>
 
