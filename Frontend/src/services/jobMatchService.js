@@ -11,6 +11,37 @@ export function fetchJobMatch(jobId, token) {
 }
 
 /**
+ * Fetch all matching open jobs ranked by AI compatibility score (100 down to 0)
+ * @param {string} token
+ * @param {Object} [filters={}] - { keyword, location, type, workMode, limit, mode }
+ */
+export function fetchRecommendedJobs(token, filters = {}) {
+  const params = new URLSearchParams();
+  if (filters.keyword && filters.keyword.trim()) {
+    params.append('keyword', filters.keyword.trim());
+  }
+  if (filters.location && filters.location.trim()) {
+    params.append('location', filters.location.trim());
+  }
+  if (filters.type && filters.type.trim()) {
+    params.append('type', filters.type.trim());
+  }
+  if (filters.workMode && filters.workMode.trim()) {
+    params.append('workMode', filters.workMode.trim());
+  }
+  if (filters.limit !== undefined && filters.limit !== null) {
+    params.append('limit', String(filters.limit));
+  }
+  if (filters.mode && filters.mode.trim()) {
+    params.append('mode', filters.mode.trim());
+  }
+  const queryString = params.toString() ? `?${params.toString()}` : '';
+  return apiRequest(`/jobs/recommendations${queryString}`, token, {
+    method: 'GET'
+  });
+}
+
+/**
  * Calculate compatibility match against an explicit custom profile/resume payload
  * @param {string} jobId
  * @param {Object} payload - { resumeProfile, resumeText, skills, useLlm }

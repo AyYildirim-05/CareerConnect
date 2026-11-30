@@ -1,16 +1,15 @@
-import React, { useState, useEffect, useCallback } from 'react';
-
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-
 import { fetchPublishedJobs, fetchSavedJobs } from '../services/jobService';
-
+import { fetchRecommendedJobs } from '../services/jobMatchService';
 import { fetchMyApplications } from '../services/applicationService';
-
 import JobCard from './JobCard';
 import BookmarkButton from './BookmarkButton';
 import ApplyButton from './ApplyButton';
 import JobSearchFilter from './JobSearchFilter';
 import useDebounce from '../hooks/useDebounce';
+import './JobRecommendations.css';
 
 const DEFAULT_LOCATIONS = [
   'Montreal, QC',
@@ -21,14 +20,43 @@ const DEFAULT_LOCATIONS = [
   'Remote'
 ];
 
+export function sortJobsForDisplay(jobs, sortMode, isRanked) {
+  const list = Array.isArray(jobs) ? [...jobs] : [];
+  if (sortMode === 'match' && isRanked) {
+    return list.sort((a, b) => {
+      const scoreA =
+        typeof a.matchScore === 'number'
+          ? a.matchScore
+          : typeof a.match?.matchScore === 'number'
+            ? a.match.matchScore
+            : -1;
+      const scoreB =
+        typeof b.matchScore === 'number'
+          ? b.matchScore
+          : typeof b.match?.matchScore === 'number'
+            ? b.match.matchScore
+            : -1;
+      if (scoreB !== scoreA) return scoreB - scoreA;
+      return (b.publishedAt || '').localeCompare(a.publishedAt || '');
+    });
+  }
+
+  return list.sort((a, b) =>
+    (b.publishedAt || '').localeCompare(a.publishedAt || '')
+  );
+}
+
 export default function JobListings() {
   const { token, user } = useAuth();
+  const isJobSeeker = user?.role === 'Job Seeker';
 
   const [jobs, setJobs] = useState([]);
   const [allLocations, setAllLocations] = useState(DEFAULT_LOCATIONS);
+  const [isRanked, setIsRanked] = useState(false);
+  const [missingProfile, setMissingProfile] = useState(false);
+  const [sortMode, setSortMode] = useState('match'); // 'match' (100 -> 0) | 'newest'
 
   const [savedIds, setSavedIds] = useState(new Set());
-
   const [appliedIds, setAppliedIds] = useState(new Set());
 
   const [error, setError] = useState('');
@@ -43,10 +71,9 @@ export default function JobListings() {
   const debouncedKeyword = useDebounce(keyword, 350);
 
   // Load applications for Job Seekers.
-
   useEffect(() => {
     async function loadApplications() {
-      if (!token || user?.role !== 'Job Seeker') {
+      if (!token || !isJobSeeker) {
         return;
       }
 
@@ -64,10 +91,9 @@ export default function JobListings() {
     }
 
     loadApplications();
-  }, [token, user?.role]);
+  }, [token, isJobSeeker]);
 
   // Load saved jobs.
-
   useEffect(() => {
     async function loadSavedJobs() {
       if (!token) return;
@@ -84,8 +110,7 @@ export default function JobListings() {
     loadSavedJobs();
   }, [token]);
 
-  // Load published jobs.
-
+  // Load published jobs (AI-ranked 100 -> 0 for Job Seekers, newest first for Recruiters).
   const loadJobs = useCallback(
     async (isInitial = false) => {
       if (!token) return;
@@ -96,15 +121,27 @@ export default function JobListings() {
         setFilterLoading(true);
       }
 
-      try {
-        const res = await fetchPublishedJobs(token, {
-          keyword: debouncedKeyword,
-          location,
-          type: jobType,
-          workMode
-        });
+      const filters = {
+        keyword: debouncedKeyword,
+        location,
+        type: jobType,
+        workMode
+      };
 
-        const fetchedJobs = res.jobs || [];
+      try {
+        let fetchedJobs = [];
+
+        if (isJobSeeker) {
+          const res = await fetchRecommendedJobs(token, filters);
+          fetchedJobs = res.jobs || [];
+          setIsRanked(Boolean(res.ranked));
+          setMissingProfile(Boolean(res.missingProfile));
+        } else {
+          const res = await fetchPublishedJobs(token, filters);
+          fetchedJobs = res.jobs || [];
+          setIsRanked(false);
+          setMissingProfile(false);
+        }
 
         setJobs(fetchedJobs);
         setError('');
@@ -128,12 +165,17 @@ export default function JobListings() {
         }
       }
     },
-    [token, debouncedKeyword, location, jobType, workMode]
+    [token, isJobSeeker, debouncedKeyword, location, jobType, workMode]
   );
 
   useEffect(() => {
     loadJobs(true);
   }, [loadJobs]);
+
+  const displayedJobs = useMemo(
+    () => sortJobsForDisplay(jobs, sortMode, isRanked),
+    [jobs, sortMode, isRanked]
+  );
 
   function handleResetFilters() {
     setKeyword('');
@@ -165,18 +207,17 @@ export default function JobListings() {
   return (
     <main className="cc-page cc-jobs-page">
       {/* Page header */}
-
       <header className="cc-jobs-header">
         <h1 className="cc-page-title">Explore Job Opportunities</h1>
 
         <p className="cc-muted">
-          Search by keywords and filter by location or employment type to find
-          your next career move.
+          {isJobSeeker
+            ? 'Jobs are automatically scored and ranked from 100% down to 0% based on your resume and profile.'
+            : 'Search by keywords and filter by location or employment type to explore active listings.'}
         </p>
       </header>
 
       {/* Search and filters */}
-
       <section
         className="cc-jobs-filters cc-section"
         aria-label="Search and filter jobs"
@@ -192,13 +233,66 @@ export default function JobListings() {
           onWorkModeChange={setWorkMode}
           availableLocations={allLocations}
           onReset={handleResetFilters}
-          totalResults={jobs.length}
+          totalResults={displayedJobs.length}
           loading={filterLoading}
         />
       </section>
 
-      {/* Error */}
+      {/* AI Recommendations & Sort Bar (Job Seekers) */}
+      {isJobSeeker && !loading && !error && displayedJobs.length > 0 && (
+        <section
+          className="cc-rec-bar"
+          aria-label="AI job recommendations sorting"
+        >
+          <div className="cc-rec-bar-info">
+            <span className="cc-rec-pill">AI Job Matching</span>
+            {isRanked ? (
+              <p className="cc-rec-bar-text">
+                {sortMode === 'match'
+                  ? 'Displaying recommendations ranked from highest to lowest compatibility (100% → 0%).'
+                  : 'Displaying jobs by most recently posted. Switch to Best Match to rank 100% → 0%.'}
+              </p>
+            ) : missingProfile ? (
+              <p className="cc-rec-bar-text">
+                <Link to="/resume-management">Upload your resume</Link> or add
+                skills to your profile to rank jobs from 100% to 0% by AI
+                compatibility.
+              </p>
+            ) : null}
+          </div>
 
+          {isRanked && (
+            <div
+              className="cc-rec-sort-group"
+              role="group"
+              aria-label="Sort job listings"
+            >
+              <button
+                type="button"
+                className={`cc-rec-sort-btn${
+                  sortMode === 'match' ? ' is-active' : ''
+                }`}
+                aria-pressed={sortMode === 'match'}
+                onClick={() => setSortMode('match')}
+              >
+                Best Match (100% → 0%)
+              </button>
+              <button
+                type="button"
+                className={`cc-rec-sort-btn${
+                  sortMode === 'newest' ? ' is-active' : ''
+                }`}
+                aria-pressed={sortMode === 'newest'}
+                onClick={() => setSortMode('newest')}
+              >
+                Newest First
+              </button>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Error */}
       {error && (
         <div role="alert" className="cc-alert cc-alert-error">
           {error}
@@ -206,14 +300,16 @@ export default function JobListings() {
       )}
 
       {/* Loading */}
-
       {loading ? (
         <div className="cc-jobs-state" role="status">
-          <p>Loading job listings...</p>
+          <p>
+            {isJobSeeker
+              ? 'Scoring and ranking job recommendations...'
+              : 'Loading job listings...'}
+          </p>
         </div>
-      ) : jobs.length === 0 ? (
+      ) : displayedJobs.length === 0 ? (
         /* Empty state */
-
         <section className="cc-jobs-empty">
           <h2>
             {hasActiveFilters
@@ -240,16 +336,18 @@ export default function JobListings() {
         </section>
       ) : (
         /* Job cards */
-
         <section
           className="cc-jc-list"
           aria-label="Available job opportunities"
           aria-busy={filterLoading}
         >
-          {jobs.map((job) => (
+          {displayedJobs.map((job, index) => (
             <JobCard
               key={job.id}
               job={job}
+              initialMatch={job.match || null}
+              missingProfile={missingProfile}
+              rank={isRanked && sortMode === 'match' ? index + 1 : null}
               actions={
                 <>
                   <ApplyButton
