@@ -5,19 +5,26 @@ const DEADLINE_ALERT_WINDOW_MS = 48 * 60 * 60 * 1000;
 
 /**
  * ApplicationModel
- * Tracks job seeker applications and status (Applied, Interview, Offered, Rejected)
+ * Tracks job seeker applications and status (Applied, Under Review, Interview, Offered, Rejected)
  */
 class ApplicationModel {
   static COLLECTION = 'applications';
 
   static STATUS = {
     APPLIED: 'Applied',
+    UNDER_REVIEW: 'Under Review',
     INTERVIEW: 'Interview',
     OFFERED: 'Offered',
     REJECTED: 'Rejected'
   };
 
-  static VALID_STATUSES = ['Applied', 'Interview', 'Offered', 'Rejected'];
+  static VALID_STATUSES = [
+    'Applied',
+    'Under Review',
+    'Interview',
+    'Offered',
+    'Rejected'
+  ];
 
   // How the submitted cover letter was written
   static COVER_LETTER_SOURCES = ['manual', 'ai-enhanced', 'ai-generated'];
@@ -334,6 +341,38 @@ class ApplicationModel {
 
     let results = enriched;
 
+    // Filter by application status
+    if (
+      filters.status &&
+      String(filters.status).trim() &&
+      String(filters.status).trim().toLowerCase() !== 'all'
+    ) {
+      const targetStatus = String(filters.status).trim().toLowerCase();
+      results = results.filter(
+        (app) => (app.status || 'Applied').toLowerCase() === targetStatus
+      );
+    }
+
+    // Filter by submission date range (startDate / endDate)
+    if (filters.startDate && String(filters.startDate).trim()) {
+      const rawStart = String(filters.startDate).trim();
+      const startIso = rawStart.includes('T')
+        ? new Date(rawStart).toISOString()
+        : new Date(`${rawStart}T00:00:00.000Z`).toISOString();
+      if (!Number.isNaN(Date.parse(startIso))) {
+        results = results.filter((app) => (app.created_at || '') >= startIso);
+      }
+    }
+    if (filters.endDate && String(filters.endDate).trim()) {
+      const rawEnd = String(filters.endDate).trim();
+      const endIso = rawEnd.includes('T')
+        ? new Date(rawEnd).toISOString()
+        : new Date(`${rawEnd}T23:59:59.999Z`).toISOString();
+      if (!Number.isNaN(Date.parse(endIso))) {
+        results = results.filter((app) => (app.created_at || '') <= endIso);
+      }
+    }
+
     // Filter by technical skills
     if (filters.skill) {
       const skillsArray = (
@@ -494,6 +533,7 @@ class ApplicationModel {
     // Initialize counts grouped by status
     const statusCounts = {
       Applied: 0,
+      'Under Review': 0,
       Interview: 0,
       Offered: 0,
       Rejected: 0
@@ -515,6 +555,7 @@ class ApplicationModel {
             month: monthKey,
             total: 0,
             Applied: 0,
+            'Under Review': 0,
             Interview: 0,
             Offered: 0,
             Rejected: 0
@@ -528,12 +569,16 @@ class ApplicationModel {
     const total = applications.length;
     // Responses = any application that moved past initial 'Applied' state
     const respondedCount =
-      statusCounts.Interview + statusCounts.Offered + statusCounts.Rejected;
+      statusCounts['Under Review'] +
+      statusCounts.Interview +
+      statusCounts.Offered +
+      statusCounts.Rejected;
     const interviewStageCount = statusCounts.Interview + statusCounts.Offered;
 
     const metrics = {
       totalSubmitted: total,
       appliedCount: statusCounts.Applied,
+      underReviewCount: statusCounts['Under Review'],
       interviewInvites: statusCounts.Interview,
       offers: statusCounts.Offered,
       rejections: statusCounts.Rejected,

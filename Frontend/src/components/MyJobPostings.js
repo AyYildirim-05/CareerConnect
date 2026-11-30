@@ -13,12 +13,29 @@ import {
 
 import NotificationTemplateModal from './NotificationTemplateModal';
 import ApplicantReviewPanel from './ApplicantReviewPanel';
+import SkillTagFilter from './SkillTagFilter';
 
 import './MyJobPostings.css';
 
-const APPLICATION_STATUSES = ['Applied', 'Interview', 'Offered', 'Rejected'];
+const APPLICATION_STATUSES = [
+  'Applied',
+  'Under Review',
+  'Interview',
+  'Offered',
+  'Rejected'
+];
 
-const ACTIVE_STATUSES = ['Applied', 'Interview'];
+const ACTIVE_STATUSES = ['Applied', 'Under Review', 'Interview'];
+
+const DEFAULT_APPLICANT_FILTERS = {
+  status: 'all',
+  keyword: '',
+  startDate: '',
+  endDate: '',
+  skills: [],
+  sortBy: 'date',
+  order: 'desc'
+};
 
 function PostingIcon({ name, size = 20 }) {
   const icons = {
@@ -247,6 +264,8 @@ export default function MyJobPostings() {
   const [updatingApplicants, setUpdatingApplicants] = useState({});
 
   const [reviewingId, setReviewingId] = useState(null);
+
+  const [applicantFilters, setApplicantFilters] = useState({});
 
   // Load recruiter job postings.
   useEffect(() => {
@@ -477,9 +496,25 @@ export default function MyJobPostings() {
     }
   }
 
+  function getJobApplicantFilters(jobId) {
+    return applicantFilters[jobId] || DEFAULT_APPLICANT_FILTERS;
+  }
+
+  function updateJobApplicantFilter(jobId, patch) {
+    setApplicantFilters((prev) => ({
+      ...prev,
+      [jobId]: {
+        ...(prev[jobId] || DEFAULT_APPLICANT_FILTERS),
+        ...patch
+      }
+    }));
+  }
+
   // Fetch applicants for a specific job.
-  async function loadApplicants(jobId) {
+  async function loadApplicants(jobId, overrideFilters = null) {
     if (loadingApplicants[jobId]) return;
+
+    const current = overrideFilters || getJobApplicantFilters(jobId);
 
     setLoadingApplicants((prev) => ({
       ...prev,
@@ -492,7 +527,15 @@ export default function MyJobPostings() {
     }));
 
     try {
-      const res = await fetchJobApplicants(token, jobId);
+      const res = await fetchJobApplicants(token, jobId, {
+        status: current.status,
+        keyword: current.keyword.trim(),
+        startDate: current.startDate,
+        endDate: current.endDate,
+        skill: current.skills,
+        sortBy: current.sortBy,
+        order: current.order
+      });
 
       const applications = res.applications || [];
 
@@ -1299,6 +1342,196 @@ export default function MyJobPostings() {
                             </div>
                           </div>
 
+                          {(() => {
+                            const f = getJobApplicantFilters(job.id);
+                            const hasActiveApplicantFilters = Boolean(
+                              f.status !== 'all' ||
+                                f.keyword.trim() ||
+                                f.startDate ||
+                                f.endDate ||
+                                f.skills.length > 0 ||
+                                f.sortBy !== 'date' ||
+                                f.order !== 'desc'
+                            );
+                            const sortValue = `${f.sortBy}:${f.order}`;
+
+                            return (
+                              <form
+                                className="cc-mjp-applicant-filters"
+                                aria-label="Filter applicants"
+                                onSubmit={(event) => {
+                                  event.preventDefault();
+                                  loadApplicants(job.id, f);
+                                }}
+                              >
+                                <div className="cc-mjp-af-grid">
+                                  <div className="cc-mjp-af-field">
+                                    <label htmlFor={`af-status-${job.id}`}>
+                                      Status
+                                    </label>
+                                    <select
+                                      id={`af-status-${job.id}`}
+                                      value={f.status}
+                                      onChange={(e) => {
+                                        const next = {
+                                          ...f,
+                                          status: e.target.value
+                                        };
+                                        updateJobApplicantFilter(job.id, {
+                                          status: e.target.value
+                                        });
+                                        loadApplicants(job.id, next);
+                                      }}
+                                    >
+                                      <option value="all">All Statuses</option>
+                                      {APPLICATION_STATUSES.map((st) => (
+                                        <option key={st} value={st}>
+                                          {st}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </div>
+
+                                  <div className="cc-mjp-af-field">
+                                    <label htmlFor={`af-keyword-${job.id}`}>
+                                      Search Candidate
+                                    </label>
+                                    <input
+                                      id={`af-keyword-${job.id}`}
+                                      type="text"
+                                      placeholder="Name, email, or headline..."
+                                      value={f.keyword}
+                                      onChange={(e) =>
+                                        updateJobApplicantFilter(job.id, {
+                                          keyword: e.target.value
+                                        })
+                                      }
+                                    />
+                                  </div>
+
+                                  <div className="cc-mjp-af-field">
+                                    <label htmlFor={`af-start-${job.id}`}>
+                                      Applied From
+                                    </label>
+                                    <input
+                                      id={`af-start-${job.id}`}
+                                      type="date"
+                                      value={f.startDate}
+                                      max={f.endDate || undefined}
+                                      onChange={(e) => {
+                                        const next = {
+                                          ...f,
+                                          startDate: e.target.value
+                                        };
+                                        updateJobApplicantFilter(job.id, {
+                                          startDate: e.target.value
+                                        });
+                                        loadApplicants(job.id, next);
+                                      }}
+                                    />
+                                  </div>
+
+                                  <div className="cc-mjp-af-field">
+                                    <label htmlFor={`af-end-${job.id}`}>
+                                      Applied To
+                                    </label>
+                                    <input
+                                      id={`af-end-${job.id}`}
+                                      type="date"
+                                      value={f.endDate}
+                                      min={f.startDate || undefined}
+                                      onChange={(e) => {
+                                        const next = {
+                                          ...f,
+                                          endDate: e.target.value
+                                        };
+                                        updateJobApplicantFilter(job.id, {
+                                          endDate: e.target.value
+                                        });
+                                        loadApplicants(job.id, next);
+                                      }}
+                                    />
+                                  </div>
+
+                                  <div className="cc-mjp-af-field">
+                                    <label htmlFor={`af-sort-${job.id}`}>
+                                      Sort By
+                                    </label>
+                                    <select
+                                      id={`af-sort-${job.id}`}
+                                      value={sortValue}
+                                      onChange={(e) => {
+                                        const [sortBy, order] =
+                                          e.target.value.split(':');
+                                        const next = { ...f, sortBy, order };
+                                        updateJobApplicantFilter(job.id, {
+                                          sortBy,
+                                          order
+                                        });
+                                        loadApplicants(job.id, next);
+                                      }}
+                                    >
+                                      <option value="date:desc">
+                                        Date Applied (Newest)
+                                      </option>
+                                      <option value="date:asc">
+                                        Date Applied (Oldest)
+                                      </option>
+                                      <option value="name:asc">
+                                        Candidate Name (A–Z)
+                                      </option>
+                                      <option value="experience:desc">
+                                        Experience (Highest)
+                                      </option>
+                                    </select>
+                                  </div>
+                                </div>
+
+                                <div className="cc-mjp-af-footer">
+                                  <SkillTagFilter
+                                    selectedSkills={f.skills}
+                                    onChange={(nextSkills) => {
+                                      const next = { ...f, skills: nextSkills };
+                                      updateJobApplicantFilter(job.id, {
+                                        skills: nextSkills
+                                      });
+                                      loadApplicants(job.id, next);
+                                    }}
+                                  />
+
+                                  <div className="cc-mjp-af-actions">
+                                    <button
+                                      type="submit"
+                                      className="cc-mjp-button cc-mjp-button-primary"
+                                      disabled={Boolean(applicantsLoading)}
+                                    >
+                                      Apply Filters
+                                    </button>
+                                    {hasActiveApplicantFilters && (
+                                      <button
+                                        type="button"
+                                        className="cc-mjp-button cc-mjp-button-secondary"
+                                        disabled={Boolean(applicantsLoading)}
+                                        onClick={() => {
+                                          updateJobApplicantFilter(
+                                            job.id,
+                                            DEFAULT_APPLICANT_FILTERS
+                                          );
+                                          loadApplicants(
+                                            job.id,
+                                            DEFAULT_APPLICANT_FILTERS
+                                          );
+                                        }}
+                                      >
+                                        Clear Filters
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+                              </form>
+                            );
+                          })()}
+
                           {applicantsError && (
                             <div
                               className="cc-mjp-alert cc-mjp-alert-error"
@@ -1353,7 +1586,9 @@ export default function MyJobPostings() {
 
                                 const statusClass = String(
                                   applicant.status || ''
-                                ).toLowerCase();
+                                )
+                                  .toLowerCase()
+                                  .replace(/\s+/g, '-');
 
                                 const isReviewing =
                                   reviewingId === applicant.id;

@@ -1,10 +1,4 @@
-
-import React, {
-  useState,
-  useEffect,
-  useCallback,
-  useRef
-} from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -30,6 +24,7 @@ const INITIAL_STATS = {
   },
   statusCounts: {
     Applied: 0,
+    'Under Review': 0,
     Interview: 0,
     Offered: 0,
     Rejected: 0
@@ -47,6 +42,7 @@ const DATE_PRESETS = [
 
 const STATUS_OPTIONS = [
   'Applied',
+  'Under Review',
   'Interview',
   'Offered',
   'Rejected'
@@ -55,13 +51,9 @@ const STATUS_OPTIONS = [
 function toLocalDateInput(date) {
   const year = date.getFullYear();
 
-  const month = String(
-    date.getMonth() + 1
-  ).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
 
-  const day = String(
-    date.getDate()
-  ).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
 
   return `${year}-${month}-${day}`;
 }
@@ -85,19 +77,15 @@ function formatDisplayDate(value) {
 function formatRangeDate(value) {
   if (!value) return '';
 
-  const [year, month, day] =
-    value.split('-').map(Number);
+  const [year, month, day] = value.split('-').map(Number);
 
-  return formatDisplayDate(
-    new Date(year, month - 1, day)
-  );
+  return formatDisplayDate(new Date(year, month - 1, day));
 }
 
 function toISOStringBoundary(value, isEnd = false) {
   if (!value) return '';
 
-  const [year, month, day] =
-    value.split('-').map(Number);
+  const [year, month, day] = value.split('-').map(Number);
 
   return new Date(
     year,
@@ -155,9 +143,7 @@ function AnalyticsIcon({ name, size = 20 }) {
         <path d="M14 3v6h5M9 13h7M9 17h7" />
       </>
     ),
-    close: (
-      <path d="m6 6 12 12M18 6 6 18" />
-    ),
+    close: <path d="m6 6 12 12M18 6 6 18" />,
     alert: (
       <>
         <circle cx="12" cy="12" r="9" />
@@ -184,32 +170,18 @@ function AnalyticsIcon({ name, size = 20 }) {
   );
 }
 
-function SummaryCard({
-  title,
-  value,
-  subtitle,
-  variant,
-  icon
-}) {
+function SummaryCard({ title, value, subtitle, variant, icon }) {
   return (
-    <article
-      className={
-        `cc-analytics-stat cc-analytics-stat-${variant}`
-      }
-    >
+    <article className={`cc-analytics-stat cc-analytics-stat-${variant}`}>
       <div className="cc-analytics-stat-header">
         <span>{title}</span>
 
         <AnalyticsIcon name={icon} size={22} />
       </div>
 
-      <strong className="cc-analytics-stat-value">
-        {value}
-      </strong>
+      <strong className="cc-analytics-stat-value">{value}</strong>
 
-      <span className="cc-analytics-stat-subtitle">
-        {subtitle}
-      </span>
+      <span className="cc-analytics-stat-subtitle">{subtitle}</span>
     </article>
   );
 }
@@ -218,19 +190,12 @@ function StatusBadge({ status }) {
   const displayStatus = status || 'Applied';
 
   const variant = STATUS_OPTIONS.includes(displayStatus)
-    ? displayStatus.toLowerCase()
+    ? displayStatus.toLowerCase().replace(/\s+/g, '-')
     : 'unknown';
 
   return (
-    <span
-      className={
-        `cc-analytics-status cc-analytics-status-${variant}`
-      }
-    >
-      <span
-        className="cc-analytics-status-dot"
-        aria-hidden="true"
-      />
+    <span className={`cc-analytics-status cc-analytics-status-${variant}`}>
+      <span className="cc-analytics-status-dot" aria-hidden="true" />
 
       {displayStatus}
     </span>
@@ -274,16 +239,12 @@ function PostingModal({ posting, onClose }) {
       <div className="cc-analytics-modal-content">
         <header className="cc-analytics-modal-header">
           <div>
-            <h2 id="cc-analytics-modal-title">
-              {job.title || 'Job Posting'}
-            </h2>
+            <h2 id="cc-analytics-modal-title">{job.title || 'Job Posting'}</h2>
 
             <p>
               {job.companyName || 'Company unavailable'}
 
-              {job.location
-                ? ` · ${job.location}`
-                : ''}
+              {job.location ? ` · ${job.location}` : ''}
             </p>
           </div>
 
@@ -305,10 +266,7 @@ function PostingModal({ posting, onClose }) {
             <div>
               <strong>Archived Posting</strong>
 
-              <p>
-                This listing is no longer active on
-                the public job board.
-              </p>
+              <p>This listing is no longer active on the public job board.</p>
             </div>
           </div>
         )}
@@ -329,9 +287,7 @@ function PostingModal({ posting, onClose }) {
                 <strong>
                   {job.jobType}
 
-                  {job.workMode
-                    ? ` · ${job.workMode}`
-                    : ''}
+                  {job.workMode ? ` · ${job.workMode}` : ''}
                 </strong>
               </div>
             )}
@@ -340,10 +296,7 @@ function PostingModal({ posting, onClose }) {
           <section className="cc-analytics-job-section">
             <h3>Description</h3>
 
-            <p>
-              {job.description ||
-                'No description available.'}
-            </p>
+            <p>{job.description || 'No description available.'}</p>
           </section>
 
           {job.requirements && (
@@ -375,30 +328,22 @@ export default function ApplicationAnalytics() {
   const [endDate, setEndDate] = useState('');
   const [activePreset, setActivePreset] = useState('ALL');
 
-  const [statusFilter, setStatusFilter] =
-    useState('ALL');
+  const [statusFilter, setStatusFilter] = useState('ALL');
 
   const [stats, setStats] = useState(INITIAL_STATS);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const [selectedPosting, setSelectedPosting] =
-    useState(null);
+  const [selectedPosting, setSelectedPosting] = useState(null);
 
-  const [loadingPosting, setLoadingPosting] =
-    useState(null);
+  const [loadingPosting, setLoadingPosting] = useState(null);
 
-  const [postingError, setPostingError] =
-    useState('');
+  const [postingError, setPostingError] = useState('');
 
   const requestId = useRef(0);
 
-  const invalidRange = Boolean(
-    startDate &&
-    endDate &&
-    startDate > endDate
-  );
+  const invalidRange = Boolean(startDate && endDate && startDate > endDate);
 
   const loadStats = useCallback(async () => {
     if (!token || invalidRange) return;
@@ -434,21 +379,14 @@ export default function ApplicationAnalytics() {
       });
     } catch (err) {
       if (currentRequest === requestId.current) {
-        setError(
-          err.message || 'Failed to load analytics.'
-        );
+        setError(err.message || 'Failed to load analytics.');
       }
     } finally {
       if (currentRequest === requestId.current) {
         setLoading(false);
       }
     }
-  }, [
-    token,
-    startDate,
-    endDate,
-    invalidRange
-  ]);
+  }, [token, startDate, endDate, invalidRange]);
 
   useEffect(() => {
     loadStats();
@@ -474,9 +412,7 @@ export default function ApplicationAnalytics() {
     const end = new Date();
     const start = new Date(end);
 
-    start.setDate(
-      end.getDate() - (preset.days - 1)
-    );
+    start.setDate(end.getDate() - (preset.days - 1));
 
     setStartDate(toLocalDateInput(start));
     setEndDate(toLocalDateInput(end));
@@ -499,53 +435,35 @@ export default function ApplicationAnalytics() {
     setPostingError('');
 
     try {
-      const details = await fetchArchivedJobDetails(
-        applicationId,
-        token
-      );
+      const details = await fetchArchivedJobDetails(applicationId, token);
 
       setSelectedPosting(details);
     } catch (err) {
-      setPostingError(
-        err.message || 'Unable to load posting details.'
-      );
+      setPostingError(err.message || 'Unable to load posting details.');
     } finally {
       setLoadingPosting(null);
     }
   };
 
-  const filteredApplications =
-    stats.applications.filter(app =>
-      statusFilter === 'ALL'
-        ? true
-        : (app.status || 'Applied') === statusFilter
-    );
+  const filteredApplications = stats.applications.filter((app) =>
+    statusFilter === 'ALL' ? true : (app.status || 'Applied') === statusFilter
+  );
 
   const { metrics } = stats;
 
   const rangeLabel =
     !startDate && !endDate
       ? 'Showing applications from all time'
-      : `${
-          startDate
-            ? formatRangeDate(startDate)
-            : 'Any date'
-        } — ${
-          endDate
-            ? formatRangeDate(endDate)
-            : 'Present'
+      : `${startDate ? formatRangeDate(startDate) : 'Any date'} — ${
+          endDate ? formatRangeDate(endDate) : 'Present'
         }`;
 
   return (
     <div className="cc-page">
       <div className="cc-container cc-analytics">
-
         {/* Back navigation */}
 
-        <Link
-          to="/dashboard"
-          className="cc-analytics-back"
-        >
+        <Link to="/dashboard" className="cc-analytics-back">
           <AnalyticsIcon name="arrow" size={18} />
           Back to Dashboard
         </Link>
@@ -569,9 +487,7 @@ export default function ApplicationAnalytics() {
           <div className="cc-analytics-filter-header">
             <AnalyticsIcon name="calendar" size={22} />
 
-            <h2 id="cc-analytics-filter-title">
-              Date Range
-            </h2>
+            <h2 id="cc-analytics-filter-title">Date Range</h2>
           </div>
 
           <div
@@ -579,20 +495,14 @@ export default function ApplicationAnalytics() {
             role="group"
             aria-label="Date range presets"
           >
-            {DATE_PRESETS.map(preset => (
+            {DATE_PRESETS.map((preset) => (
               <button
                 key={preset.value}
                 type="button"
-                className={
-                  `cc-analytics-preset${
-                    activePreset === preset.value
-                      ? ' is-active'
-                      : ''
-                  }`
-                }
-                aria-pressed={
-                  activePreset === preset.value
-                }
+                className={`cc-analytics-preset${
+                  activePreset === preset.value ? ' is-active' : ''
+                }`}
+                aria-pressed={activePreset === preset.value}
                 onClick={() => applyPresetRange(preset)}
               >
                 {preset.label}
@@ -602,9 +512,7 @@ export default function ApplicationAnalytics() {
 
           <div className="cc-analytics-date-grid">
             <div className="cc-analytics-field">
-              <label htmlFor="analytics-start-date">
-                Start Date
-              </label>
+              <label htmlFor="analytics-start-date">Start Date</label>
 
               <input
                 id="analytics-start-date"
@@ -618,9 +526,7 @@ export default function ApplicationAnalytics() {
             </div>
 
             <div className="cc-analytics-field">
-              <label htmlFor="analytics-end-date">
-                End Date
-              </label>
+              <label htmlFor="analytics-end-date">End Date</label>
 
               <input
                 id="analytics-end-date"
@@ -642,11 +548,7 @@ export default function ApplicationAnalytics() {
                   days: null
                 })
               }
-              disabled={
-                !startDate &&
-                !endDate &&
-                activePreset === 'ALL'
-              }
+              disabled={!startDate && !endDate && activePreset === 'ALL'}
             >
               Reset Dates
             </button>
@@ -654,18 +556,11 @@ export default function ApplicationAnalytics() {
 
           <div id="analytics-range-info">
             {invalidRange ? (
-              <p
-                className="cc-analytics-range-error"
-                role="alert"
-              >
-                Start date must be before or equal
-                to end date.
+              <p className="cc-analytics-range-error" role="alert">
+                Start date must be before or equal to end date.
               </p>
             ) : (
-              <p
-                className="cc-analytics-range-label"
-                aria-live="polite"
-              >
+              <p className="cc-analytics-range-label" aria-live="polite">
                 {rangeLabel}
               </p>
             )}
@@ -675,10 +570,7 @@ export default function ApplicationAnalytics() {
         {/* Analytics loading and error states */}
 
         {!invalidRange && error && (
-          <div
-            className="cc-analytics-error"
-            role="alert"
-          >
+          <div className="cc-analytics-error" role="alert">
             <AnalyticsIcon name="alert" />
 
             <div>
@@ -697,21 +589,13 @@ export default function ApplicationAnalytics() {
         )}
 
         {!invalidRange && loading && (
-          <div
-            className="cc-analytics-loading"
-            role="status"
-          >
-            <span
-              className="cc-analytics-spinner"
-              aria-hidden="true"
-            />
+          <div className="cc-analytics-loading" role="status">
+            <span className="cc-analytics-spinner" aria-hidden="true" />
 
             <div>
               <strong>Loading analytics</strong>
 
-              <p>
-                Retrieving your application statistics...
-              </p>
+              <p>Retrieving your application statistics...</p>
             </div>
           </div>
         )}
@@ -727,9 +611,7 @@ export default function ApplicationAnalytics() {
               <SummaryCard
                 title="Total Submitted"
                 value={metrics.totalSubmitted}
-                subtitle={
-                  `Response Rate: ${metrics.responseRate}%`
-                }
+                subtitle={`Response Rate: ${metrics.responseRate}%`}
                 variant="submitted"
                 icon="clipboard"
               />
@@ -737,9 +619,7 @@ export default function ApplicationAnalytics() {
               <SummaryCard
                 title="Interview Invites"
                 value={metrics.interviewInvites}
-                subtitle={
-                  `Interview Rate: ${metrics.interviewRate}%`
-                }
+                subtitle={`Interview Rate: ${metrics.interviewRate}%`}
                 variant="interview"
                 icon="calendar"
               />
@@ -747,9 +627,7 @@ export default function ApplicationAnalytics() {
               <SummaryCard
                 title="Offers Received"
                 value={metrics.offers}
-                subtitle={
-                  `Offer Conversion: ${metrics.offerConversionRate}%`
-                }
+                subtitle={`Offer Conversion: ${metrics.offerConversionRate}%`}
                 variant="offered"
                 icon="check"
               />
@@ -783,9 +661,7 @@ export default function ApplicationAnalytics() {
             >
               <div className="cc-analytics-history-header">
                 <div>
-                  <h2 id="cc-analytics-history-title">
-                    Application History
-                  </h2>
+                  <h2 id="cc-analytics-history-title">Application History</h2>
 
                   <span className="cc-analytics-count">
                     {filteredApplications.length}{' '}
@@ -803,15 +679,11 @@ export default function ApplicationAnalytics() {
                   <select
                     id="analytics-status-filter"
                     value={statusFilter}
-                    onChange={(event) =>
-                      setStatusFilter(event.target.value)
-                    }
+                    onChange={(event) => setStatusFilter(event.target.value)}
                   >
-                    <option value="ALL">
-                      All Statuses
-                    </option>
+                    <option value="ALL">All Statuses</option>
 
-                    {STATUS_OPTIONS.map(status => (
+                    {STATUS_OPTIONS.map((status) => (
                       <option key={status} value={status}>
                         {status}
                       </option>
@@ -821,10 +693,7 @@ export default function ApplicationAnalytics() {
               </div>
 
               {postingError && (
-                <div
-                  className="cc-analytics-error"
-                  role="alert"
-                >
+                <div className="cc-analytics-error" role="alert">
                   <AnalyticsIcon name="alert" />
                   <span>{postingError}</span>
                 </div>
@@ -833,17 +702,13 @@ export default function ApplicationAnalytics() {
               {filteredApplications.length === 0 ? (
                 <div className="cc-analytics-empty">
                   <div className="cc-analytics-empty-icon">
-                    <AnalyticsIcon
-                      name="document"
-                      size={32}
-                    />
+                    <AnalyticsIcon name="document" size={32} />
                   </div>
 
                   <h3>No applications found</h3>
 
                   <p>
-                    No applications match the selected
-                    date range or status.
+                    No applications match the selected date range or status.
                   </p>
 
                   <button
@@ -873,55 +738,37 @@ export default function ApplicationAnalytics() {
                           <th scope="col">Company</th>
                           <th scope="col">Applied On</th>
                           <th scope="col">Status</th>
-                          <th scope="col">
-                            Posting Details
-                          </th>
+                          <th scope="col">Posting Details</th>
                         </tr>
                       </thead>
 
                       <tbody>
-                        {filteredApplications.map(app => (
+                        {filteredApplications.map((app) => (
                           <tr key={app.id}>
                             <td>
-                              <strong>
-                                {app.jobTitle ||
-                                  'Untitled Role'}
-                              </strong>
+                              <strong>{app.jobTitle || 'Untitled Role'}</strong>
                             </td>
 
-                            <td>
-                              {app.companyName || '—'}
-                            </td>
+                            <td>{app.companyName || '—'}</td>
 
                             <td>
                               <span className="cc-analytics-date">
-                                <AnalyticsIcon
-                                  name="calendar"
-                                  size={15}
-                                />
+                                <AnalyticsIcon name="calendar" size={15} />
 
-                                {formatDisplayDate(
-                                  app.created_at
-                                )}
+                                {formatDisplayDate(app.created_at)}
                               </span>
                             </td>
 
                             <td>
-                              <StatusBadge
-                                status={app.status}
-                              />
+                              <StatusBadge status={app.status} />
                             </td>
 
                             <td>
                               <button
                                 type="button"
                                 className="cc-analytics-view"
-                                onClick={() =>
-                                  handleViewPosting(app.id)
-                                }
-                                disabled={
-                                  loadingPosting !== null
-                                }
+                                onClick={() => handleViewPosting(app.id)}
+                                disabled={loadingPosting !== null}
                               >
                                 {loadingPosting === app.id
                                   ? 'Loading...'
@@ -937,52 +784,36 @@ export default function ApplicationAnalytics() {
                   {/* Mobile cards */}
 
                   <div className="cc-analytics-mobile-list">
-                    {filteredApplications.map(app => (
+                    {filteredApplications.map((app) => (
                       <article
                         key={app.id}
                         className="cc-analytics-mobile-card"
                       >
                         <div className="cc-analytics-mobile-header">
                           <div>
-                            <h3>
-                              {app.jobTitle ||
-                                'Untitled Role'}
-                            </h3>
+                            <h3>{app.jobTitle || 'Untitled Role'}</h3>
 
-                            <p>
-                              {app.companyName || '—'}
-                            </p>
+                            <p>{app.companyName || '—'}</p>
                           </div>
 
-                          <StatusBadge
-                            status={app.status}
-                          />
+                          <StatusBadge status={app.status} />
                         </div>
 
                         <div className="cc-analytics-mobile-date">
                           <span>Applied On</span>
 
                           <span className="cc-analytics-date">
-                            <AnalyticsIcon
-                              name="calendar"
-                              size={16}
-                            />
+                            <AnalyticsIcon name="calendar" size={16} />
 
-                            {formatDisplayDate(
-                              app.created_at
-                            )}
+                            {formatDisplayDate(app.created_at)}
                           </span>
                         </div>
 
                         <button
                           type="button"
                           className="cc-analytics-view"
-                          onClick={() =>
-                            handleViewPosting(app.id)
-                          }
-                          disabled={
-                            loadingPosting !== null
-                          }
+                          onClick={() => handleViewPosting(app.id)}
+                          disabled={loadingPosting !== null}
                         >
                           {loadingPosting === app.id
                             ? 'Loading...'
@@ -1005,7 +836,6 @@ export default function ApplicationAnalytics() {
             onClose={() => setSelectedPosting(null)}
           />
         )}
-
       </div>
     </div>
   );

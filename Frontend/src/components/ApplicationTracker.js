@@ -12,6 +12,7 @@ import './ApplicationTracker.css';
 
 const STATUS_CONFIG = {
   Applied: 'applied',
+  'Under Review': 'under-review',
   Interview: 'interview',
   Offered: 'offered',
   Rejected: 'rejected'
@@ -30,6 +31,12 @@ function TrackerIcon({ name, size = 20 }) {
       <>
         <path d="m22 2-7 20-4-9-9-4 20-7Z" />
         <path d="M22 2 11 13" />
+      </>
+    ),
+    review: (
+      <>
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
       </>
     ),
     interview: (
@@ -218,6 +225,9 @@ export default function ApplicationTracker() {
       (app) => (app.status || 'Applied') === 'Applied'
     ).length,
 
+    underReview: applications.filter((app) => app.status === 'Under Review')
+      .length,
+
     interview: applications.filter((app) => app.status === 'Interview').length,
 
     offered: applications.filter((app) => app.status === 'Offered').length,
@@ -318,6 +328,13 @@ export default function ApplicationTracker() {
               value={stats.applied}
               variant="applied"
               icon="applied"
+            />
+
+            <StatCard
+              label="Under Review"
+              value={stats.underReview}
+              variant="under-review"
+              icon="review"
             />
 
             <StatCard

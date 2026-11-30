@@ -1,4 +1,3 @@
-
 /* ==========================================
    CareerConnect
    US-25 - Recruiter Job Management Dashboard
@@ -129,7 +128,7 @@
   color: #334155;
 }
 
-.cc-mjp-button-secondary:hover:not(:disabled):not([aria-disabled="true"]) {
+.cc-mjp-button-secondary:hover:not(:disabled):not([aria-disabled='true']) {
   background: #f1f5f9;
   border-color: #94a3b8;
   color: #0f172a;
@@ -161,7 +160,7 @@
 }
 
 .cc-mjp-button:disabled,
-.cc-mjp-button[aria-disabled="true"] {
+.cc-mjp-button[aria-disabled='true'] {
   background: #e2e8f0;
   border-color: #cbd5e1;
   color: #475569;
@@ -177,8 +176,7 @@
 .cc-mjp-stats {
   display: grid;
 
-  grid-template-columns:
-    repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 
   gap: 18px;
 
@@ -390,8 +388,7 @@
 .cc-mjp-search:focus-within {
   border-color: #2563eb;
 
-  box-shadow:
-    0 0 0 3px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
 .cc-mjp-search input {
@@ -495,8 +492,7 @@
 .cc-mjp-job-card:hover {
   border-color: #b5c4d8;
 
-  box-shadow:
-    0 4px 12px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
 }
 
 .cc-mjp-job-header {
@@ -1011,6 +1007,65 @@
   background: #eff6ff;
   border-color: #bfdbfe;
   color: #1d4ed8;
+}
+
+.cc-mjp-select-under-review {
+  background: #ecfeff;
+  border-color: #a5f3fc;
+  color: #0e7490;
+}
+
+.cc-mjp-applicant-filters {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cc-mjp-af-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.cc-mjp-af-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cc-mjp-af-field label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+.cc-mjp-af-field input,
+.cc-mjp-af-field select {
+  padding: 7px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 0.88rem;
+  color: #0f172a;
+}
+
+.cc-mjp-af-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cc-mjp-af-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .cc-mjp-select-interview {

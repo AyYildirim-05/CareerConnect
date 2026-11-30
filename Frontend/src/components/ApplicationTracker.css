@@ -178,6 +178,12 @@
   color: #1e40af;
 }
 
+.cc-tracker-stat-under-review {
+  background: #ecfeff;
+  border-color: #a5f3fc;
+  color: #0e7490;
+}
+
 .cc-tracker-stat-interview {
   background: #f5f3ff;
   border-color: #ddd6fe;
@@ -369,6 +375,12 @@
   background: #dbeafe;
   color: #1e40af;
   border-color: #93c5fd;
+}
+
+.cc-tracker-status-under-review {
+  background: #cffafe;
+  color: #0e7490;
+  border-color: #67e8f9;
 }
 
 .cc-tracker-status-interview {

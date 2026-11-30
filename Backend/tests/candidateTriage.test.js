@@ -296,3 +296,57 @@ test('ApplicationController.listByJob handles query parameters and rejects unaut
     ApplicationModel.filterByJob = origFilter;
   }
 });
+
+test('ApplicationModel.filterByJob filters applicants by status (including Under Review) and date range', async () => {
+  const origFindByJob = ApplicationModel.findByJob;
+  const origFindSeeker = JobSeekerModel.findById;
+
+  ApplicationModel.findByJob = async () => [
+    {
+      id: 'app1',
+      userId: 'user1',
+      jobId: 'job1',
+      status: 'Applied',
+      created_at: '2026-10-01T10:00:00.000Z'
+    },
+    {
+      id: 'app2',
+      userId: 'user2',
+      jobId: 'job1',
+      status: 'Under Review',
+      created_at: '2026-10-15T12:00:00.000Z'
+    },
+    {
+      id: 'app3',
+      userId: 'user3',
+      jobId: 'job1',
+      status: 'Interview',
+      created_at: '2026-11-05T14:00:00.000Z'
+    }
+  ];
+
+  JobSeekerModel.findById = async (userId) => ({
+    id: userId,
+    profile: { firstName: `Candidate ${userId}` }
+  });
+
+  try {
+    assert.ok(ApplicationModel.VALID_STATUSES.includes('Under Review'));
+
+    const underReview = await ApplicationModel.filterByJob('job1', {
+      status: 'Under Review'
+    });
+    assert.strictEqual(underReview.length, 1);
+    assert.strictEqual(underReview[0].id, 'app2');
+
+    const dateFiltered = await ApplicationModel.filterByJob('job1', {
+      startDate: '2026-10-10',
+      endDate: '2026-10-31'
+    });
+    assert.strictEqual(dateFiltered.length, 1);
+    assert.strictEqual(dateFiltered[0].id, 'app2');
+  } finally {
+    ApplicationModel.findByJob = origFindByJob;
+    JobSeekerModel.findById = origFindSeeker;
+  }
+});

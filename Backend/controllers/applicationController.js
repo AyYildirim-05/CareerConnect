@@ -364,6 +364,9 @@ class ApplicationController {
       }
 
       const filters = {
+        status: req.query.status,
+        startDate: req.query.startDate,
+        endDate: req.query.endDate,
         skill: req.query.skill || req.query.skills,
         experience: req.query.experience || req.query.minExperience,
         location: req.query.location,
@@ -476,7 +479,7 @@ class ApplicationController {
       // "Active" = still in play. Offered and Rejected candidates already know their outcome.
       const applications = await ApplicationModel.findByJob(job.id);
       const active = applications.filter((a) =>
-        ['Applied', 'Interview'].includes(a.status)
+        ['Applied', 'Under Review', 'Interview'].includes(a.status)
       );
 
       let rejectedCount = 0;
