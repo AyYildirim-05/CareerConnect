@@ -25,7 +25,8 @@ async function initDb() {
       }
       pgPool = new Pool({
         connectionString: process.env.DATABASE_URL,
-        ssl: process.env.PG_SSL === 'true' ? { rejectUnauthorized: false } : false
+        ssl:
+          process.env.PG_SSL === 'true' ? { rejectUnauthorized: false } : false
       });
       await pgPool.query('SELECT 1');
       activeProvider = 'postgres';
@@ -41,18 +42,24 @@ async function initDb() {
   const createMockFirestore = require('./mockFirestore');
   const hasCredentials = Boolean(
     process.env.FIREBASE_SERVICE_ACCOUNT_PATH ||
-    (process.env.FIREBASE_CLIENT_EMAIL && process.env.FIREBASE_PRIVATE_KEY) ||
-    process.env.FIRESTORE_EMULATOR_HOST ||
-    process.env.GOOGLE_APPLICATION_CREDENTIALS
+      (process.env.FIREBASE_CLIENT_EMAIL && process.env.FIREBASE_PRIVATE_KEY) ||
+      process.env.FIRESTORE_EMULATOR_HOST ||
+      process.env.GOOGLE_APPLICATION_CREDENTIALS
   );
 
-  if (targetProvider === 'mock' || targetProvider === 'local' || !hasCredentials) {
+  if (
+    targetProvider === 'mock' ||
+    targetProvider === 'local' ||
+    !hasCredentials
+  ) {
     if (!hasCredentials && targetProvider !== 'mock') {
-      console.log('ℹ️ No Firebase Cloud credentials found. Using In-Memory Firestore Provider with pre-seeded demo data.');
+      console.log(
+        'ℹ️ No Firebase Cloud credentials found. Using In-Memory Firestore Provider.'
+      );
     }
     firestoreDb = createMockFirestore();
     activeProvider = 'mock';
-    console.log('📦 Connected to In-Memory Firestore Provider (Demo Mode).');
+    console.log('📦 Connected to In-Memory Firestore Provider.');
     return firestoreDb;
   }
 
@@ -62,16 +69,27 @@ async function initDb() {
       let certObj = null;
 
       const serviceAccountPath = process.env.FIREBASE_SERVICE_ACCOUNT_PATH;
-      if (serviceAccountPath && fs.existsSync(path.resolve(__dirname, '..', serviceAccountPath))) {
-        const serviceAccount = require(path.resolve(__dirname, '..', serviceAccountPath));
+      if (
+        serviceAccountPath &&
+        fs.existsSync(path.resolve(__dirname, '..', serviceAccountPath))
+      ) {
+        const serviceAccount = require(
+          path.resolve(__dirname, '..', serviceAccountPath)
+        );
         certObj = admin.credential.cert(serviceAccount);
-      } else if (process.env.FIREBASE_CLIENT_EMAIL && process.env.FIREBASE_PRIVATE_KEY) {
+      } else if (
+        process.env.FIREBASE_CLIENT_EMAIL &&
+        process.env.FIREBASE_PRIVATE_KEY
+      ) {
         certObj = admin.credential.cert({
           projectId: process.env.FIREBASE_PROJECT_ID,
           clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
           privateKey: process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n')
         });
-      } else if (process.env.FIRESTORE_EMULATOR_HOST || process.env.GOOGLE_APPLICATION_CREDENTIALS) {
+      } else if (
+        process.env.FIRESTORE_EMULATOR_HOST ||
+        process.env.GOOGLE_APPLICATION_CREDENTIALS
+      ) {
         certObj = admin.credential.applicationDefault();
       }
 
@@ -86,13 +104,16 @@ async function initDb() {
         });
       }
     }
-    
+
     firestoreDb = admin.firestore();
     activeProvider = 'firebase';
     console.log('🔥 Connected to Firebase Firestore Database.');
     return firestoreDb;
   } catch (err) {
-    console.warn('Firebase initialization error, falling back to In-Memory Provider:', err.message);
+    console.warn(
+      'Firebase initialization error, falling back to In-Memory Provider:',
+      err.message
+    );
     firestoreDb = createMockFirestore();
     activeProvider = 'mock';
     return firestoreDb;
@@ -146,7 +167,7 @@ const db = {
       await pgPool.end();
     }
     if (admin.apps.length > 0) {
-      await Promise.all(admin.apps.map(app => app.delete()));
+      await Promise.all(admin.apps.map((app) => app.delete()));
     }
   }
 };

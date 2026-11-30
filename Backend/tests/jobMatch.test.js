@@ -70,7 +70,8 @@ test('LocalCompatibilityAnalyzer.analyze computes 0-100% score and 2-3 bullet su
 
   const result = LocalCompatibilityAnalyzer.analyze({
     candidateSkills: ['JavaScript', 'React', 'Node.js', 'PostgreSQL'],
-    candidateText: 'Full stack developer skilled in JavaScript, React, Node.js, and PostgreSQL.',
+    candidateText:
+      'Full stack developer skilled in JavaScript, React, Node.js, and PostgreSQL.',
     job: sampleJob
   });
 
@@ -78,7 +79,9 @@ test('LocalCompatibilityAnalyzer.analyze computes 0-100% score and 2-3 bullet su
   assert.ok(result.matchedSkills.includes('React'));
   assert.ok(result.matchedSkills.includes('Node.js'));
   assert.ok(result.missingSkills.includes('Docker'));
-  assert.ok(result.summaryBullets.length >= 2 && result.summaryBullets.length <= 3);
+  assert.ok(
+    result.summaryBullets.length >= 2 && result.summaryBullets.length <= 3
+  );
 });
 
 test('CompatibilityService.analyzeCompatibility returns structured match score and gap analysis', async () => {
@@ -103,12 +106,35 @@ test('CompatibilityService.analyzeCompatibility returns structured match score a
   assert.strictEqual(match.matchScore, 50);
   assert.deepStrictEqual(match.matchedSkills, ['Node.js', 'Express']);
   assert.deepStrictEqual(match.missingSkills, ['PostgreSQL', 'Docker']);
-  assert.ok(match.summaryBullets.length >= 2 && match.summaryBullets.length <= 3);
+  assert.ok(
+    match.summaryBullets.length >= 2 && match.summaryBullets.length <= 3
+  );
 });
 
 test('JobMatchController.getMatchAnalysis handles GET/POST /api/jobs/:id/match', async () => {
   process.env.DB_PROVIDER = 'mock';
   await db.initDb();
+  const firestore = db.getFirestore();
+  await firestore.collection('jobPostings').doc('job_post_1').set({
+    id: 'job_post_1',
+    title: 'Senior Full Stack Developer',
+    companyName: 'CloudScale Technologies',
+    department: 'Core Platform Engineering',
+    description:
+      'Build high-performance APIs and dashboards with Node.js, Express, and React.',
+    requirements:
+      '3+ years experience with JavaScript, Express, React, and PostgreSQL.',
+    status: 'published'
+  });
+  await firestore
+    .collection('jobSeekers')
+    .doc('user_seeker_1')
+    .set({
+      id: 'user_seeker_1',
+      fullName: 'Alex Mercer',
+      bio: 'Software engineer with JavaScript, React, Node.js, and PostgreSQL experience.',
+      skills: ['JavaScript', 'React', 'Node.js', 'PostgreSQL']
+    });
   CompatibilityService.clearCache();
 
   const req = {
@@ -126,5 +152,8 @@ test('JobMatchController.getMatchAnalysis handles GET/POST /api/jobs/:id/match',
   assert.ok(typeof res.data.match.matchScore === 'number');
   assert.ok(res.data.match.matchScore >= 0 && res.data.match.matchScore <= 100);
   assert.ok(Array.isArray(res.data.match.summaryBullets));
-  assert.ok(res.data.match.summaryBullets.length >= 2 && res.data.match.summaryBullets.length <= 3);
+  assert.ok(
+    res.data.match.summaryBullets.length >= 2 &&
+      res.data.match.summaryBullets.length <= 3
+  );
 });

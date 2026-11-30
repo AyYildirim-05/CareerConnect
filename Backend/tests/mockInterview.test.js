@@ -28,7 +28,8 @@ const SAMPLE_LLM_QUESTIONS = [
     category: 'technical',
     framework: 'Role-Specific',
     focusArea: 'Node.js & Express APIs',
-    question: 'How would you design a scalable REST API using Node.js and Express for high-concurrency traffic?',
+    question:
+      'How would you design a scalable REST API using Node.js and Express for high-concurrency traffic?',
     hint: 'Discuss middleware, async error handling, and connection pooling.'
   },
   {
@@ -37,7 +38,8 @@ const SAMPLE_LLM_QUESTIONS = [
     category: 'technical',
     framework: 'Role-Specific',
     focusArea: 'React State Management',
-    question: 'How do you prevent unnecessary re-renders in complex React dashboard components?',
+    question:
+      'How do you prevent unnecessary re-renders in complex React dashboard components?',
     hint: 'Cover memoization, state colocation, and profiling tools.'
   },
   {
@@ -46,7 +48,8 @@ const SAMPLE_LLM_QUESTIONS = [
     category: 'technical',
     framework: 'Role-Specific',
     focusArea: 'Cloud & PostgreSQL',
-    question: 'What indexing and query optimization strategies would you apply to PostgreSQL in a distributed cloud environment?',
+    question:
+      'What indexing and query optimization strategies would you apply to PostgreSQL in a distributed cloud environment?',
     hint: 'Mention EXPLAIN ANALYZE, composite indexes, and read replicas.'
   },
   {
@@ -55,7 +58,8 @@ const SAMPLE_LLM_QUESTIONS = [
     category: 'behavioral',
     framework: 'STAR',
     focusArea: 'Problem Solving Under Pressure',
-    question: 'Tell me about a time when you had to resolve a critical production bug under a tight deadline.',
+    question:
+      'Tell me about a time when you had to resolve a critical production bug under a tight deadline.',
     hint: 'Use the STAR method (Situation, Task, Action, Result).'
   },
   {
@@ -64,7 +68,8 @@ const SAMPLE_LLM_QUESTIONS = [
     category: 'behavioral',
     framework: 'STAR',
     focusArea: 'Cross-Functional Collaboration',
-    question: 'Describe a situation where you disagreed with a teammate on a technical architecture decision and how you reached consensus.',
+    question:
+      'Describe a situation where you disagreed with a teammate on a technical architecture decision and how you reached consensus.',
     hint: 'Use the STAR method (Situation, Task, Action, Result).'
   }
 ];
@@ -79,7 +84,9 @@ test('Task 11.1: MockInterviewPromptBuilder.buildInterviewPrompt includes job_de
 
   assert.ok(prompt.includes('Senior Full Stack Developer'));
   assert.ok(prompt.includes('Build distributed APIs and React dashboards.'));
-  assert.ok(prompt.includes('3+ years with Node.js, Express, React, and PostgreSQL.'));
+  assert.ok(
+    prompt.includes('3+ years with Node.js, Express, React, and PostgreSQL.')
+  );
   assert.ok(prompt.includes('STAR'));
 });
 
@@ -89,8 +96,12 @@ test('Task 11.1: MockInterviewPromptBuilder.normalizeQuestionsPayload enforces 3
   });
 
   assert.strictEqual(normalized.questions.length, 5);
-  const technical = normalized.questions.filter((q) => q.category === 'technical');
-  const behavioral = normalized.questions.filter((q) => q.category === 'behavioral');
+  const technical = normalized.questions.filter(
+    (q) => q.category === 'technical'
+  );
+  const behavioral = normalized.questions.filter(
+    (q) => q.category === 'behavioral'
+  );
   assert.strictEqual(technical.length, 3);
   assert.strictEqual(behavioral.length, 2);
   assert.ok(behavioral.every((q) => q.framework === 'STAR' && q.starGuide));
@@ -122,13 +133,18 @@ test('Task 11.2: MockInterviewModel defines mock_interviews schema (user_id, job
   assert.strictEqual(created.transcript.length, 5);
   assert.ok(created.created_at);
 
-  const updated = await MockInterviewModel.updateTranscript(created.id, 'user_seeker_1', {
-    singleAnswer: {
-      questionNumber: 1,
-      response: 'I would use stateless horizontal scaling with connection pooling.',
-      responseMode: 'text'
+  const updated = await MockInterviewModel.updateTranscript(
+    created.id,
+    'user_seeker_1',
+    {
+      singleAnswer: {
+        questionNumber: 1,
+        response:
+          'I would use stateless horizontal scaling with connection pooling.',
+        responseMode: 'text'
+      }
     }
-  });
+  );
 
   assert.strictEqual(
     updated.transcript[0].response,
@@ -140,13 +156,26 @@ test('Task 11.2: MockInterviewModel defines mock_interviews schema (user_id, job
 test('Task 11.1 & 11.3: MockInterviewController starts interview and saves sequential responses', async () => {
   process.env.DB_PROVIDER = 'mock';
   await db.initDb();
+  await db.getFirestore().collection('jobPostings').doc('job_post_1').set({
+    id: 'job_post_1',
+    title: 'Senior Full Stack Developer',
+    companyName: 'CloudScale Technologies',
+    department: 'Core Platform Engineering',
+    description:
+      'Build high-performance APIs and dashboards with Node.js, Express, and React.',
+    requirements:
+      '3+ years experience with JavaScript, Express, React, and PostgreSQL.',
+    status: 'published'
+  });
 
   // Stub MockInterviewService._callGeminiApi to verify end-to-end controller flow deterministically
   const origApiKey = process.env.GEMINI_API_KEY;
   const origCallGemini = MockInterviewService._callGeminiApi;
   process.env.GEMINI_API_KEY = 'test-gemini-key';
   MockInterviewService._callGeminiApi = async () =>
-    MockInterviewPromptBuilder.normalizeQuestionsPayload({ questions: SAMPLE_LLM_QUESTIONS });
+    MockInterviewPromptBuilder.normalizeQuestionsPayload({
+      questions: SAMPLE_LLM_QUESTIONS
+    });
 
   try {
     const startReq = {
@@ -169,7 +198,8 @@ test('Task 11.1 & 11.3: MockInterviewController starts interview and saves seque
       body: {
         singleAnswer: {
           questionNumber: 4,
-          response: 'Situation: Production outage. Task: Restore API. Action: Rolled back bad migration. Result: Zero data loss.',
+          response:
+            'Situation: Production outage. Task: Restore API. Action: Rolled back bad migration. Result: Zero data loss.',
           responseMode: 'text'
         }
       }
@@ -180,8 +210,15 @@ test('Task 11.1 & 11.3: MockInterviewController starts interview and saves seque
 
     assert.strictEqual(saveRes.statusCode, 200);
     assert.strictEqual(saveRes.data.success, true);
-    assert.strictEqual(saveRes.data.interview.transcript[3].responseMode, 'text');
-    assert.ok(saveRes.data.interview.transcript[3].response.includes('Situation: Production outage'));
+    assert.strictEqual(
+      saveRes.data.interview.transcript[3].responseMode,
+      'text'
+    );
+    assert.ok(
+      saveRes.data.interview.transcript[3].response.includes(
+        'Situation: Production outage'
+      )
+    );
 
     // Add a custom question
     const addCustomReq = {
@@ -190,7 +227,8 @@ test('Task 11.1 & 11.3: MockInterviewController starts interview and saves seque
       body: {
         category: 'technical',
         focusArea: 'Distributed Caching',
-        question: 'How would you handle cache stampedes in a Redis-backed microservice?',
+        question:
+          'How would you handle cache stampedes in a Redis-backed microservice?',
         hint: 'Discuss mutex locks, jittered TTLs, and stale-while-revalidate.'
       }
     };
