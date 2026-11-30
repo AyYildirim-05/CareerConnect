@@ -19,6 +19,7 @@ const ALLOWED_TONES = ['professional', 'enthusiastic', 'concise'];
 
 function stripControlChars(s) {
   // keep \n and \t, drop other control chars
+  // eslint-disable-next-line no-control-regex
   return s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');
 }
 
@@ -31,7 +32,10 @@ function stripHtml(s) {
 
 // Prevent user text from closing/opening the prompt's own delimiter tags.
 function neutraliseDelimiters(s) {
-  return s.replace(/<\/?\s*(resume|job_posting|instructions|system|draft)[^>]*>/gi, ' ');
+  return s.replace(
+    /<\/?\s*(resume|job_posting|instructions|system|draft)[^>]*>/gi,
+    ' '
+  );
 }
 
 function cleanText(value, maxLen) {
@@ -40,7 +44,10 @@ function cleanText(value, maxLen) {
   s = stripControlChars(s);
   s = stripHtml(s);
   s = neutraliseDelimiters(s);
-  s = s.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  s = s
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
   return s.length > maxLen ? s.slice(0, maxLen) : s;
 }
 
@@ -77,23 +84,44 @@ function sanitizeCoverLetterInput(body = {}) {
   return { errors, value };
 }
 
-
 // ---- resume profile helpers ------------------------------------------------
 
-const PROFILE_KEYS = ['personalInfo', 'workExperience', 'education', 'projects', 'skills'];
+const PROFILE_KEYS = [
+  'personalInfo',
+  'workExperience',
+  'education',
+  'projects',
+  'skills'
+];
 
 /** Find the resume profile object, even if it is wrapped like { success, profile: {...} }. */
 function resolveProfile(obj) {
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
   if (PROFILE_KEYS.some((k) => k in obj)) return obj;
   for (const v of Object.values(obj)) {
-    if (v && typeof v === 'object' && !Array.isArray(v) && PROFILE_KEYS.some((k) => k in v)) return v;
+    if (
+      v &&
+      typeof v === 'object' &&
+      !Array.isArray(v) &&
+      PROFILE_KEYS.some((k) => k in v)
+    )
+      return v;
   }
   return null;
 }
 
-const NOISE_KEYS = new Set(['id', 'uid', 'userId', 'createdAt', 'updatedAt', 'metadata', 'email', 'phone']);
-const humanize = (k) => k.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ');
+const NOISE_KEYS = new Set([
+  'id',
+  'uid',
+  'userId',
+  'createdAt',
+  'updatedAt',
+  'metadata',
+  'email',
+  'phone'
+]);
+const humanize = (k) =>
+  k.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ');
 
 /** Generic "Label: value" flattening, used if the standard converter yields too little text. */
 function flattenProfile(node) {
@@ -101,7 +129,9 @@ function flattenProfile(node) {
   if (typeof node !== 'object') return String(node);
   if (Array.isArray(node)) {
     const parts = node.map(flattenProfile).filter(Boolean);
-    return node.every((n) => typeof n !== 'object') ? parts.join(', ') : parts.map((x) => `- ${x.replace(/\n/g, '; ')}`).join('\n');
+    return node.every((n) => typeof n !== 'object')
+      ? parts.join(', ')
+      : parts.map((x) => `- ${x.replace(/\n/g, '; ')}`).join('\n');
   }
   return Object.entries(node)
     .filter(([k]) => !NOISE_KEYS.has(k))
@@ -113,4 +143,11 @@ function flattenProfile(node) {
     .join('\n');
 }
 
-module.exports = { resolveProfile, flattenProfile, sanitizeCoverLetterInput, cleanText, ALLOWED_TONES, LIMITS };
+module.exports = {
+  resolveProfile,
+  flattenProfile,
+  sanitizeCoverLetterInput,
+  cleanText,
+  ALLOWED_TONES,
+  LIMITS
+};

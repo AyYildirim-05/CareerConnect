@@ -1,4 +1,5 @@
-const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:5500/api';
+const API_BASE_URL =
+  process.env.REACT_APP_API_BASE_URL || 'http://localhost:5500/api';
 
 async function request(path, token, options = {}) {
   const response = await fetch(`${API_BASE_URL}${path}`, {
@@ -31,4 +32,14 @@ export const sendMessage = (token, conversationId, body) =>
   request(`/conversations/${conversationId}/messages`, token, {
     method: 'POST',
     body: JSON.stringify({ body })
+  });
+
+export const deleteConversation = (token, conversationId) =>
+  request(`/conversations/${conversationId}`, token, {
+    method: 'DELETE'
+  });
+
+export const clearConversationHistory = (token) =>
+  request('/conversations', token, {
+    method: 'DELETE'
   });

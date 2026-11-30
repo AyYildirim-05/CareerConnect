@@ -247,10 +247,10 @@ static async getNotificationTemplates(req, res) {
     }
   }
 
-  // GET /api/applications/job/:jobId - Recruiter views applicants for a posting
+  // GET /api/jobs/:id/applicants - View and filter applicants for a job posting
   static async listByJob(req, res) {
     try {
-      const { jobId } = req.params;
+      const jobId = req.params.jobId || req.params.id;
 
       const job = await JobPostingModel.findById(jobId);
       if (!job) {
@@ -263,8 +263,17 @@ static async getNotificationTemplates(req, res) {
         });
       }
 
-      const applications = await ApplicationModel.findByJob(jobId);
-      return res.status(200).json({ applications });
+      const filters = {
+        skill: req.query.skill || req.query.skills,
+        experience: req.query.experience || req.query.minExperience,
+        location: req.query.location,
+        keyword: req.query.keyword || req.query.search,
+        sortBy: req.query.sortBy || req.query.sort,
+        order: req.query.order
+      };
+
+      const applications = await ApplicationModel.filterByJob(jobId, filters);
+      return res.status(200).json({ applications, total: applications.length });
     } catch (err) {
       console.error('ApplicationController.listByJob error:', err);
       return res.status(500).json({ error: 'Failed to fetch job applicants.' });
@@ -275,115 +284,115 @@ static async getNotificationTemplates(req, res) {
  * GET /api/applications/stats?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD
  * Task 13.1: Aggregation query endpoint returning application counts & conversion metrics
  */
-static async getStats(req, res) {
-  try {
-    const { startDate, endDate } = req.query;
-    const stats = await ApplicationModel.getStatsByUser(req.user.id, {
-      startDate,
-      endDate
-    });
-    return res.status(200).json(stats);
-  } catch (error) {
-    console.error('Get application stats error:', error);
-    return res.status(500).json({ error: 'Failed to compute application analytics.' });
-  }
-}
-
-
- // GET /api/applications/:id/job-details
- // Acceptance Criteria: Allows the applicant to view job posting details even if the posting is closed/archived 
-static async getArchivedJobDetails(req, res) {
-  try {
-    const application = await ApplicationModel.findById(req.params.id);
-    if (!application || application.userId !== String(req.user.id)) {
-      return res.status(404).json({ error: 'Application not found.' });
+  static async getStats(req, res) {
+    try {
+      const { startDate, endDate } = req.query;
+      const stats = await ApplicationModel.getStatsByUser(req.user.id, {
+        startDate,
+        endDate
+      });
+      return res.status(200).json(stats);
+    } catch (error) {
+      console.error('Get application stats error:', error);
+      return res.status(500).json({ error: 'Failed to compute application analytics.' });
     }
+  }
 
-    const job = await JobPostingModel.findById(application.jobId);
 
-    // Fallback snapshot if the job document was permanently deleted from the DB
-    if (!job) {
+  // GET /api/applications/:id/job-details
+  // Acceptance Criteria: Allows the applicant to view job posting details even if the posting is closed/archived 
+  static async getArchivedJobDetails(req, res) {
+    try {
+      const application = await ApplicationModel.findById(req.params.id);
+      if (!application || application.userId !== String(req.user.id)) {
+        return res.status(404).json({ error: 'Application not found.' });
+      }
+
+      const job = await JobPostingModel.findById(application.jobId);
+
+      // Fallback snapshot if the job document was permanently deleted from the DB
+      if (!job) {
+        return res.status(200).json({
+          archived: true,
+          job: {
+            id: application.jobId,
+            title: application.jobTitle || 'Archived Position',
+            companyName: application.companyName || 'Unknown Company',
+            status: 'Closed / Removed',
+            description: 'This job posting has been closed and removed from active listings.'
+          },
+          application
+        });
+      }
+
       return res.status(200).json({
-        archived: true,
-        job: {
-          id: application.jobId,
-          title: application.jobTitle || 'Archived Position',
-          companyName: application.companyName || 'Unknown Company',
-          status: 'Closed / Removed',
-          description: 'This job posting has been closed and removed from active listings.'
-        },
+        archived: job.status !== JobPostingModel.STATUS_PUBLISHED,
+        job,
         application
       });
+    } catch (error) {
+      console.error('Get archived job details error:', error);
+      return res.status(500).json({ error: 'Failed to load posting details.' });
     }
-
-    return res.status(200).json({
-      archived: job.status !== JobPostingModel.STATUS_PUBLISHED,
-      job,
-      application
-    });
-  } catch (error) {
-    console.error('Get archived job details error:', error);
-    return res.status(500).json({ error: 'Failed to load posting details.' });
   }
-}
-// POST /api/applications/job/:jobId/close
-// Body: { notify?, markRejected?, subject?, message?, sendEmail? }
-static async closeJob(req, res) {
-  try {
-    const { jobId } = req.params;
-    const { notify = false, markRejected = false, subject, message, sendEmail = true } = req.body || {};
 
-    const customError = ApplicationNotificationService.validateCustom({ subject, message });
-    if (customError) return res.status(400).json({ error: customError });
+  // POST /api/applications/job/:jobId/close
+  // Body: { notify?, markRejected?, subject?, message?, sendEmail? }
+  static async closeJob(req, res) {
+    try {
+      const { jobId } = req.params;
+      const { notify = false, markRejected = false, subject, message, sendEmail = true } = req.body || {};
 
-    const job = await JobPostingModel.findById(jobId);
-    if (!job) return res.status(404).json({ error: 'Job posting not found.' });
-    if (String(job.recruiterId) !== String(req.user.id)) {
-      return res.status(403).json({ error: 'Forbidden: You can only close your own job postings.' });
-    }
-    if (job.status !== JobPostingModel.STATUS_PUBLISHED) {
-      return res.status(400).json({ error: 'Only published job postings can be closed.' });
-    }
+      const customError = ApplicationNotificationService.validateCustom({ subject, message });
+      if (customError) return res.status(400).json({ error: customError });
 
-    const closedJob = await JobPostingModel.close(job.id);
+      const job = await JobPostingModel.findById(jobId);
+      if (!job) return res.status(404).json({ error: 'Job posting not found.' });
+      if (String(job.recruiterId) !== String(req.user.id)) {
+        return res.status(403).json({ error: 'Forbidden: You can only close your own job postings.' });
+      }
+      if (job.status !== JobPostingModel.STATUS_PUBLISHED) {
+        return res.status(400).json({ error: 'Only published job postings can be closed.' });
+      }
 
-    // "Active" = still in play. Offered and Rejected candidates already know their outcome.
-    const applications = await ApplicationModel.findByJob(job.id);
-    const active = applications.filter((a) => ['Applied', 'Interview'].includes(a.status));
+      const closedJob = await JobPostingModel.close(job.id);
 
-    let rejectedCount = 0;
-    if (markRejected && active.length > 0) {
-      await ApplicationModel.bulkUpdateStatus(active.map((a) => a.id), 'Rejected');
-      await Promise.all(active.map((app) =>
-        ApplicationNotificationService.notifyRecruiter(app, job.recruiterId, 'Rejected')
-      ));
-      rejectedCount = active.length;
-    }
+      // "Active" = still in play. Offered and Rejected candidates already know their outcome.
+      const applications = await ApplicationModel.findByJob(job.id);
+      const active = applications.filter((a) => ['Applied', 'Interview'].includes(a.status));
 
-    let summary = { total: 0, inApp: 0, emailed: 0 };
-    if (notify && active.length > 0) {
-      summary = await ApplicationNotificationService.notifyBulk(active, {
-        status: markRejected ? 'Rejected' : 'Position Filled',
-        templateKey: 'positionFilled',
-        subject,
-        message,
-        sendEmail: sendEmail !== false
+      let rejectedCount = 0;
+      if (markRejected && active.length > 0) {
+        await ApplicationModel.bulkUpdateStatus(active.map((a) => a.id), 'Rejected');
+        await Promise.all(active.map((app) =>
+          ApplicationNotificationService.notifyRecruiter(app, job.recruiterId, 'Rejected')
+        ));
+        rejectedCount = active.length;
+      }
+
+      let summary = { total: 0, inApp: 0, emailed: 0 };
+      if (notify && active.length > 0) {
+        summary = await ApplicationNotificationService.notifyBulk(active, {
+          status: markRejected ? 'Rejected' : 'Position Filled',
+          templateKey: 'positionFilled',
+          subject,
+          message,
+          sendEmail: sendEmail !== false
+        });
+      }
+
+      return res.status(200).json({
+        message: `Job posting closed.${notify ? ` ${summary.total} candidate(s) notified.` : ''}`,
+        job: closedJob,
+        activeCandidates: active.length,
+        rejected: rejectedCount,
+        notified: summary
       });
+    } catch (err) {
+      console.error('ApplicationController.closeJob error:', err);
+      return res.status(500).json({ error: 'Failed to close job posting.' });
     }
-
-    return res.status(200).json({
-      message: `Job posting closed.${notify ? ` ${summary.total} candidate(s) notified.` : ''}`,
-      job: closedJob,
-      activeCandidates: active.length,
-      rejected: rejectedCount,
-      notified: summary
-    });
-  } catch (err) {
-    console.error('ApplicationController.closeJob error:', err);
-    return res.status(500).json({ error: 'Failed to close job posting.' });
   }
-}
-
 }
 
 module.exports = ApplicationController;

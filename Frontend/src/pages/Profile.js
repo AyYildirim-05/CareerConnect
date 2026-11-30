@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useAuth } from '../context/AuthContext';
 import { getProfile, updateProfile } from '../services/profileService';
 import ResumeProfileEditor from '../components/ResumeProfileEditor';
 import ProfileResumeManager from '../components/ProfileResumeManager';
@@ -20,6 +21,7 @@ const profileFields = [
 ];
 
 export default function Profile() {
+  const { refreshUser } = useAuth();
   const [profile, setProfile] = useState(emptyProfile);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -68,6 +70,7 @@ export default function Profile() {
 
     try {
       await updateProfile(profile);
+      await refreshUser();
       setMessage('Profile updated successfully!');
     } catch (err) {
       setError(err.message || 'Failed to save profile.');

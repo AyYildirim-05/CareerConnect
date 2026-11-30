@@ -78,14 +78,24 @@ const realUpdatedResumeProfile = {
     location: 'Montreal, QC, Canada',
     linkedin: 'https://linkedin.com/in/davidkim-dev',
     github: 'https://github.com/davidkim-tech',
-    summary: 'Full-Stack Software Engineer with 2+ years of experience in distributed microservices, React web applications, and cloud deployment with Docker and AWS.'
+    summary:
+      'Full-Stack Software Engineer with 2+ years of experience in distributed microservices, React web applications, and cloud deployment with Docker and AWS.'
   },
   skills: {
     categories: {
       languages: ['TypeScript', 'Python', 'Go'],
       frameworksAndTools: ['React', 'Node.js', 'PostgreSQL', 'Docker', 'AWS']
     },
-    all: ['TypeScript', 'Python', 'Go', 'React', 'Node.js', 'PostgreSQL', 'Docker', 'AWS']
+    all: [
+      'TypeScript',
+      'Python',
+      'Go',
+      'React',
+      'Node.js',
+      'PostgreSQL',
+      'Docker',
+      'AWS'
+    ]
   },
   workExperience: [
     {
@@ -145,7 +155,11 @@ test('JobSeekerModel.saveResumeJson properly updates profile fields in isUpdate 
   };
 
   try {
-    await JobSeekerModel.saveResumeJson(realCandidateUser.id, realUpdatedResumeProfile, { isUpdate: true });
+    await JobSeekerModel.saveResumeJson(
+      realCandidateUser.id,
+      realUpdatedResumeProfile,
+      { isUpdate: true }
+    );
 
     assert.ok(capturedUpdates);
     assert.strictEqual(capturedUpdates.profile.firstName, 'David');
@@ -169,16 +183,31 @@ test('JobSeekerModel.saveResumeJson properly updates profile fields in isUpdate 
     ]);
 
     assert.strictEqual(capturedUpdates.profile.workExperience.length, 1);
-    assert.strictEqual(capturedUpdates.profile.workExperience[0].company, 'Morgan Stanley');
-    assert.strictEqual(capturedUpdates.profile.workExperience[0].title, 'Full-Stack Developer');
+    assert.strictEqual(
+      capturedUpdates.profile.workExperience[0].company,
+      'Morgan Stanley'
+    );
+    assert.strictEqual(
+      capturedUpdates.profile.workExperience[0].title,
+      'Full-Stack Developer'
+    );
 
     assert.strictEqual(capturedUpdates.profile.education.length, 1);
-    assert.strictEqual(capturedUpdates.profile.education[0].institution, 'Concordia University');
+    assert.strictEqual(
+      capturedUpdates.profile.education[0].institution,
+      'Concordia University'
+    );
 
     assert.strictEqual(capturedUpdates.profile.projects.length, 1);
-    assert.strictEqual(capturedUpdates.profile.projects[0].name, 'CareerConnect Job Platform');
+    assert.strictEqual(
+      capturedUpdates.profile.projects[0].name,
+      'CareerConnect Job Platform'
+    );
 
-    assert.deepStrictEqual(capturedUpdates.profile.resumeJson, realUpdatedResumeProfile);
+    assert.deepStrictEqual(
+      capturedUpdates.profile.resumeJson,
+      realUpdatedResumeProfile
+    );
     assert.ok(capturedUpdates.profile.resumeUpdatedAt);
   } finally {
     JobSeekerModel.findById = originalFindById;
@@ -216,14 +245,22 @@ test('JobSeekerModel.saveResumeJson properly merges skills and populates empty f
   };
 
   try {
-    await JobSeekerModel.saveResumeJson(newUserWithoutProfile.id, realUpdatedResumeProfile, { isUpdate: false });
+    await JobSeekerModel.saveResumeJson(
+      newUserWithoutProfile.id,
+      realUpdatedResumeProfile,
+      { isUpdate: false }
+    );
 
     assert.ok(capturedUpdates);
     // Fields that were previously empty should be populated
     assert.strictEqual(capturedUpdates.profile.firstName, 'David');
     assert.strictEqual(capturedUpdates.profile.lastName, 'Kim');
     assert.strictEqual(capturedUpdates.profile.phone, '(514) 555-0199');
-    assert.ok(capturedUpdates.profile.headline.startsWith('Full-Stack Software Engineer'));
+    assert.ok(
+      capturedUpdates.profile.headline.startsWith(
+        'Full-Stack Software Engineer'
+      )
+    );
 
     // In isUpdate: false mode, existing skills ['Git', 'Linux'] are merged with new skills
     assert.ok(capturedUpdates.profile.skills.includes('Git'));
@@ -243,7 +280,11 @@ test('JobSeekerModel.saveResumeJson throws error if user is not found', async ()
 
   try {
     await assert.rejects(
-      async () => JobSeekerModel.saveResumeJson('unknown_user_id', realUpdatedResumeProfile),
+      async () =>
+        JobSeekerModel.saveResumeJson(
+          'unknown_user_id',
+          realUpdatedResumeProfile
+        ),
       { message: 'User not found.' }
     );
   } finally {
@@ -281,7 +322,7 @@ test('JobSeekerModel.getResumeJson retrieves saved resume or returns null', asyn
 test('resumeController.updateResumeProfile validates payload and authentication', async () => {
   const originalSaveResumeJson = JobSeekerModel.saveResumeJson;
 
-  JobSeekerModel.saveResumeJson = async (userId, resumeJson, options) => {
+  JobSeekerModel.saveResumeJson = async (userId, resumeJson, _options) => {
     return {
       id: userId,
       profile: {
@@ -309,13 +350,19 @@ test('resumeController.updateResumeProfile validates payload and authentication'
     assert.match(resEmpty.data.message, /valid profile JSON/i);
 
     // 3. Valid update with real candidate data
-    const reqValid = { user: { id: realCandidateUser.id }, body: realUpdatedResumeProfile };
+    const reqValid = {
+      user: { id: realCandidateUser.id },
+      body: realUpdatedResumeProfile
+    };
     const resValid = createMockRes();
     await updateResumeProfile(reqValid, resValid);
     assert.strictEqual(resValid.statusCode, 200);
     assert.strictEqual(resValid.data.success, true);
     assert.strictEqual(resValid.data.savedToProfile, true);
-    assert.strictEqual(resValid.data.resumeJson.personalInfo.fullName, 'David Kim');
+    assert.strictEqual(
+      resValid.data.resumeJson.personalInfo.fullName,
+      'David Kim'
+    );
     assert.ok(resValid.data.user);
 
     // 4. Server / database error handling
@@ -347,13 +394,19 @@ test('resumeController.uploadResumeJson handles valid JSON upload, empty body, a
 
   try {
     // 1. Success on valid JSON profile
-    const reqValid = { user: { id: realCandidateUser.id }, body: realUpdatedResumeProfile };
+    const reqValid = {
+      user: { id: realCandidateUser.id },
+      body: realUpdatedResumeProfile
+    };
     const resValid = createMockRes();
     await uploadResumeJson(reqValid, resValid);
     assert.strictEqual(resValid.statusCode, 200);
     assert.strictEqual(resValid.data.success, true);
     assert.strictEqual(resValid.data.savedToProfile, true);
-    assert.strictEqual(resValid.data.parsedProfile.personalInfo.fullName, 'David Kim');
+    assert.strictEqual(
+      resValid.data.parsedProfile.personalInfo.fullName,
+      'David Kim'
+    );
 
     // 2. Unauthorized
     const reqUnauth = { user: null, body: realUpdatedResumeProfile };
@@ -390,7 +443,10 @@ test('resumeController.getResumeProfile fetches stored resume or returns 404/401
     await getResumeProfile(reqSuccess, resSuccess);
     assert.strictEqual(resSuccess.statusCode, 200);
     assert.strictEqual(resSuccess.data.success, true);
-    assert.strictEqual(resSuccess.data.resumeJson.personalInfo.fullName, 'David Kim');
+    assert.strictEqual(
+      resSuccess.data.resumeJson.personalInfo.fullName,
+      'David Kim'
+    );
 
     // 2. Not Found
     const reqNotFound = { user: { id: 'usr_no_resume' } };

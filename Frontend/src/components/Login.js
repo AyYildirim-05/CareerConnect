@@ -50,13 +50,6 @@ export default function Login() {
     }
   };
 
-  const fillDemoAccount = (demoEmail, demoPass) => {
-    setEmail(demoEmail);
-    setPassword(demoPass);
-    setErrors({});
-    setServerError('');
-  };
-
   return (
     <main className="cc-login-page">
       <section
@@ -145,35 +138,6 @@ export default function Login() {
             {loading ? 'Authenticating...' : 'Sign In'}
           </button>
         </form>
-
-        <div className="cc-login-demo">
-          <p>Test Accounts</p>
-          <div className="cc-login-demo-actions">
-            <button
-              type="button"
-              onClick={() =>
-                fillDemoAccount(
-                  'seeker@example.com',
-                  'Password123!'
-                )
-              }
-            >
-              Seeker Demo
-            </button>
-
-            <button
-              type="button"
-              onClick={() =>
-                fillDemoAccount(
-                  'recruiter@company.com',
-                  'RecruiterPassword123!'
-                )
-              }
-            >
-              Recruiter Demo
-            </button>
-          </div>
-        </div>
 
         <p className="cc-login-register">
           Don't have an account?{' '}

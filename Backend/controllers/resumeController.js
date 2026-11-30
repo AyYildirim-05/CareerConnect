@@ -23,15 +23,17 @@ const uploadResume = async (req, res) => {
     });
 
     let savedToProfile = false;
-    let updatedUser = null;
 
     // 2. If user is authenticated, update their Firestore user profile
     if (req.user && req.user.id) {
       try {
-        updatedUser = await JobSeekerModel.saveResumeJson(req.user.id, parsedProfile);
+        await JobSeekerModel.saveResumeJson(req.user.id, parsedProfile);
         savedToProfile = true;
       } catch (dbErr) {
-        console.error('Failed to save parsed resume to Firestore profile:', dbErr);
+        console.error(
+          'Failed to save parsed resume to Firestore profile:',
+          dbErr
+        );
         // Continue to return parsed profile even if db update encountered an issue
       }
     }
@@ -63,7 +65,6 @@ const uploadResume = async (req, res) => {
 /**
  * Get current authenticated user's parsed resume JSON
  */
-
 
 /**
  * Get current authenticated user's parsed resume JSON
@@ -128,10 +129,7 @@ const downloadResumeJson = async (req, res) => {
     const filename = `careerconnect_profile_${req.user.id}.json`;
 
     res.setHeader('Content-Type', 'application/json');
-    res.setHeader(
-      'Content-Disposition',
-      `attachment; filename="${filename}"`
-    );
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
 
     return res.send(JSON.stringify(resumeJson, null, 2));
   } catch (error) {
@@ -144,11 +142,14 @@ const downloadResumeJson = async (req, res) => {
   }
 };
 
-
 const uploadResumeJson = async (req, res) => {
   try {
     const resumeJson = req.body;
-    if (!resumeJson || typeof resumeJson !== 'object' || Object.keys(resumeJson).length === 0) {
+    if (
+      !resumeJson ||
+      typeof resumeJson !== 'object' ||
+      Object.keys(resumeJson).length === 0
+    ) {
       return res.status(400).json({
         success: false,
         message: 'Invalid JSON payload. Please upload a valid JSON profile.'
@@ -162,11 +163,14 @@ const uploadResumeJson = async (req, res) => {
       });
     }
 
-    await JobSeekerModel.saveResumeJson(req.user.id, resumeJson, { isUpdate: true });
+    await JobSeekerModel.saveResumeJson(req.user.id, resumeJson, {
+      isUpdate: true
+    });
 
     return res.status(200).json({
       success: true,
-      message: 'JSON resume profile uploaded and synced to your Firebase account!',
+      message:
+        'JSON resume profile uploaded and synced to your Firebase account!',
       savedToProfile: true,
       parsedProfile: resumeJson
     });
@@ -187,10 +191,15 @@ const uploadResumeJson = async (req, res) => {
 const updateResumeProfile = async (req, res) => {
   try {
     const resumeJson = req.body;
-    if (!resumeJson || typeof resumeJson !== 'object' || Object.keys(resumeJson).length === 0) {
+    if (
+      !resumeJson ||
+      typeof resumeJson !== 'object' ||
+      Object.keys(resumeJson).length === 0
+    ) {
       return res.status(400).json({
         success: false,
-        message: 'Invalid resume data. Please provide a valid profile JSON object.'
+        message:
+          'Invalid resume data. Please provide a valid profile JSON object.'
       });
     }
 
@@ -201,11 +210,16 @@ const updateResumeProfile = async (req, res) => {
       });
     }
 
-    const updatedUser = await JobSeekerModel.saveResumeJson(req.user.id, resumeJson, { isUpdate: true });
+    const updatedUser = await JobSeekerModel.saveResumeJson(
+      req.user.id,
+      resumeJson,
+      { isUpdate: true }
+    );
 
     return res.status(200).json({
       success: true,
-      message: 'Resume profile and JSON successfully updated and synced in Firebase!',
+      message:
+        'Resume profile and JSON successfully updated and synced in Firebase!',
       savedToProfile: true,
       resumeJson,
       user: updatedUser
@@ -232,13 +246,16 @@ const analyzeResumeFeedback = async (req, res) => {
 
     // 1. If a PDF file was uploaded directly, extract its text
     if (req.file && req.file.buffer) {
-      const extracted = await ResumeParserService.extractRawText(req.file.buffer);
+      const extracted = await ResumeParserService.extractRawText(
+        req.file.buffer
+      );
       resumeText = extracted.rawText;
     } else if (!resumeText && req.body && req.body.resumeProfile) {
       // 2. If a structured resumeProfile object was provided in body
-      const profileObj = typeof req.body.resumeProfile === 'string'
-        ? JSON.parse(req.body.resumeProfile)
-        : req.body.resumeProfile;
+      const profileObj =
+        typeof req.body.resumeProfile === 'string'
+          ? JSON.parse(req.body.resumeProfile)
+          : req.body.resumeProfile;
       resumeText = ResumeParserService.profileToText(profileObj);
     } else if (!resumeText && req.user && req.user.id) {
       // 3. Otherwise load the authenticated user's saved resume profile from Firestore

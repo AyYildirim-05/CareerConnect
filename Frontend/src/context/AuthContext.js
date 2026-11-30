@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { loginUser, registerUser, fetchMe } from '../services/authService';
 import { fetchMyCompany } from '../services/companyService';
 
@@ -57,6 +57,20 @@ export function AuthProvider({ children }) {
     loadUser();
   }, [token]);
 
+  const refreshUser = useCallback(async () => {
+    if (!token) return null;
+    try {
+      const res = await fetchMe(token);
+      if (res?.user) {
+        setUser(res.user);
+        return res.user;
+      }
+    } catch (err) {
+      console.error('Failed to refresh user profile:', err);
+    }
+    return null;
+  }, [token]);
+
   const login = async (email, password) => {
     const res = await loginUser({ email, password });
     if (res.token) {
@@ -93,6 +107,7 @@ export function AuthProvider({ children }) {
         company,
         companyLoaded,
         setCompany,
+        refreshUser,
         login,
         register,
         logout
