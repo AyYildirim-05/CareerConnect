@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -7,34 +6,57 @@ import {
 } from '../services/profileService';
 
 const personalFields = [
-  'fullName', 'firstName', 'lastName', 'email',
-  'phone', 'location', 'linkedin', 'github',
-  'portfolio', 'summary'
+  'fullName',
+  'firstName',
+  'lastName',
+  'email',
+  'phone',
+  'location',
+  'linkedin',
+  'github',
+  'portfolio',
+  'summary'
 ];
 
 const templates = {
   workExperience: {
-    title: '', company: '', location: '',
-    dates: '', bullets: []
+    title: '',
+    company: '',
+    location: '',
+    dates: '',
+    bullets: []
   },
   education: {
-    institution: '', degree: '', fieldOfStudy: '',
-    dates: '', gpa: '', details: []
+    institution: '',
+    degree: '',
+    fieldOfStudy: '',
+    dates: '',
+    gpa: '',
+    details: []
   },
   projects: {
-    name: '', techStack: [], link: '',
-    description: '', bullets: []
+    name: '',
+    techStack: [],
+    link: '',
+    description: '',
+    bullets: []
   },
   extracurriculars: {
-    title: '', organization: '', dates: '',
+    title: '',
+    organization: '',
+    dates: '',
     description: ''
   },
   volunteerExperience: {
-    role: '', organization: '', dates: '',
+    role: '',
+    organization: '',
+    dates: '',
     description: ''
   },
   certifications: {
-    name: '', issuer: '', date: ''
+    name: '',
+    issuer: '',
+    date: ''
   }
 };
 
@@ -72,9 +94,8 @@ const emptyResume = {
   metadata: {}
 };
 
-const formatLabel = key =>
-  key.replace(/([A-Z])/g, ' $1')
-    .replace(/^./, c => c.toUpperCase());
+const formatLabel = (key) =>
+  key.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase());
 
 const inputStyle = {
   width: '100%',
@@ -89,42 +110,7 @@ const inputStyle = {
   color: '#0f172a'
 };
 
-const cardStyle = {
-  padding: 'clamp(14px, 3vw, 20px)',
-  minWidth: 0,
-  overflowWrap: 'anywhere',
-  border: '1px solid #e2e8f0',
-  borderRadius: 10,
-  marginBottom: 16,
-  background: '#fff'
-};
-
-const actionButtonStyle = {
-  padding: '10px 16px',
-  borderRadius: 8,
-  border: '1px solid #bfdbfe',
-  backgroundColor: '#eff6ff',
-  color: '#1d4ed8',
-  font: 'inherit',
-  fontWeight: 600,
-  cursor: 'pointer',
-  maxWidth: '100%',
-  whiteSpace: 'normal',
-  overflowWrap: 'anywhere'
-};
-
-const removeButtonStyle = {
-  ...actionButtonStyle,
-  borderColor: '#fecaca',
-  backgroundColor: '#fff7f7',
-  color: '#b91c1c'
-};
-function CollapsibleSection({
-  title,
-  count,
-  defaultOpen = false,
-  children
-}) {
+function CollapsibleSection({ title, count, defaultOpen = false, children }) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
 
   return (
@@ -134,22 +120,18 @@ function CollapsibleSection({
           type="button"
           className="cc-resume-editor-toggle"
           aria-expanded={isOpen}
-          onClick={() => setIsOpen(prev => !prev)}
+          onClick={() => setIsOpen((prev) => !prev)}
         >
           <span className="cc-resume-editor-title">
             {title}
 
             {typeof count === 'number' && (
-              <span className="cc-resume-editor-count">
-                {count}
-              </span>
+              <span className="cc-resume-editor-count">{count}</span>
             )}
           </span>
 
           <svg
-            className={
-              `cc-resume-editor-chevron${isOpen ? ' is-open' : ''}`
-            }
+            className={`cc-resume-editor-chevron${isOpen ? ' is-open' : ''}`}
             width="20"
             height="20"
             viewBox="0 0 24 24"
@@ -165,10 +147,7 @@ function CollapsibleSection({
         </button>
       </h3>
 
-      <div
-        className="cc-resume-editor-content"
-        hidden={!isOpen}
-      >
+      <div className="cc-resume-editor-content" hidden={!isOpen}>
         {children}
       </div>
     </section>
@@ -176,28 +155,31 @@ function CollapsibleSection({
 }
 function Field({ name, value, onChange }) {
   const isArray = Array.isArray(value);
-  const isObject = value !== null &&
-    typeof value === 'object' && !isArray;
+  const isObject = value !== null && typeof value === 'object' && !isArray;
 
   const displayValue = isArray
-    ? value.map(item =>
-        typeof item === 'string'
-          ? item
-          : JSON.stringify(item)
-      ).join('\n')
+    ? value
+        .map((item) => (typeof item === 'string' ? item : JSON.stringify(item)))
+        .join('\n')
     : isObject
       ? JSON.stringify(value, null, 2)
       : value == null
         ? ''
         : String(value);
 
-  const multiline = isArray || isObject ||
-    ['summary', 'description', 'details', 'bullets']
-      .includes(name);
+  const multiline =
+    isArray ||
+    isObject ||
+    ['summary', 'description', 'details', 'bullets'].includes(name);
 
   function handleChange(text) {
     if (isArray) {
-      onChange(text.split('\n').map(x => x.trim()).filter(Boolean));
+      onChange(
+        text
+          .split('\n')
+          .map((x) => x.trim())
+          .filter(Boolean)
+      );
     } else if (isObject) {
       try {
         onChange(JSON.parse(text));
@@ -227,20 +209,18 @@ function Field({ name, value, onChange }) {
         <textarea
           style={{ ...inputStyle, minHeight: 85 }}
           value={displayValue}
-          onChange={e => handleChange(e.target.value)}
+          onChange={(e) => handleChange(e.target.value)}
         />
       ) : (
         <input
           style={inputStyle}
           value={displayValue}
-          onChange={e => handleChange(e.target.value)}
+          onChange={(e) => handleChange(e.target.value)}
         />
       )}
 
       {isArray && (
-        <small style={{ color: '#64748b' }}>
-          Enter one item per line.
-        </small>
+        <small style={{ color: '#64748b' }}>Enter one item per line.</small>
       )}
     </div>
   );
@@ -270,7 +250,7 @@ export default function ResumeProfileEditor() {
   }, []);
 
   function updateObject(group, field, value) {
-    setResume(prev => ({
+    setResume((prev) => ({
       ...prev,
       [group]: {
         ...(prev[group] || {}),
@@ -281,7 +261,7 @@ export default function ResumeProfileEditor() {
   }
 
   function updateSkills(field, value, category = false) {
-    setResume(prev => ({
+    setResume((prev) => ({
       ...prev,
       skills: category
         ? {
@@ -300,33 +280,27 @@ export default function ResumeProfileEditor() {
   }
 
   function updateItem(section, index, field, value) {
-    setResume(prev => ({
+    setResume((prev) => ({
       ...prev,
       [section]: (prev[section] || []).map((item, i) =>
-        i === index
-          ? { ...item, [field]: value }
-          : item
+        i === index ? { ...item, [field]: value } : item
       )
     }));
     setMessage('');
   }
 
   function addItem(section) {
-    setResume(prev => ({
+    setResume((prev) => ({
       ...prev,
-      [section]: [
-        ...(prev[section] || []),
-        { ...templates[section] }
-      ]
+      [section]: [...(prev[section] || []), { ...templates[section] }]
     }));
     setMessage('');
   }
 
   function removeItem(section, index) {
-    setResume(prev => ({
+    setResume((prev) => ({
       ...prev,
-      [section]: (prev[section] || [])
-        .filter((_, i) => i !== index)
+      [section]: (prev[section] || []).filter((_, i) => i !== index)
     }));
     setMessage('');
   }
@@ -363,12 +337,7 @@ export default function ResumeProfileEditor() {
   }
 
   const info = resume.personalInfo || {};
-  const personalKeys = [
-    ...new Set([
-      ...personalFields,
-      ...Object.keys(info)
-    ])
-  ];
+  const personalKeys = [...new Set([...personalFields, ...Object.keys(info)])];
 
   const skills = resume.skills || {};
   const categories = skills.categories || {};
@@ -385,49 +354,35 @@ export default function ResumeProfileEditor() {
 
   const additional = resume.additional || {};
 
-    return (
+  return (
     <section className="cc-resume-editor">
       <header className="cc-resume-editor-header">
         <h2>Resume Information</h2>
-        <p>
-          Review and edit the information extracted
-          from your resume.
-        </p>
+        <p>Review and edit the information extracted from your resume.</p>
       </header>
 
       {error && (
-        <div
-          className="cc-resume-editor-error"
-          role="alert"
-        >
+        <div className="cc-resume-editor-error" role="alert">
           {error}
         </div>
       )}
 
       {message && (
-        <div
-          className="cc-resume-editor-success"
-          role="status"
-        >
+        <div className="cc-resume-editor-success" role="status">
           {message}
         </div>
       )}
 
       {/* Personal Information */}
 
-      <CollapsibleSection
-        title="Personal Information"
-        defaultOpen
-      >
+      <CollapsibleSection title="Personal Information" defaultOpen>
         <div className="cc-resume-editor-grid">
-          {personalKeys.map(field => (
+          {personalKeys.map((field) => (
             <Field
               key={field}
               name={field}
               value={info[field] ?? ''}
-              onChange={value =>
-                updateObject('personalInfo', field, value)
-              }
+              onChange={(value) => updateObject('personalInfo', field, value)}
             />
           ))}
         </div>
@@ -439,41 +394,33 @@ export default function ResumeProfileEditor() {
         <Field
           name="all"
           value={skills.all || []}
-          onChange={value =>
-            updateSkills('all', value)
-          }
+          onChange={(value) => updateSkills('all', value)}
         />
 
-        {skillCategoryKeys.map(key => (
+        {skillCategoryKeys.map((key) => (
           <Field
             key={key}
             name={key}
             value={categories[key] || []}
-            onChange={value =>
-              updateSkills(key, value, true)
-            }
+            onChange={(value) => updateSkills(key, value, true)}
           />
         ))}
 
         {Object.keys(skills)
-          .filter(key =>
-            key !== 'all' && key !== 'categories'
-          )
-          .map(key => (
+          .filter((key) => key !== 'all' && key !== 'categories')
+          .map((key) => (
             <Field
               key={key}
               name={key}
               value={skills[key]}
-              onChange={value =>
-                updateSkills(key, value)
-              }
+              onChange={(value) => updateSkills(key, value)}
             />
           ))}
       </CollapsibleSection>
 
       {/* Resume sections */}
 
-      {Object.keys(templates).map(section => {
+      {Object.keys(templates).map((section) => {
         const items = resume[section] || [];
 
         return (
@@ -483,9 +430,7 @@ export default function ResumeProfileEditor() {
             count={items.length}
           >
             {items.length === 0 && (
-              <p className="cc-resume-editor-empty">
-                No entries added yet.
-              </p>
+              <p className="cc-resume-editor-empty">No entries added yet.</p>
             )}
 
             {items.map((item, index) => {
@@ -497,10 +442,7 @@ export default function ResumeProfileEditor() {
               ];
 
               return (
-                <div
-                  key={index}
-                  className="cc-resume-editor-entry"
-                >
+                <div key={index} className="cc-resume-editor-entry">
                   <div className="cc-resume-editor-entry-header">
                     <h4>
                       {sectionLabels[section]} #{index + 1}
@@ -509,30 +451,19 @@ export default function ResumeProfileEditor() {
                     <button
                       type="button"
                       className="cc-resume-editor-remove"
-                      onClick={() =>
-                        removeItem(section, index)
-                      }
+                      onClick={() => removeItem(section, index)}
                     >
                       Remove Entry
                     </button>
                   </div>
 
-                  {fields.map(field => (
+                  {fields.map((field) => (
                     <Field
                       key={field}
                       name={field}
-                      value={
-                        item?.[field] ??
-                        templates[section][field] ??
-                        ''
-                      }
-                      onChange={value =>
-                        updateItem(
-                          section,
-                          index,
-                          field,
-                          value
-                        )
+                      value={item?.[field] ?? templates[section][field] ?? ''}
+                      onChange={(value) =>
+                        updateItem(section, index, field, value)
                       }
                     />
                   ))}
@@ -558,17 +489,16 @@ export default function ResumeProfileEditor() {
           ...new Set([
             'languages',
             'interests',
-            ...Object.keys(additional)
-              .filter(k => k !== 'detectedSectionNames')
+            ...Object.keys(additional).filter(
+              (k) => k !== 'detectedSectionNames'
+            )
           ])
-        ].map(field => (
+        ].map((field) => (
           <Field
             key={field}
             name={field}
             value={additional[field] ?? []}
-            onChange={value =>
-              updateObject('additional', field, value)
-            }
+            onChange={(value) => updateObject('additional', field, value)}
           />
         ))}
       </CollapsibleSection>
@@ -576,17 +506,13 @@ export default function ResumeProfileEditor() {
       {/* Metadata */}
 
       <CollapsibleSection title="Resume Metadata">
-        <p className="cc-muted">
-          Automatically generated information.
-        </p>
+        <p className="cc-muted">Automatically generated information.</p>
 
-        {Object.entries(resume.metadata || {})
-          .map(([key, value]) => (
-            <p key={key}>
-              <strong>{formatLabel(key)}:</strong>{' '}
-              {String(value ?? '')}
-            </p>
-          ))}
+        {Object.entries(resume.metadata || {}).map(([key, value]) => (
+          <p key={key}>
+            <strong>{formatLabel(key)}:</strong> {String(value ?? '')}
+          </p>
+        ))}
       </CollapsibleSection>
 
       {/* Save */}
@@ -598,9 +524,7 @@ export default function ResumeProfileEditor() {
           disabled={saving}
           onClick={save}
         >
-          {saving
-            ? 'Saving...'
-            : 'Save Resume Information'}
+          {saving ? 'Saving...' : 'Save Resume Information'}
         </button>
       </div>
     </section>

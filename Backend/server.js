@@ -30,9 +30,10 @@ app.use((req, res, next) => {
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
-  res.status(200).json({ status: 'OK', message: 'CareerConnect Backend API is running' });
+  res
+    .status(200)
+    .json({ status: 'OK', message: 'CareerConnect Backend API is running' });
 });
-
 
 // Authentication Routes
 app.use('/api/auth', authRoutes);
@@ -45,7 +46,7 @@ app.use('/api/companies', companyRoutes);
 
 // Conversation and Message Routes
 const messageRoutes = require('./routes/messageRoutes');
-// Notification Routes 
+// Notification Routes
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/conversations', messageRoutes);
 // Profile Management Routes
@@ -55,8 +56,8 @@ app.use('/api/applications', applicationRoutes);
 // Automated Mock Interview Routes
 app.use('/api/mock-interviews', mockInterviewRoutes);
 app.use('/api/interviews', mockInterviewRoutes);
-// GenAI Routes (cover letter generation) 
-app.use('/api/ai', aiRoutes); 
+// GenAI Routes (cover letter generation)
+app.use('/api/ai', aiRoutes);
 
 // 404 Handler
 app.use((req, res) => {
@@ -64,7 +65,7 @@ app.use((req, res) => {
 });
 
 // Global Error Handler
-app.use((err, req, res, next) => {
+app.use((err, req, res, _next) => {
   console.error('Unhandled Error:', err);
   res.status(500).json({ error: 'Internal Server Error' });
 });
@@ -75,10 +76,15 @@ db.initDb()
     // Run once immediately on startup for testing
     DeadlineService.checkExpiringSavedJobs();
     app.listen(PORT, () => {
-      console.log(`🚀 CareerConnect Backend Server running on http://localhost:${PORT}`);
-      setInterval(() => {
-        DeadlineService.checkExpiringSavedJobs();
-      }, 24 * 60 * 60 * 1000);
+      console.log(
+        `🚀 CareerConnect Backend Server running on http://localhost:${PORT}`
+      );
+      setInterval(
+        () => {
+          DeadlineService.checkExpiringSavedJobs();
+        },
+        24 * 60 * 60 * 1000
+      );
     });
   })
   .catch((err) => {

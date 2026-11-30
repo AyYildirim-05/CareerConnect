@@ -1,8 +1,6 @@
-
 const fs = require('fs/promises');
 const path = require('path');
 const crypto = require('crypto');
-const db = require('../config/db');
 
 const UPLOAD_DIR = path.join(__dirname, '..', 'uploads', 'profile-resumes');
 
@@ -12,7 +10,8 @@ function getUserId(req) {
 
 function getPdfPath(userId) {
   // Hash user ID so it cannot be used as a filesystem path.
-  const safeId = crypto.createHash('sha256')
+  const safeId = crypto
+    .createHash('sha256')
     .update(String(userId))
     .digest('hex');
 
