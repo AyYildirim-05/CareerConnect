@@ -640,6 +640,29 @@ test('ApplicationModel.withdraw deletes application in a transaction, decrements
       (await ApplicationNoteModel.findByApplication(created.id)).length,
       0
     );
+
+    const recruiterAlerts = await NotificationModel.findByUser('recruiter1');
+    const withdrawalAlert = recruiterAlerts.find(
+      (n) => n.type === 'application_withdrawn'
+    );
+    assert.ok(withdrawalAlert);
+    assert.strictEqual(withdrawalAlert.jobId, 'job1');
+    assert.strictEqual(withdrawalAlert.applicationId, created.id);
+    assert.strictEqual(withdrawalAlert.read, false);
+    assert.match(
+      withdrawalAlert.message,
+      /Alice Seeker.*withdrew.*Backend Engineer/
+    );
+
+    const seekerAlerts = await NotificationModel.findByUser('seeker1');
+    const seekerWithdrawal = seekerAlerts.find(
+      (n) => n.type === 'application_withdrawn_confirmation'
+    );
+    assert.ok(seekerWithdrawal);
+    assert.strictEqual(seekerWithdrawal.jobId, 'job1');
+    assert.strictEqual(seekerWithdrawal.applicationId, created.id);
+    assert.strictEqual(seekerWithdrawal.read, false);
+    assert.match(seekerWithdrawal.message, /Backend Engineer.*withdrawn/);
   } finally {
     db.getFirestore = origGet;
   }

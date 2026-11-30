@@ -155,6 +155,15 @@ export default function ApplicationTracker() {
   const [cancelTarget, setCancelTarget] = useState(null);
   const [canceling, setCanceling] = useState(false);
   const [cancelError, setCancelError] = useState('');
+  const [toastMessage, setToastMessage] = useState('');
+
+  useEffect(() => {
+    if (!toastMessage) return undefined;
+    const timer = setTimeout(() => {
+      setToastMessage('');
+    }, 4500);
+    return () => clearTimeout(timer);
+  }, [toastMessage]);
 
   const loadApplications = useCallback(async () => {
     if (!token) return;
@@ -206,11 +215,12 @@ export default function ApplicationTracker() {
     setCanceling(true);
     setCancelError('');
     try {
-      await cancelApplication(token, cancelTarget.id);
+      const res = await cancelApplication(token, cancelTarget.id);
       setApplications((prev) =>
         prev.filter((item) => item.id !== cancelTarget.id)
       );
       setCancelTarget(null);
+      setToastMessage(res?.message || 'Application canceled successfully.');
     } catch (err) {
       setCancelError(err.message || 'Failed to cancel application.');
     } finally {
@@ -552,6 +562,22 @@ export default function ApplicationTracker() {
                 </button>
               </div>
             </div>
+          </div>,
+          document.body
+        )}
+      {toastMessage &&
+        createPortal(
+          <div className="cc-tracker-toast" role="status" aria-live="polite">
+            <TrackerIcon name="offered" size={18} />
+            <span>{toastMessage}</span>
+            <button
+              type="button"
+              className="cc-tracker-toast-dismiss"
+              onClick={() => setToastMessage('')}
+              aria-label="Dismiss notification"
+            >
+              ×
+            </button>
           </div>,
           document.body
         )}

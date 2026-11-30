@@ -31,7 +31,11 @@ export default function Navbar() {
 
     // Poll for notifications every 30 seconds instead of flooding every 2 seconds
     const interval = setInterval(loadNotifs, 30000);
-    return () => clearInterval(interval);
+    window.addEventListener('cc-notifications-refresh', loadNotifs);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('cc-notifications-refresh', loadNotifs);
+    };
   }, [isAuthenticated, token]);
 
   const handleMarkRead = async (id) => {

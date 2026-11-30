@@ -90,6 +90,10 @@ describe('ApplicationTracker', () => {
     expect(mockCancelApplication).toHaveBeenCalledWith('seeker-token', 'app-1');
     expect(container.textContent).not.toContain('Frontend Engineer');
     expect(container.textContent).toContain('1 application');
+
+    const toast = document.body.querySelector('.cc-tracker-toast');
+    expect(toast).toBeTruthy();
+    expect(toast.textContent).toContain('Application canceled successfully.');
   });
 
   test('renders empty state with link to browse jobs when user has no applications', async () => {

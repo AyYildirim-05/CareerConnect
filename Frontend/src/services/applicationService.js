@@ -13,6 +13,15 @@ function getAuthHeaders(token) {
   };
 }
 
+function notifyNotificationsChanged() {
+  if (
+    typeof window !== 'undefined' &&
+    typeof window.dispatchEvent === 'function'
+  ) {
+    window.dispatchEvent(new Event('cc-notifications-refresh'));
+  }
+}
+
 // Submit application for a job. coverLetterSource: 'manual' | 'ai-enhanced' | 'ai-generated'
 export async function submitApplication(
   token,
@@ -32,6 +41,7 @@ export async function submitApplication(
     );
   }
 
+  notifyNotificationsChanged();
   return data;
 }
 
@@ -69,6 +79,7 @@ export async function cancelApplication(token, applicationId) {
     );
   }
 
+  notifyNotificationsChanged();
   return data;
 }
 
@@ -86,6 +97,7 @@ export async function cancelApplicationByJob(token, jobId) {
     );
   }
 
+  notifyNotificationsChanged();
   return data;
 }
 
