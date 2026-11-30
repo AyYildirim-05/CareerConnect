@@ -30,8 +30,8 @@ export default function Navbar() {
 
     loadNotifs();
 
-    // Keep existing notification polling behavior.
-    const interval = setInterval(loadNotifs, 2000);
+    // Poll for notifications every 30 seconds instead of flooding every 2 seconds
+    const interval = setInterval(loadNotifs, 30000);
     return () => clearInterval(interval);
   }, [isAuthenticated, token]);
 

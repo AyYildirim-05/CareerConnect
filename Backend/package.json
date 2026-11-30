@@ -9,7 +9,9 @@
     "test": "node --test",
     "test:coverage": "node --test --experimental-test-coverage",
     "lint": "eslint . --max-warnings=0",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "seed": "node scripts/runSeed.js",
+    "db:reset": "node scripts/runSeed.js"
   },
   "keywords": [
     "authentication",

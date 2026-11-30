@@ -93,6 +93,12 @@ export default function Dashboard() {
   const isSeeker = user.role === 'Job Seeker';
   const displayName = getDisplayName(user);
 
+  const displayName =
+    (user.profile && [user.profile.firstName, user.profile.lastName].filter(Boolean).join(' ')) ||
+    (user.recruiterProfile && [user.recruiterProfile.firstName, user.recruiterProfile.lastName].filter(Boolean).join(' ')) ||
+    user.fullName ||
+    user.email;
+
   return (
     <div className="cc-container cc-dashboard">
 
