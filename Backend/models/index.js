@@ -7,6 +7,7 @@ const ConversationModel = require('./conversationModel');
 const MessageModel = require('./messageModel');
 const ApplicationModel = require('./applicationModel');
 const MockInterviewModel = require('./mockInterviewModel');
+const NotificationModel = require('./notificationModel');
 
 module.exports = {
   UserModel,
@@ -17,5 +18,6 @@ module.exports = {
   ConversationModel,
   MessageModel,
   ApplicationModel,
-  MockInterviewModel
+  MockInterviewModel,
+  NotificationModel
 };

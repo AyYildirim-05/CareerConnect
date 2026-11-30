@@ -54,6 +54,12 @@ export default function Dashboard() {
 
   const isSeeker = user.role === 'Job Seeker';
 
+  const displayName =
+    (user.profile && [user.profile.firstName, user.profile.lastName].filter(Boolean).join(' ')) ||
+    (user.recruiterProfile && [user.recruiterProfile.firstName, user.recruiterProfile.lastName].filter(Boolean).join(' ')) ||
+    user.fullName ||
+    user.email;
+
   return (
     <div className="cc-container cc-dashboard">
 
@@ -61,7 +67,7 @@ export default function Dashboard() {
 
       <header className="cc-dashboard-header">
         <div>
-          <h1>Welcome, {user.email}</h1>
+          <h1>Welcome, {displayName}</h1>
 
           <p className="cc-muted">
             Manage your CareerConnect activities.
