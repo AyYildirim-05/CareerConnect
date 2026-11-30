@@ -1,10 +1,4 @@
-
-import React, {
-  useState,
-  useEffect,
-  useCallback,
-  useRef
-} from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 
 import { useAuth } from '../context/AuthContext';
 
@@ -69,8 +63,7 @@ function formatDate(value) {
 export default function InterviewReviewHub({ companyId }) {
   const { user, token } = useAuth();
 
-  const isJobSeeker =
-    Boolean(token) && user?.role === 'Job Seeker';
+  const isJobSeeker = Boolean(token) && user?.role === 'Job Seeker';
 
   const [reviews, setReviews] = useState([]);
   const [summary, setSummary] = useState(EMPTY_SUMMARY);
@@ -82,12 +75,10 @@ export default function InterviewReviewHub({ companyId }) {
   });
 
   const [loading, setLoading] = useState(true);
-  const [eligibilityLoading, setEligibilityLoading] =
-    useState(false);
+  const [eligibilityLoading, setEligibilityLoading] = useState(false);
 
   const [error, setError] = useState('');
-  const [eligibilityError, setEligibilityError] =
-    useState('');
+  const [eligibilityError, setEligibilityError] = useState('');
 
   const [formError, setFormError] = useState('');
   const [success, setSuccess] = useState('');
@@ -126,10 +117,7 @@ export default function InterviewReviewHub({ companyId }) {
 
     const publicRequest = (async () => {
       try {
-        const data = await fetchCompanyReviews(
-          companyId,
-          token
-        );
+        const data = await fetchCompanyReviews(companyId, token);
 
         if (version !== requestVersion.current) {
           return;
@@ -145,12 +133,7 @@ export default function InterviewReviewHub({ companyId }) {
         setReviews([]);
         setSummary(EMPTY_SUMMARY);
 
-        setError(
-          getErrorMessage(
-            err,
-            'Failed to load interview reviews.'
-          )
-        );
+        setError(getErrorMessage(err, 'Failed to load interview reviews.'));
       } finally {
         if (version === requestVersion.current) {
           setLoading(false);
@@ -162,10 +145,7 @@ export default function InterviewReviewHub({ companyId }) {
       if (!isJobSeeker) return;
 
       try {
-        const data = await fetchReviewEligibility(
-          companyId,
-          token
-        );
+        const data = await fetchReviewEligibility(companyId, token);
 
         if (version !== requestVersion.current) {
           return;
@@ -182,10 +162,7 @@ export default function InterviewReviewHub({ companyId }) {
         }
 
         setEligibilityError(
-          getErrorMessage(
-            err,
-            'Unable to check review eligibility.'
-          )
+          getErrorMessage(err, 'Unable to check review eligibility.')
         );
       } finally {
         if (version === requestVersion.current) {
@@ -194,10 +171,7 @@ export default function InterviewReviewHub({ companyId }) {
       }
     })();
 
-    await Promise.all([
-      publicRequest,
-      privateRequest
-    ]);
+    await Promise.all([publicRequest, privateRequest]);
   }, [companyId, token, isJobSeeker]);
 
   useEffect(() => {
@@ -215,11 +189,11 @@ export default function InterviewReviewHub({ companyId }) {
   }, [loadData, invalidateRequests]);
 
   const ownedReviewIds = new Set(
-    eligibility.myReviews.map(review => review.id)
+    eligibility.myReviews.map((review) => review.id)
   );
 
   function updateField(name, value) {
-    setForm(previous => ({
+    setForm((previous) => ({
       ...previous,
       [name]: value
     }));
@@ -236,8 +210,7 @@ export default function InterviewReviewHub({ companyId }) {
 
     setForm({
       ...EMPTY_FORM,
-      applicationId:
-        eligibility.applications[0]?.id || ''
+      applicationId: eligibility.applications[0]?.id || ''
     });
 
     setShowForm(true);
@@ -293,32 +266,18 @@ export default function InterviewReviewHub({ companyId }) {
       return;
     }
 
-    if (
-      !Number.isInteger(difficulty) ||
-      difficulty < 1 ||
-      difficulty > 5
-    ) {
-      setFormError(
-        'Difficulty must be between 1 and 5.'
-      );
+    if (!Number.isInteger(difficulty) || difficulty < 1 || difficulty > 5) {
+      setFormError('Difficulty must be between 1 and 5.');
       return;
     }
 
-    if (
-      !Number.isInteger(roundCount) ||
-      roundCount < 1 ||
-      roundCount > 50
-    ) {
-      setFormError(
-        'Round count must be between 1 and 50.'
-      );
+    if (!Number.isInteger(roundCount) || roundCount < 1 || roundCount > 50) {
+      setFormError('Round count must be between 1 and 50.');
       return;
     }
 
     if (!notes || notes.length > 3000) {
-      setFormError(
-        'Please enter interview notes of up to 3000 characters.'
-      );
+      setFormError('Please enter interview notes of up to 3000 characters.');
       return;
     }
 
@@ -332,15 +291,9 @@ export default function InterviewReviewHub({ companyId }) {
       };
 
       if (editingId) {
-        await updateCompanyReview(
-          editingId,
-          reviewData,
-          token
-        );
+        await updateCompanyReview(editingId, reviewData, token);
 
-        setSuccess(
-          'Your interview review has been updated.'
-        );
+        setSuccess('Your interview review has been updated.');
       } else {
         await createCompanyReview(
           {
@@ -351,9 +304,7 @@ export default function InterviewReviewHub({ companyId }) {
           token
         );
 
-        setSuccess(
-          'Your anonymous interview review has been published.'
-        );
+        setSuccess('Your anonymous interview review has been published.');
       }
 
       setShowForm(false);
@@ -362,12 +313,7 @@ export default function InterviewReviewHub({ companyId }) {
 
       await loadData();
     } catch (err) {
-      setFormError(
-        getErrorMessage(
-          err,
-          'Unable to save your review.'
-        )
-      );
+      setFormError(getErrorMessage(err, 'Unable to save your review.'));
     } finally {
       setSubmitting(false);
     }
@@ -387,10 +333,7 @@ export default function InterviewReviewHub({ companyId }) {
     setSuccess('');
 
     try {
-      await deleteCompanyReview(
-        reviewId,
-        token
-      );
+      await deleteCompanyReview(reviewId, token);
 
       if (editingId === reviewId) {
         setShowForm(false);
@@ -398,18 +341,11 @@ export default function InterviewReviewHub({ companyId }) {
         setForm({ ...EMPTY_FORM });
       }
 
-      setSuccess(
-        'Your interview review has been deleted.'
-      );
+      setSuccess('Your interview review has been deleted.');
 
       await loadData();
     } catch (err) {
-      setError(
-        getErrorMessage(
-          err,
-          'Unable to delete your review.'
-        )
-      );
+      setError(getErrorMessage(err, 'Unable to delete your review.'));
     } finally {
       setDeletingId(null);
     }
@@ -422,10 +358,7 @@ export default function InterviewReviewHub({ companyId }) {
     >
       <div className="cc-irh-header">
         <div className="cc-irh-heading">
-          <div
-            className="cc-irh-icon"
-            aria-hidden="true"
-          >
+          <div className="cc-irh-icon" aria-hidden="true">
             <svg
               width="25"
               height="25"
@@ -442,45 +375,34 @@ export default function InterviewReviewHub({ companyId }) {
           </div>
 
           <div>
-            <h2 id="cc-irh-title">
-              Interview Review Hub
-            </h2>
+            <h2 id="cc-irh-title">Interview Review Hub</h2>
 
             <p className="cc-irh-subtitle">
-              Anonymous insights from real interview
-              experiences.
+              Anonymous insights from real interview experiences.
             </p>
           </div>
         </div>
 
-        {isJobSeeker &&
-          eligibility.eligible &&
-          !showForm && (
-            <button
-              type="button"
-              className="cc-irh-button cc-irh-primary"
-              onClick={openCreateForm}
-              disabled={submitting || Boolean(deletingId)}
-            >
-              + Write a Review
-            </button>
-          )}
+        {isJobSeeker && eligibility.eligible && !showForm && (
+          <button
+            type="button"
+            className="cc-irh-button cc-irh-primary"
+            onClick={openCreateForm}
+            disabled={submitting || Boolean(deletingId)}
+          >
+            + Write a Review
+          </button>
+        )}
       </div>
 
       {success && (
-        <div
-          className="cc-irh-alert cc-irh-success"
-          role="status"
-        >
+        <div className="cc-irh-alert cc-irh-success" role="status">
           {success}
         </div>
       )}
 
       {error && (
-        <div
-          className="cc-irh-alert cc-irh-error"
-          role="alert"
-        >
+        <div className="cc-irh-alert cc-irh-error" role="alert">
           <span>{error}</span>
 
           <button
@@ -495,26 +417,19 @@ export default function InterviewReviewHub({ companyId }) {
       )}
 
       {loading ? (
-        <div
-          className="cc-irh-state"
-          role="status"
-        >
+        <div className="cc-irh-state" role="status">
           Loading interview reviews...
         </div>
       ) : (
         <>
           <div className="cc-irh-stats">
             <div className="cc-irh-stat">
-              <span className="cc-irh-stat-label">
-                Average Difficulty
-              </span>
+              <span className="cc-irh-stat-label">Average Difficulty</span>
 
               <strong className="cc-irh-stat-value">
                 {summary.averageDifficulty == null
                   ? 'â€”'
-                  : `${Number(
-                      summary.averageDifficulty
-                    ).toFixed(1)}/5`}
+                  : `${Number(summary.averageDifficulty).toFixed(1)}/5`}
               </strong>
 
               <span className="cc-irh-stat-caption">
@@ -523,35 +438,25 @@ export default function InterviewReviewHub({ companyId }) {
             </div>
 
             <div className="cc-irh-stat">
-              <span className="cc-irh-stat-label">
-                Average Rounds
-              </span>
+              <span className="cc-irh-stat-label">Average Rounds</span>
 
               <strong className="cc-irh-stat-value">
                 {summary.averageRounds == null
                   ? 'â€”'
-                  : Number(
-                      summary.averageRounds
-                    ).toFixed(1)}
+                  : Number(summary.averageRounds).toFixed(1)}
               </strong>
 
-              <span className="cc-irh-stat-caption">
-                Interview rounds
-              </span>
+              <span className="cc-irh-stat-caption">Interview rounds</span>
             </div>
 
             <div className="cc-irh-stat">
-              <span className="cc-irh-stat-label">
-                Total Reviews
-              </span>
+              <span className="cc-irh-stat-label">Total Reviews</span>
 
               <strong className="cc-irh-stat-value">
                 {summary.total || 0}
               </strong>
 
-              <span className="cc-irh-stat-caption">
-                Anonymous submissions
-              </span>
+              <span className="cc-irh-stat-caption">Anonymous submissions</span>
             </div>
           </div>
 
@@ -559,22 +464,16 @@ export default function InterviewReviewHub({ companyId }) {
             <div className="cc-irh-distribution">
               <h3>Difficulty Distribution</h3>
 
-              {[5, 4, 3, 2, 1].map(rating => {
-                const count =
-                  summary.distribution?.[rating] || 0;
+              {[5, 4, 3, 2, 1].map((rating) => {
+                const count = summary.distribution?.[rating] || 0;
 
                 const percentage = summary.total
                   ? (count / summary.total) * 100
                   : 0;
 
                 return (
-                  <div
-                    className="cc-irh-bar-row"
-                    key={rating}
-                  >
-                    <span className="cc-irh-bar-label">
-                      {rating}/5
-                    </span>
+                  <div className="cc-irh-bar-row" key={rating}>
+                    <span className="cc-irh-bar-label">{rating}/5</span>
 
                     <div
                       className="cc-irh-bar-track"
@@ -589,9 +488,7 @@ export default function InterviewReviewHub({ companyId }) {
                       />
                     </div>
 
-                    <span className="cc-irh-bar-count">
-                      {count}
-                    </span>
+                    <span className="cc-irh-bar-count">{count}</span>
                   </div>
                 );
               })}
@@ -601,19 +498,13 @@ export default function InterviewReviewHub({ companyId }) {
       )}
 
       {isJobSeeker && eligibilityLoading && (
-        <div
-          className="cc-irh-notice"
-          role="status"
-        >
+        <div className="cc-irh-notice" role="status">
           Checking your interview eligibility...
         </div>
       )}
 
       {isJobSeeker && eligibilityError && (
-        <div
-          className="cc-irh-alert cc-irh-error"
-          role="alert"
-        >
+        <div className="cc-irh-alert cc-irh-error" role="alert">
           {eligibilityError}
         </div>
       )}
@@ -632,8 +523,7 @@ export default function InterviewReviewHub({ companyId }) {
 
       {!isJobSeeker && (
         <div className="cc-irh-notice">
-          Only eligible job seekers can submit
-          anonymous interview reviews.
+          Only eligible job seekers can submit anonymous interview reviews.
         </div>
       )}
 
@@ -651,42 +541,29 @@ export default function InterviewReviewHub({ companyId }) {
           </h3>
 
           <p className="cc-irh-form-description">
-            Help other job seekers prepare for
-            their interviews.
+            Help other job seekers prepare for their interviews.
           </p>
 
           {!editingId && (
             <div className="cc-irh-field">
-              <label htmlFor="cc-irh-application">
-                Select Interview
-              </label>
+              <label htmlFor="cc-irh-application">Select Interview</label>
 
               <select
                 id="cc-irh-application"
                 value={form.applicationId}
-                onChange={event =>
-                  updateField(
-                    'applicationId',
-                    event.target.value
-                  )
+                onChange={(event) =>
+                  updateField('applicationId', event.target.value)
                 }
                 required
                 disabled={submitting}
               >
-                <option value="">
-                  Select an interview
-                </option>
+                <option value="">Select an interview</option>
 
-                {eligibility.applications.map(
-                  application => (
-                    <option
-                      key={application.id}
-                      value={application.id}
-                    >
-                      {application.jobTitle}
-                    </option>
-                  )
-                )}
+                {eligibility.applications.map((application) => (
+                  <option key={application.id} value={application.id}>
+                    {application.jobTitle}
+                  </option>
+                ))}
               </select>
             </div>
           )}
@@ -695,7 +572,7 @@ export default function InterviewReviewHub({ companyId }) {
             <legend>Interview Difficulty</legend>
 
             <div className="cc-irh-rating-options">
-              {[1, 2, 3, 4, 5].map(rating => (
+              {[1, 2, 3, 4, 5].map((rating) => (
                 <label
                   key={rating}
                   className={`cc-irh-rating-option${
@@ -708,18 +585,12 @@ export default function InterviewReviewHub({ companyId }) {
                     type="radio"
                     name="interview-difficulty"
                     value={rating}
-                    checked={
-                      Number(form.difficulty) === rating
-                    }
-                    onChange={() =>
-                      updateField('difficulty', rating)
-                    }
+                    checked={Number(form.difficulty) === rating}
+                    onChange={() => updateField('difficulty', rating)}
                     disabled={submitting}
                   />
 
-                  <span className="cc-irh-rating-number">
-                    {rating}
-                  </span>
+                  <span className="cc-irh-rating-number">{rating}</span>
 
                   <span className="cc-irh-rating-label">
                     {DIFFICULTY_LABELS[rating]}
@@ -730,9 +601,7 @@ export default function InterviewReviewHub({ companyId }) {
           </fieldset>
 
           <div className="cc-irh-field">
-            <label htmlFor="cc-irh-rounds">
-              Number of Interview Rounds
-            </label>
+            <label htmlFor="cc-irh-rounds">Number of Interview Rounds</label>
 
             <input
               id="cc-irh-rounds"
@@ -741,11 +610,8 @@ export default function InterviewReviewHub({ companyId }) {
               max="50"
               step="1"
               value={form.roundCount}
-              onChange={event =>
-                updateField(
-                  'roundCount',
-                  event.target.value
-                )
+              onChange={(event) =>
+                updateField('roundCount', event.target.value)
               }
               required
               disabled={submitting}
@@ -753,9 +619,7 @@ export default function InterviewReviewHub({ companyId }) {
           </div>
 
           <div className="cc-irh-field">
-            <label htmlFor="cc-irh-notes">
-              Interview Process Notes
-            </label>
+            <label htmlFor="cc-irh-notes">Interview Process Notes</label>
 
             <textarea
               id="cc-irh-notes"
@@ -763,12 +627,7 @@ export default function InterviewReviewHub({ companyId }) {
               maxLength={3000}
               placeholder="Describe the interview stages, questions, preparation and overall experience..."
               value={form.notes}
-              onChange={event =>
-                updateField(
-                  'notes',
-                  event.target.value
-                )
-              }
+              onChange={(event) => updateField('notes', event.target.value)}
               required
               disabled={submitting}
             />
@@ -782,19 +641,14 @@ export default function InterviewReviewHub({ companyId }) {
             <strong>Your review is anonymous.</strong>
 
             <p>
-              Your name and account information will
-              not appear on the company page. Please
-              avoid including names, email addresses
-              or other identifying details in your
-              review.
+              Your name and account information will not appear on the company
+              page. Please avoid including names, email addresses or other
+              identifying details in your review.
             </p>
           </div>
 
           {formError && (
-            <div
-              className="cc-irh-alert cc-irh-error"
-              role="alert"
-            >
+            <div className="cc-irh-alert cc-irh-error" role="alert">
               {formError}
             </div>
           )}
@@ -828,9 +682,7 @@ export default function InterviewReviewHub({ companyId }) {
         <div className="cc-irh-review-section">
           <h3>
             Interview Experiences
-            <span className="cc-irh-count">
-              {reviews.length}
-            </span>
+            <span className="cc-irh-count">{reviews.length}</span>
           </h3>
 
           {reviews.length === 0 ? (
@@ -838,28 +690,21 @@ export default function InterviewReviewHub({ companyId }) {
               <strong>No interview reviews yet</strong>
 
               <p>
-                Be the first eligible candidate to
-                share an interview experience.
+                Be the first eligible candidate to share an interview
+                experience.
               </p>
             </div>
           ) : (
             <div className="cc-irh-review-list">
-              {reviews.map(review => {
+              {reviews.map((review) => {
                 const isOwnReview =
-                  isJobSeeker &&
-                  ownedReviewIds.has(review.id);
+                  isJobSeeker && ownedReviewIds.has(review.id);
 
                 return (
-                  <article
-                    className="cc-irh-review-card"
-                    key={review.id}
-                  >
+                  <article className="cc-irh-review-card" key={review.id}>
                     <div className="cc-irh-review-header">
                       <div className="cc-irh-author">
-                        <div
-                          className="cc-irh-avatar"
-                          aria-hidden="true"
-                        >
+                        <div className="cc-irh-avatar" aria-hidden="true">
                           <svg
                             width="22"
                             height="22"
@@ -875,9 +720,7 @@ export default function InterviewReviewHub({ companyId }) {
                         </div>
 
                         <div>
-                          <strong>
-                            Anonymous Candidate
-                          </strong>
+                          <strong>Anonymous Candidate</strong>
 
                           <div className="cc-irh-review-date">
                             {formatDate(review.created_at)}
@@ -886,15 +729,9 @@ export default function InterviewReviewHub({ companyId }) {
                       </div>
 
                       <div className="cc-irh-difficulty">
-                        <strong>
-                          {review.difficulty}/5
-                        </strong>
+                        <strong>{review.difficulty}/5</strong>
 
-                        <span>
-                          {DIFFICULTY_LABELS[
-                            review.difficulty
-                          ]}
-                        </span>
+                        <span>{DIFFICULTY_LABELS[review.difficulty]}</span>
                       </div>
                     </div>
 
@@ -905,26 +742,17 @@ export default function InterviewReviewHub({ companyId }) {
                         : 'interview rounds'}
                     </div>
 
-                    <p className="cc-irh-review-notes">
-                      {review.notes}
-                    </p>
+                    <p className="cc-irh-review-notes">{review.notes}</p>
 
                     {isOwnReview && (
                       <div className="cc-irh-review-actions">
-                        <span className="cc-irh-own-label">
-                          Your review
-                        </span>
+                        <span className="cc-irh-own-label">Your review</span>
 
                         <button
                           type="button"
                           className="cc-irh-button cc-irh-secondary"
-                          onClick={() =>
-                            openEditForm(review)
-                          }
-                          disabled={
-                            submitting ||
-                            Boolean(deletingId)
-                          }
+                          onClick={() => openEditForm(review)}
+                          disabled={submitting || Boolean(deletingId)}
                         >
                           Edit
                         </button>
@@ -932,17 +760,10 @@ export default function InterviewReviewHub({ companyId }) {
                         <button
                           type="button"
                           className="cc-irh-button cc-irh-danger"
-                          onClick={() =>
-                            handleDelete(review.id)
-                          }
-                          disabled={
-                            submitting ||
-                            Boolean(deletingId)
-                          }
+                          onClick={() => handleDelete(review.id)}
+                          disabled={submitting || Boolean(deletingId)}
                         >
-                          {deletingId === review.id
-                            ? 'Deleting...'
-                            : 'Delete'}
+                          {deletingId === review.id ? 'Deleting...' : 'Delete'}
                         </button>
                       </div>
                     )}

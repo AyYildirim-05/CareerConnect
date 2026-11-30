@@ -1,4 +1,3 @@
-
 const db = require('../config/db');
 const crypto = require('crypto');
 
@@ -19,18 +18,14 @@ class CompanyReviewModel {
     const firestore = db.getFirestore();
 
     if (!firestore) {
-      throw new Error(
-        'Firestore database is not initialized'
-      );
+      throw new Error('Firestore database is not initialized');
     }
 
     return firestore;
   }
 
   static getCollection() {
-    return this.getFirestore().collection(
-      this.COLLECTION
-    );
+    return this.getFirestore().collection(this.COLLECTION);
   }
 
   static createError(code, message) {
@@ -63,18 +58,14 @@ class CompanyReviewModel {
     const difficulty = fields.difficulty;
     const roundCount = fields.roundCount;
 
-    const notes =
-      typeof fields.notes === 'string'
-        ? fields.notes.trim()
-        : '';
+    const notes = typeof fields.notes === 'string' ? fields.notes.trim() : '';
 
     if (
       !Number.isInteger(difficulty) ||
       difficulty < this.MIN_DIFFICULTY ||
       difficulty > this.MAX_DIFFICULTY
     ) {
-      errors.difficulty =
-        'Difficulty must be an integer between 1 and 5.';
+      errors.difficulty = 'Difficulty must be an integer between 1 and 5.';
     }
 
     if (
@@ -82,18 +73,13 @@ class CompanyReviewModel {
       roundCount < 1 ||
       roundCount > this.MAX_ROUNDS
     ) {
-      errors.roundCount =
-        `Round count must be between 1 and ${this.MAX_ROUNDS}.`;
+      errors.roundCount = `Round count must be between 1 and ${this.MAX_ROUNDS}.`;
     }
 
     if (!notes) {
-      errors.notes =
-        'Interview process notes are required.';
-    } else if (
-      notes.length > this.MAX_NOTES_LENGTH
-    ) {
-      errors.notes =
-        `Notes must not exceed ${this.MAX_NOTES_LENGTH} characters.`;
+      errors.notes = 'Interview process notes are required.';
+    } else if (notes.length > this.MAX_NOTES_LENGTH) {
+      errors.notes = `Notes must not exceed ${this.MAX_NOTES_LENGTH} characters.`;
     }
 
     return {
@@ -148,12 +134,7 @@ class CompanyReviewModel {
   static generateLegacyId(userId, applicationId) {
     return crypto
       .createHash('sha256')
-      .update(
-        JSON.stringify([
-          String(userId),
-          String(applicationId)
-        ])
-      )
+      .update(JSON.stringify([String(userId), String(applicationId)]))
       .digest('hex');
   }
 
@@ -170,14 +151,8 @@ class CompanyReviewModel {
    * company association and duplicate prevention
    * are checked within the same transaction.
    */
-  static async create({
-    companyId,
-    userId,
-    applicationId,
-    fields
-  }) {
-    const validatedFields =
-      this.validateOrThrow(fields);
+  static async create({ companyId, userId, applicationId, fields }) {
+    const validatedFields = this.validateOrThrow(fields);
 
     if (!companyId || !userId || !applicationId) {
       throw this.createError(
@@ -218,100 +193,78 @@ class CompanyReviewModel {
       updated_at: now
     };
 
-    await firestore.runTransaction(
-      async transaction => {
-        const applicationDoc =
-          await transaction.get(applicationRef);
+    await firestore.runTransaction(async (transaction) => {
+      const applicationDoc = await transaction.get(applicationRef);
 
-        const companyDoc =
-          await transaction.get(companyRef);
+      const companyDoc = await transaction.get(companyRef);
 
-        const existingLock =
-          await transaction.get(lockRef);
+      const existingLock = await transaction.get(lockRef);
 
-        const legacyReview =
-          await transaction.get(legacyRef);
+      const legacyReview = await transaction.get(legacyRef);
 
-        if (!applicationDoc.exists) {
-          throw this.createError(
-            'NOT_FOUND',
-            'Application not found.'
-          );
-        }
-
-        if (!companyDoc.exists) {
-          throw this.createError(
-            'NOT_FOUND',
-            'Company not found.'
-          );
-        }
-
-        const application = applicationDoc.data();
-
-        if (
-          String(application.userId) !==
-          String(userId)
-        ) {
-          throw this.createError(
-            'FORBIDDEN',
-            'You can only review your own interviews.'
-          );
-        }
-
-        if (application.status !== 'Interview') {
-          throw this.createError(
-            'FORBIDDEN',
-            'Only applications with Interview status can be reviewed.'
-          );
-        }
-
-        let applicationCompanyId =
-          application.companyId;
-
-        // Support older applications without companyId.
-        if (!applicationCompanyId && application.jobId) {
-          const jobRef = firestore
-            .collection(JobPostingModel.COLLECTION)
-            .doc(String(application.jobId));
-
-          const jobDoc =
-            await transaction.get(jobRef);
-
-          if (jobDoc.exists) {
-            applicationCompanyId =
-              jobDoc.data().companyId;
-          }
-        }
-
-        if (
-          !applicationCompanyId ||
-          String(applicationCompanyId) !==
-            String(companyId)
-        ) {
-          throw this.createError(
-            'FORBIDDEN',
-            'This application does not belong to the selected company.'
-          );
-        }
-
-        if (
-          existingLock.exists ||
-          legacyReview.exists
-        ) {
-          throw this.createError(
-            'DUPLICATE_REVIEW',
-            'You have already reviewed this interview.'
-          );
-        }
-
-        transaction.set(docRef, review);
-
-        transaction.set(lockRef, {
-          reviewId: id,
-          created_at: now
-        });
+      if (!applicationDoc.exists) {
+        throw this.createError('NOT_FOUND', 'Application not found.');
       }
-    );
+
+      if (!companyDoc.exists) {
+        throw this.createError('NOT_FOUND', 'Company not found.');
+      }
+
+      const application = applicationDoc.data();
+
+      if (String(application.userId) !== String(userId)) {
+        throw this.createError(
+          'FORBIDDEN',
+          'You can only review your own interviews.'
+        );
+      }
+
+      if (application.status !== 'Interview') {
+        throw this.createError(
+          'FORBIDDEN',
+          'Only applications with Interview status can be reviewed.'
+        );
+      }
+
+      let applicationCompanyId = application.companyId;
+
+      // Support older applications without companyId.
+      if (!applicationCompanyId && application.jobId) {
+        const jobRef = firestore
+          .collection(JobPostingModel.COLLECTION)
+          .doc(String(application.jobId));
+
+        const jobDoc = await transaction.get(jobRef);
+
+        if (jobDoc.exists) {
+          applicationCompanyId = jobDoc.data().companyId;
+        }
+      }
+
+      if (
+        !applicationCompanyId ||
+        String(applicationCompanyId) !== String(companyId)
+      ) {
+        throw this.createError(
+          'FORBIDDEN',
+          'This application does not belong to the selected company.'
+        );
+      }
+
+      if (existingLock.exists || legacyReview.exists) {
+        throw this.createError(
+          'DUPLICATE_REVIEW',
+          'You have already reviewed this interview.'
+        );
+      }
+
+      transaction.set(docRef, review);
+
+      transaction.set(lockRef, {
+        reviewId: id,
+        created_at: now
+      });
+    });
 
     return review;
   }
@@ -323,9 +276,7 @@ class CompanyReviewModel {
   static async findById(id) {
     if (!id) return null;
 
-    const doc = await this.getCollection()
-      .doc(String(id))
-      .get();
+    const doc = await this.getCollection().doc(String(id)).get();
 
     if (!doc.exists) return null;
 
@@ -340,23 +291,15 @@ class CompanyReviewModel {
    */
   static async findByCompany(companyId) {
     const snapshot = await this.getCollection()
-      .where(
-        'companyId',
-        '==',
-        String(companyId)
-      )
+      .where('companyId', '==', String(companyId))
       .get();
 
     return snapshot.docs
-      .map(doc => ({
+      .map((doc) => ({
         ...doc.data(),
         id: doc.id
       }))
-      .sort((a, b) =>
-        (b.created_at || '').localeCompare(
-          a.created_at || ''
-        )
-      );
+      .sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
   }
 
   /**
@@ -365,14 +308,10 @@ class CompanyReviewModel {
    */
   static async findByUser(userId) {
     const snapshot = await this.getCollection()
-      .where(
-        'userId',
-        '==',
-        String(userId)
-      )
+      .where('userId', '==', String(userId))
       .get();
 
-    return snapshot.docs.map(doc => ({
+    return snapshot.docs.map((doc) => ({
       ...doc.data(),
       id: doc.id
     }));
@@ -382,51 +321,41 @@ class CompanyReviewModel {
    * Update an existing review.
    */
   static async update(id, userId, fields) {
-    const validatedFields =
-      this.validateOrThrow(fields);
+    const validatedFields = this.validateOrThrow(fields);
 
     const firestore = this.getFirestore();
 
-    const docRef = this.getCollection().doc(
-      String(id)
-    );
+    const docRef = this.getCollection().doc(String(id));
 
-    return firestore.runTransaction(
-      async transaction => {
-        const doc = await transaction.get(docRef);
+    return firestore.runTransaction(async (transaction) => {
+      const doc = await transaction.get(docRef);
 
-        if (!doc.exists) {
-          throw this.createError(
-            'NOT_FOUND',
-            'Review not found.'
-          );
-        }
-
-        const review = doc.data();
-
-        if (
-          String(review.userId) !== String(userId)
-        ) {
-          throw this.createError(
-            'FORBIDDEN',
-            'You can only edit your own reviews.'
-          );
-        }
-
-        const updates = {
-          ...validatedFields,
-          updated_at: new Date().toISOString()
-        };
-
-        transaction.update(docRef, updates);
-
-        return {
-          ...review,
-          ...updates,
-          id: doc.id
-        };
+      if (!doc.exists) {
+        throw this.createError('NOT_FOUND', 'Review not found.');
       }
-    );
+
+      const review = doc.data();
+
+      if (String(review.userId) !== String(userId)) {
+        throw this.createError(
+          'FORBIDDEN',
+          'You can only edit your own reviews.'
+        );
+      }
+
+      const updates = {
+        ...validatedFields,
+        updated_at: new Date().toISOString()
+      };
+
+      transaction.update(docRef, updates);
+
+      return {
+        ...review,
+        ...updates,
+        id: doc.id
+      };
+    });
   }
 
   /**
@@ -435,56 +364,43 @@ class CompanyReviewModel {
   static async delete(id, userId) {
     const firestore = this.getFirestore();
 
-    const docRef = this.getCollection().doc(
-      String(id)
-    );
+    const docRef = this.getCollection().doc(String(id));
 
-    await firestore.runTransaction(
-      async transaction => {
-        const doc = await transaction.get(docRef);
+    await firestore.runTransaction(async (transaction) => {
+      const doc = await transaction.get(docRef);
 
-        if (!doc.exists) {
-          throw this.createError(
-            'NOT_FOUND',
-            'Review not found.'
-          );
-        }
-
-        const review = doc.data();
-
-        if (
-          String(review.userId) !== String(userId)
-        ) {
-          throw this.createError(
-            'FORBIDDEN',
-            'You can only delete your own reviews.'
-          );
-        }
-
-        let lockRef = null;
-        let lockDoc = null;
-
-        if (review.applicationId) {
-          lockRef = this.getLockRef(
-            review.applicationId
-          );
-
-          lockDoc =
-            await transaction.get(lockRef);
-        }
-
-        transaction.delete(docRef);
-
-        if (
-          lockDoc &&
-          lockDoc.exists &&
-          String(lockDoc.data().reviewId) ===
-            String(id)
-        ) {
-          transaction.delete(lockRef);
-        }
+      if (!doc.exists) {
+        throw this.createError('NOT_FOUND', 'Review not found.');
       }
-    );
+
+      const review = doc.data();
+
+      if (String(review.userId) !== String(userId)) {
+        throw this.createError(
+          'FORBIDDEN',
+          'You can only delete your own reviews.'
+        );
+      }
+
+      let lockRef = null;
+      let lockDoc = null;
+
+      if (review.applicationId) {
+        lockRef = this.getLockRef(review.applicationId);
+
+        lockDoc = await transaction.get(lockRef);
+      }
+
+      transaction.delete(docRef);
+
+      if (
+        lockDoc &&
+        lockDoc.exists &&
+        String(lockDoc.data().reviewId) === String(id)
+      ) {
+        transaction.delete(lockRef);
+      }
+    });
 
     return true;
   }

@@ -1,4 +1,3 @@
-
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
@@ -84,21 +83,15 @@ function createRequest(overrides = {}) {
 }
 
 function mockCompany(t) {
-  t.mock.method(
-    CompanyModel,
-    'findById',
-    async () => ({
-      id: 'co1',
-      name: 'Test Company'
-    })
-  );
+  t.mock.method(CompanyModel, 'findById', async () => ({
+    id: 'co1',
+    name: 'Test Company'
+  }));
 }
 
 function mockApplication(t, overrides = {}) {
-  t.mock.method(
-    ApplicationModel,
-    'findById',
-    async () => createApplication(overrides)
+  t.mock.method(ApplicationModel, 'findById', async () =>
+    createApplication(overrides)
   );
 }
 
@@ -107,9 +100,7 @@ function mockApplication(t, overrides = {}) {
 // ========================================
 
 test('US-19: valid review fields are accepted', () => {
-  const result = CompanyReviewModel.validate(
-    validFields()
-  );
+  const result = CompanyReviewModel.validate(validFields());
 
   assert.equal(result.valid, true);
   assert.deepEqual(result.errors, {});
@@ -140,12 +131,7 @@ test('US-19: invalid interview round counts are rejected', () => {
 });
 
 test('US-19: empty or oversized notes are rejected', () => {
-  for (const notes of [
-    '',
-    '   ',
-    undefined,
-    'x'.repeat(3001)
-  ]) {
+  for (const notes of ['', '   ', undefined, 'x'.repeat(3001)]) {
     const result = CompanyReviewModel.validate({
       ...validFields(),
       notes
@@ -180,10 +166,7 @@ test('US-19: review notes are trimmed', () => {
   });
 
   assert.equal(result.valid, true);
-  assert.equal(
-    result.fields.notes,
-    'Good interview experience.'
-  );
+  assert.equal(result.fields.notes, 'Good interview experience.');
 });
 
 // ========================================
@@ -222,14 +205,11 @@ test('US-19: public review IDs are random UUIDs', () => {
 });
 
 test('US-19: duplicate prevention keys are stable', () => {
-  const first =
-    CompanyReviewModel.generateLockId('app1');
+  const first = CompanyReviewModel.generateLockId('app1');
 
-  const second =
-    CompanyReviewModel.generateLockId('app1');
+  const second = CompanyReviewModel.generateLockId('app1');
 
-  const different =
-    CompanyReviewModel.generateLockId('app2');
+  const different = CompanyReviewModel.generateLockId('app2');
 
   assert.equal(first, second);
   assert.notEqual(first, different);
@@ -242,28 +222,21 @@ test('US-19: duplicate prevention keys are stable', () => {
 test('US-19: public reviews return anonymous data and correct statistics', async (t) => {
   mockCompany(t);
 
-  t.mock.method(
-    CompanyReviewModel,
-    'findByCompany',
-    async () => [
-      createReview({
-        difficulty: 4,
-        roundCount: 3
-      }),
-      createReview({
-        id: 'review-2',
-        difficulty: 2,
-        roundCount: 1
-      })
-    ]
-  );
+  t.mock.method(CompanyReviewModel, 'findByCompany', async () => [
+    createReview({
+      difficulty: 4,
+      roundCount: 3
+    }),
+    createReview({
+      id: 'review-2',
+      difficulty: 2,
+      roundCount: 1
+    })
+  ]);
 
   const res = createMockRes();
 
-  await Controller.listByCompany(
-    createRequest(),
-    res
-  );
+  await Controller.listByCompany(createRequest(), res);
 
   assert.equal(res.statusCode, 200);
   assert.equal(res.data.reviews.length, 2);
@@ -272,16 +245,13 @@ test('US-19: public reviews return anonymous data and correct statistics', async
   assert.equal(res.data.summary.averageDifficulty, 3);
   assert.equal(res.data.summary.averageRounds, 2);
 
-  assert.deepEqual(
-    res.data.summary.distribution,
-    {
-      1: 0,
-      2: 1,
-      3: 0,
-      4: 1,
-      5: 0
-    }
-  );
+  assert.deepEqual(res.data.summary.distribution, {
+    1: 0,
+    2: 1,
+    3: 0,
+    4: 1,
+    5: 0
+  });
 
   for (const review of res.data.reviews) {
     assert.equal('userId' in review, false);
@@ -292,18 +262,11 @@ test('US-19: public reviews return anonymous data and correct statistics', async
 test('US-19: company with no reviews returns empty statistics', async (t) => {
   mockCompany(t);
 
-  t.mock.method(
-    CompanyReviewModel,
-    'findByCompany',
-    async () => []
-  );
+  t.mock.method(CompanyReviewModel, 'findByCompany', async () => []);
 
   const res = createMockRes();
 
-  await Controller.listByCompany(
-    createRequest(),
-    res
-  );
+  await Controller.listByCompany(createRequest(), res);
 
   assert.equal(res.statusCode, 200);
   assert.deepEqual(res.data.reviews, []);
@@ -313,18 +276,11 @@ test('US-19: company with no reviews returns empty statistics', async (t) => {
 });
 
 test('US-19: nonexistent company returns 404', async (t) => {
-  t.mock.method(
-    CompanyModel,
-    'findById',
-    async () => null
-  );
+  t.mock.method(CompanyModel, 'findById', async () => null);
 
   const res = createMockRes();
 
-  await Controller.listByCompany(
-    createRequest(),
-    res
-  );
+  await Controller.listByCompany(createRequest(), res);
 
   assert.equal(res.statusCode, 404);
 });
@@ -336,38 +292,27 @@ test('US-19: nonexistent company returns 404', async (t) => {
 test('US-19: eligible interview applications are returned', async (t) => {
   mockCompany(t);
 
-  t.mock.method(
-    ApplicationModel,
-    'findByUser',
-    async () => [
-      createApplication(),
-      createApplication({
-        id: 'app2',
-        status: 'Applied'
-      }),
-      createApplication({
-        id: 'app3',
-        companyId: 'co2'
-      }),
-      createApplication({
-        id: 'app4',
-        userId: 'another-user'
-      })
-    ]
-  );
+  t.mock.method(ApplicationModel, 'findByUser', async () => [
+    createApplication(),
+    createApplication({
+      id: 'app2',
+      status: 'Applied'
+    }),
+    createApplication({
+      id: 'app3',
+      companyId: 'co2'
+    }),
+    createApplication({
+      id: 'app4',
+      userId: 'another-user'
+    })
+  ]);
 
-  t.mock.method(
-    CompanyReviewModel,
-    'findByUser',
-    async () => []
-  );
+  t.mock.method(CompanyReviewModel, 'findByUser', async () => []);
 
   const res = createMockRes();
 
-  await Controller.checkEligibility(
-    createRequest(),
-    res
-  );
+  await Controller.checkEligibility(createRequest(), res);
 
   assert.equal(res.statusCode, 200);
   assert.equal(res.data.eligible, true);
@@ -378,34 +323,22 @@ test('US-19: eligible interview applications are returned', async (t) => {
 test('US-19: already reviewed applications are excluded', async (t) => {
   mockCompany(t);
 
-  t.mock.method(
-    ApplicationModel,
-    'findByUser',
-    async () => [createApplication()]
-  );
+  t.mock.method(ApplicationModel, 'findByUser', async () => [
+    createApplication()
+  ]);
 
-  t.mock.method(
-    CompanyReviewModel,
-    'findByUser',
-    async () => [createReview()]
-  );
+  t.mock.method(CompanyReviewModel, 'findByUser', async () => [createReview()]);
 
   const res = createMockRes();
 
-  await Controller.checkEligibility(
-    createRequest(),
-    res
-  );
+  await Controller.checkEligibility(createRequest(), res);
 
   assert.equal(res.statusCode, 200);
   assert.equal(res.data.eligible, false);
   assert.equal(res.data.applications.length, 0);
   assert.equal(res.data.myReviews.length, 1);
 
-  assert.equal(
-    'userId' in res.data.myReviews[0],
-    false
-  );
+  assert.equal('userId' in res.data.myReviews[0], false);
 });
 
 // ========================================
@@ -445,10 +378,8 @@ test('US-19: application without Interview status is rejected', async (t) => {
     status: 'Applied'
   });
 
-  const createMock = t.mock.method(
-    CompanyReviewModel,
-    'create',
-    async () => createReview()
+  const createMock = t.mock.method(CompanyReviewModel, 'create', async () =>
+    createReview()
   );
 
   const res = createMockRes();
@@ -465,10 +396,8 @@ test('US-19: another users application cannot be reviewed', async (t) => {
     userId: 'seeker2'
   });
 
-  const createMock = t.mock.method(
-    CompanyReviewModel,
-    'create',
-    async () => createReview()
+  const createMock = t.mock.method(CompanyReviewModel, 'create', async () =>
+    createReview()
   );
 
   const res = createMockRes();
@@ -498,20 +427,12 @@ test('US-19: older applications resolve company through job posting', async (t) 
     companyId: null
   });
 
-  t.mock.method(
-    JobPostingModel,
-    'findById',
-    async () => ({
-      id: 'job1',
-      companyId: 'co1'
-    })
-  );
+  t.mock.method(JobPostingModel, 'findById', async () => ({
+    id: 'job1',
+    companyId: 'co1'
+  }));
 
-  t.mock.method(
-    CompanyReviewModel,
-    'create',
-    async () => createReview()
-  );
+  t.mock.method(CompanyReviewModel, 'create', async () => createReview());
 
   const res = createMockRes();
 
@@ -524,16 +445,12 @@ test('US-19: duplicate review error returns 409', async (t) => {
   mockCompany(t);
   mockApplication(t);
 
-  t.mock.method(
-    CompanyReviewModel,
-    'create',
-    async () => {
-      throw CompanyReviewModel.createError(
-        'DUPLICATE_REVIEW',
-        'You have already reviewed this interview.'
-      );
-    }
-  );
+  t.mock.method(CompanyReviewModel, 'create', async () => {
+    throw CompanyReviewModel.createError(
+      'DUPLICATE_REVIEW',
+      'You have already reviewed this interview.'
+    );
+  });
 
   const res = createMockRes();
 
@@ -546,14 +463,10 @@ test('US-19: invalid review information returns 400', async (t) => {
   mockCompany(t);
   mockApplication(t);
 
-  t.mock.method(
-    CompanyReviewModel,
-    'create',
-    async ({ fields }) => {
-      CompanyReviewModel.validateOrThrow(fields);
-      return createReview();
-    }
-  );
+  t.mock.method(CompanyReviewModel, 'create', async ({ fields }) => {
+    CompanyReviewModel.validateOrThrow(fields);
+    return createReview();
+  });
 
   const req = createRequest({
     body: {
@@ -577,16 +490,12 @@ test('US-19: invalid review information returns 400', async (t) => {
 // ========================================
 
 test('US-19: owner can update a review', async (t) => {
-  t.mock.method(
-    CompanyReviewModel,
-    'update',
-    async (id, userId, fields) => {
-      assert.equal(id, 'review-1');
-      assert.equal(userId, 'seeker1');
+  t.mock.method(CompanyReviewModel, 'update', async (id, userId, fields) => {
+    assert.equal(id, 'review-1');
+    assert.equal(userId, 'seeker1');
 
-      return createReview(fields);
-    }
-  );
+    return createReview(fields);
+  });
 
   const req = createRequest({
     body: {
@@ -607,16 +516,12 @@ test('US-19: owner can update a review', async (t) => {
 });
 
 test('US-19: forbidden update returns 403', async (t) => {
-  t.mock.method(
-    CompanyReviewModel,
-    'update',
-    async () => {
-      throw CompanyReviewModel.createError(
-        'FORBIDDEN',
-        'You can only edit your own reviews.'
-      );
-    }
-  );
+  t.mock.method(CompanyReviewModel, 'update', async () => {
+    throw CompanyReviewModel.createError(
+      'FORBIDDEN',
+      'You can only edit your own reviews.'
+    );
+  });
 
   const res = createMockRes();
 
@@ -657,16 +562,12 @@ test('US-19: owner can delete a review', async (t) => {
 });
 
 test('US-19: forbidden deletion returns 403', async (t) => {
-  t.mock.method(
-    CompanyReviewModel,
-    'delete',
-    async () => {
-      throw CompanyReviewModel.createError(
-        'FORBIDDEN',
-        'You can only delete your own reviews.'
-      );
-    }
-  );
+  t.mock.method(CompanyReviewModel, 'delete', async () => {
+    throw CompanyReviewModel.createError(
+      'FORBIDDEN',
+      'You can only delete your own reviews.'
+    );
+  });
 
   const res = createMockRes();
 
@@ -684,16 +585,9 @@ test('US-19: forbidden deletion returns 403', async (t) => {
 });
 
 test('US-19: deleting a nonexistent review returns 404', async (t) => {
-  t.mock.method(
-    CompanyReviewModel,
-    'delete',
-    async () => {
-      throw CompanyReviewModel.createError(
-        'NOT_FOUND',
-        'Review not found.'
-      );
-    }
-  );
+  t.mock.method(CompanyReviewModel, 'delete', async () => {
+    throw CompanyReviewModel.createError('NOT_FOUND', 'Review not found.');
+  });
 
   const res = createMockRes();
 
@@ -711,13 +605,9 @@ test('US-19: missing authentication token returns 401', () => {
 
   let nextCalled = false;
 
-  authenticateToken(
-    { headers: {} },
-    res,
-    () => {
-      nextCalled = true;
-    }
-  );
+  authenticateToken({ headers: {} }, res, () => {
+    nextCalled = true;
+  });
 
   assert.equal(res.statusCode, 401);
   assert.equal(nextCalled, false);

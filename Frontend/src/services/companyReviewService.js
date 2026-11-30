@@ -1,4 +1,3 @@
-
 import apiRequest from './apiRequest';
 
 /**
@@ -41,25 +40,17 @@ export function createCompanyReview(reviewData, token) {
  * Update an existing review owned by the current user.
  */
 export function updateCompanyReview(reviewId, reviewData, token) {
-  return apiRequest(
-    `/company-reviews/${encodeURIComponent(reviewId)}`,
-    token,
-    {
-      method: 'PUT',
-      body: reviewData
-    }
-  );
+  return apiRequest(`/company-reviews/${encodeURIComponent(reviewId)}`, token, {
+    method: 'PUT',
+    body: reviewData
+  });
 }
 
 /**
  * Delete an existing review owned by the current user.
  */
 export function deleteCompanyReview(reviewId, token) {
-  return apiRequest(
-    `/company-reviews/${encodeURIComponent(reviewId)}`,
-    token,
-    {
-      method: 'DELETE'
-    }
-  );
+  return apiRequest(`/company-reviews/${encodeURIComponent(reviewId)}`, token, {
+    method: 'DELETE'
+  });
 }
