@@ -92,15 +92,26 @@ export async function closeJobPosting(token, jobId, options = {}) {
 }
 
 // Get applicants for a job posting
-export async function fetchJobApplicants(token, jobId) {
-  const response = await fetch(`${API_BASE_URL}/applications/job/${jobId}`, {
-    method: 'GET',
+export async function fetchJobApplicants(token, jobId, filters = {}) {
+  const params = new URLSearchParams();
+  if (filters.skill) params.set("skill", Array.isArray(filters.skill) ? filters.skill.join(",") : filters.skill);
+  if (filters.experience) params.set("experience", filters.experience);
+  if (filters.location) params.set("location", filters.location);
+  if (filters.keyword) params.set("keyword", filters.keyword);
+  if (filters.sortBy) params.set("sortBy", filters.sortBy);
+  if (filters.order) params.set("order", filters.order);
+
+  const query = params.toString();
+  const url = API_BASE_URL + "/jobs/" + jobId + "/applicants" + (query ? "?" + query : "");
+
+  const response = await fetch(url, {
+    method: "GET",
     headers: getAuthHeaders(token)
   });
 
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.error || data.message || 'Failed to fetch applicants.');
+    throw new Error(data.error || data.message || "Failed to fetch applicants.");
   }
 
   return data;
