@@ -23,10 +23,7 @@ function createMockRes() {
 // Experience calculator tests
 test('ApplicationModel.estimateExperienceYears calculates years from work history dates', () => {
   const profileWithDates = {
-    workExperience: [
-      { dates: '2020 - 2022' },
-      { dates: '2022 - 2024' }
-    ]
+    workExperience: [{ dates: '2020 - 2022' }, { dates: '2022 - 2024' }]
   };
   const years = ApplicationModel.estimateExperienceYears(profileWithDates);
   assert.strictEqual(years, 4);
@@ -34,7 +31,10 @@ test('ApplicationModel.estimateExperienceYears calculates years from work histor
   const profileExplicit = {
     yearsOfExperience: 5
   };
-  assert.strictEqual(ApplicationModel.estimateExperienceYears(profileExplicit), 5);
+  assert.strictEqual(
+    ApplicationModel.estimateExperienceYears(profileExplicit),
+    5
+  );
 
   const emptyProfile = {};
   assert.strictEqual(ApplicationModel.estimateExperienceYears(emptyProfile), 0);
@@ -46,23 +46,48 @@ test('ApplicationModel.filterByJob filters applicants by technical skill', async
   const origFindSeeker = JobSeekerModel.findById;
 
   ApplicationModel.findByJob = async () => [
-    { id: 'app1', userId: 'user1', jobId: 'job1', created_at: '2026-10-01T10:00:00Z' },
-    { id: 'app2', userId: 'user2', jobId: 'job1', created_at: '2026-10-02T10:00:00Z' }
+    {
+      id: 'app1',
+      userId: 'user1',
+      jobId: 'job1',
+      created_at: '2026-10-01T10:00:00Z'
+    },
+    {
+      id: 'app2',
+      userId: 'user2',
+      jobId: 'job1',
+      created_at: '2026-10-02T10:00:00Z'
+    }
   ];
 
   JobSeekerModel.findById = async (userId) => {
     if (userId === 'user1') {
-      return { id: 'user1', email: 'alice@test.com', profile: { firstName: 'Alice', skills: ['React', 'TypeScript', 'Node.js'] } };
+      return {
+        id: 'user1',
+        email: 'alice@test.com',
+        profile: {
+          firstName: 'Alice',
+          skills: ['React', 'TypeScript', 'Node.js']
+        }
+      };
     }
-    return { id: 'user2', email: 'bob@test.com', profile: { firstName: 'Bob', skills: ['Python', 'Django'] } };
+    return {
+      id: 'user2',
+      email: 'bob@test.com',
+      profile: { firstName: 'Bob', skills: ['Python', 'Django'] }
+    };
   };
 
   try {
-    const results = await ApplicationModel.filterByJob('job1', { skill: 'React' });
+    const results = await ApplicationModel.filterByJob('job1', {
+      skill: 'React'
+    });
     assert.strictEqual(results.length, 1);
     assert.strictEqual(results[0].applicantName, 'Alice');
 
-    const pythonResults = await ApplicationModel.filterByJob('job1', { skill: 'Python' });
+    const pythonResults = await ApplicationModel.filterByJob('job1', {
+      skill: 'Python'
+    });
     assert.strictEqual(pythonResults.length, 1);
     assert.strictEqual(pythonResults[0].applicantName, 'Bob');
   } finally {
@@ -76,19 +101,37 @@ test('ApplicationModel.filterByJob filters applicants by minimum years of experi
   const origFindSeeker = JobSeekerModel.findById;
 
   ApplicationModel.findByJob = async () => [
-    { id: 'app1', userId: 'user1', jobId: 'job1', created_at: '2026-10-01T10:00:00Z' },
-    { id: 'app2', userId: 'user2', jobId: 'job1', created_at: '2026-10-02T10:00:00Z' }
+    {
+      id: 'app1',
+      userId: 'user1',
+      jobId: 'job1',
+      created_at: '2026-10-01T10:00:00Z'
+    },
+    {
+      id: 'app2',
+      userId: 'user2',
+      jobId: 'job1',
+      created_at: '2026-10-02T10:00:00Z'
+    }
   ];
 
   JobSeekerModel.findById = async (userId) => {
     if (userId === 'user1') {
-      return { id: 'user1', profile: { firstName: 'Junior Dev', yearsOfExperience: 1 } };
+      return {
+        id: 'user1',
+        profile: { firstName: 'Junior Dev', yearsOfExperience: 1 }
+      };
     }
-    return { id: 'user2', profile: { firstName: 'Senior Dev', yearsOfExperience: 5 } };
+    return {
+      id: 'user2',
+      profile: { firstName: 'Senior Dev', yearsOfExperience: 5 }
+    };
   };
 
   try {
-    const results = await ApplicationModel.filterByJob('job1', { experience: '3' });
+    const results = await ApplicationModel.filterByJob('job1', {
+      experience: '3'
+    });
     assert.strictEqual(results.length, 1);
     assert.strictEqual(results[0].applicantName, 'Senior Dev');
     assert.strictEqual(results[0].experienceYears, 5);
@@ -103,23 +146,51 @@ test('ApplicationModel.filterByJob filters applicants by location and keyword', 
   const origFindSeeker = JobSeekerModel.findById;
 
   ApplicationModel.findByJob = async () => [
-    { id: 'app1', userId: 'user1', jobId: 'job1', created_at: '2026-10-01T10:00:00Z' },
-    { id: 'app2', userId: 'user2', jobId: 'job1', created_at: '2026-10-02T10:00:00Z' }
+    {
+      id: 'app1',
+      userId: 'user1',
+      jobId: 'job1',
+      created_at: '2026-10-01T10:00:00Z'
+    },
+    {
+      id: 'app2',
+      userId: 'user2',
+      jobId: 'job1',
+      created_at: '2026-10-02T10:00:00Z'
+    }
   ];
 
   JobSeekerModel.findById = async (userId) => {
     if (userId === 'user1') {
-      return { id: 'user1', profile: { firstName: 'Sarah', location: 'Montreal, QC', headline: 'Full Stack Engineer' } };
+      return {
+        id: 'user1',
+        profile: {
+          firstName: 'Sarah',
+          location: 'Montreal, QC',
+          headline: 'Full Stack Engineer'
+        }
+      };
     }
-    return { id: 'user2', profile: { firstName: 'David', location: 'Toronto, ON', headline: 'Data Scientist' } };
+    return {
+      id: 'user2',
+      profile: {
+        firstName: 'David',
+        location: 'Toronto, ON',
+        headline: 'Data Scientist'
+      }
+    };
   };
 
   try {
-    const locResults = await ApplicationModel.filterByJob('job1', { location: 'Montreal' });
+    const locResults = await ApplicationModel.filterByJob('job1', {
+      location: 'Montreal'
+    });
     assert.strictEqual(locResults.length, 1);
     assert.strictEqual(locResults[0].applicantName, 'Sarah');
 
-    const kwResults = await ApplicationModel.filterByJob('job1', { keyword: 'Scientist' });
+    const kwResults = await ApplicationModel.filterByJob('job1', {
+      keyword: 'Scientist'
+    });
     assert.strictEqual(kwResults.length, 1);
     assert.strictEqual(kwResults[0].applicantName, 'David');
   } finally {
@@ -133,8 +204,18 @@ test('ApplicationModel.filterByJob sorts applicants by submission date and name'
   const origFindSeeker = JobSeekerModel.findById;
 
   ApplicationModel.findByJob = async () => [
-    { id: 'app1', userId: 'user1', jobId: 'job1', created_at: '2026-10-01T10:00:00Z' },
-    { id: 'app2', userId: 'user2', jobId: 'job1', created_at: '2026-10-05T10:00:00Z' }
+    {
+      id: 'app1',
+      userId: 'user1',
+      jobId: 'job1',
+      created_at: '2026-10-01T10:00:00Z'
+    },
+    {
+      id: 'app2',
+      userId: 'user2',
+      jobId: 'job1',
+      created_at: '2026-10-05T10:00:00Z'
+    }
   ];
 
   JobSeekerModel.findById = async (userId) => {
@@ -146,12 +227,18 @@ test('ApplicationModel.filterByJob sorts applicants by submission date and name'
 
   try {
     // Sort by name ascending
-    const nameAsc = await ApplicationModel.filterByJob('job1', { sortBy: 'name', order: 'asc' });
+    const nameAsc = await ApplicationModel.filterByJob('job1', {
+      sortBy: 'name',
+      order: 'asc'
+    });
     assert.strictEqual(nameAsc[0].applicantName, 'Adam');
     assert.strictEqual(nameAsc[1].applicantName, 'Zoe');
 
     // Sort by date ascending (oldest first)
-    const dateAsc = await ApplicationModel.filterByJob('job1', { sortBy: 'date', order: 'asc' });
+    const dateAsc = await ApplicationModel.filterByJob('job1', {
+      sortBy: 'date',
+      order: 'asc'
+    });
     assert.strictEqual(dateAsc[0].applicantName, 'Zoe');
     assert.strictEqual(dateAsc[1].applicantName, 'Adam');
   } finally {
@@ -169,9 +256,14 @@ test('ApplicationController.listByJob handles query parameters and rejects unaut
     recruiterId: 'recruiter1'
   });
 
-  ApplicationModel.filterByJob = async (jobId, filters) => [
-    { id: 'app1', applicantName: 'Candidate One', skills: ['React'] }
-  ];
+  let capturedJobId = null;
+  let capturedFilters = null;
+
+  ApplicationModel.filterByJob = async (jobId, filters) => {
+    capturedJobId = jobId;
+    capturedFilters = filters;
+    return [{ id: 'app1', applicantName: 'Candidate One', skills: ['React'] }];
+  };
 
   try {
     const req = {
@@ -184,6 +276,9 @@ test('ApplicationController.listByJob handles query parameters and rejects unaut
     await ApplicationController.listByJob(req, res);
 
     assert.strictEqual(res.statusCode, 200);
+    assert.strictEqual(capturedJobId, 'job100');
+    assert.strictEqual(capturedFilters.skill, 'React');
+    assert.strictEqual(capturedFilters.experience, '2');
     assert.strictEqual(res.data.applications.length, 1);
     assert.strictEqual(res.data.total, 1);
 
