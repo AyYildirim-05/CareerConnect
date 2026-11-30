@@ -160,7 +160,11 @@ export async function closeJobPosting(token, jobId, options = {}) {
 // Get applicants for a job posting
 export async function fetchJobApplicants(token, jobId, filters = {}) {
   const params = new URLSearchParams();
-  if (filters.skill)
+  if (filters.status && filters.status !== 'all')
+    params.set('status', filters.status);
+  if (filters.startDate) params.set('startDate', filters.startDate);
+  if (filters.endDate) params.set('endDate', filters.endDate);
+  if (filters.skill && (!Array.isArray(filters.skill) || filters.skill.length))
     params.set(
       'skill',
       Array.isArray(filters.skill) ? filters.skill.join(',') : filters.skill
