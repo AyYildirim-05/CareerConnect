@@ -1,0 +1,584 @@
+
+/* ==========================================
+   US-25 - Modern Saved Jobs Page
+   ========================================== */
+
+.cc-saved-page {
+  --saved-primary: var(--color-primary, #2563eb);
+  --saved-text: var(--color-text, #0f172a);
+  --saved-muted: #64748b;
+  --saved-border: var(--color-border, #dbe3ee);
+  --saved-surface: #ffffff;
+
+  width: 100%;
+  max-width: 1280px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 32px 24px 48px;
+  box-sizing: border-box;
+  color: var(--saved-text);
+}
+
+.cc-saved-page *,
+.cc-saved-page *::before,
+.cc-saved-page *::after {
+  box-sizing: border-box;
+}
+
+/* ==========================================
+   Page Header
+   ========================================== */
+
+.cc-saved-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 26px;
+}
+
+.cc-saved-header-content {
+  min-width: 0;
+}
+
+.cc-saved-title {
+  margin: 0 0 8px;
+  color: var(--saved-text);
+  font-size: 30px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+}
+
+.cc-saved-subtitle {
+  margin: 0;
+  color: var(--saved-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.cc-saved-browse-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1d4ed8;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 0.2s,
+              border-color 0.2s;
+}
+
+.cc-saved-browse-button:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+  text-decoration: none;
+}
+
+/* ==========================================
+   Summary Card
+   ========================================== */
+
+.cc-saved-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  background: var(--saved-surface);
+  border: 1px solid var(--saved-border);
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.035);
+}
+
+.cc-saved-summary-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.cc-saved-summary-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cc-saved-summary-label {
+  font-size: 13px;
+  color: var(--saved-muted);
+  font-weight: 500;
+}
+
+.cc-saved-summary-value {
+  color: var(--saved-text);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.cc-saved-summary-value span {
+  margin-left: 4px;
+  color: var(--saved-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.cc-saved-summary-note {
+  margin-left: auto;
+  color: var(--saved-muted);
+  font-size: 13px;
+}
+
+/* ==========================================
+   Saved Job List
+   ========================================== */
+
+.cc-saved-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  min-width: 0;
+}
+
+.cc-saved-job {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--saved-surface);
+  border: 1px solid var(--saved-border);
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.035);
+  transition: border-color 0.2s,
+              box-shadow 0.2s;
+}
+
+.cc-saved-job:hover {
+  border-color: #bfcee1;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.055);
+}
+
+/* ==========================================
+   Integrated Job Toolbar
+   ========================================== */
+
+.cc-saved-job-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 14px 24px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  border-radius: 11px 11px 0 0;
+}
+
+.cc-saved-job-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #1e40af;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cc-saved-job-indicator svg {
+  color: #2563eb;
+  flex-shrink: 0;
+}
+
+.cc-saved-job-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cc-saved-apply-action,
+.cc-saved-bookmark-action {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* Standardize existing action buttons */
+
+.cc-saved-job-actions button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 44px !important;
+  padding: 10px 16px !important;
+  margin: 0 !important;
+  border-radius: 8px !important;
+  font-family: inherit !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  cursor: pointer;
+  transition: background-color 0.2s,
+              border-color 0.2s;
+}
+
+.cc-saved-apply-action button:not(:disabled) {
+  background: #2563eb !important;
+  border: 1px solid #2563eb !important;
+  color: #ffffff !important;
+}
+
+.cc-saved-apply-action button:not(:disabled):hover {
+  background: #1d4ed8 !important;
+  border-color: #1d4ed8 !important;
+}
+
+.cc-saved-bookmark-action button:not(:disabled) {
+  background: #eff6ff !important;
+  border: 1px solid #bfdbfe !important;
+  color: #1e40af !important;
+}
+
+.cc-saved-bookmark-action button:not(:disabled):hover {
+  background: #dbeafe !important;
+  border-color: #93c5fd !important;
+}
+
+.cc-saved-job-actions button:disabled {
+  background: #e2e8f0 !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #475569 !important;
+  cursor: not-allowed;
+  box-shadow: none !important;
+}
+
+/* ==========================================
+   Existing JobCard Integration
+   Remove duplicated borders and spacing.
+   ========================================== */
+
+.cc-saved-job > .cc-posting-card,
+.cc-saved-job > .cc-modern-job-card {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0 !important;
+  padding: 24px !important;
+  background: transparent;
+  border: none !important;
+  border-radius: 0 0 12px 12px !important;
+  box-shadow: none !important;
+}
+
+.cc-saved-job .cc-posting-header {
+  min-width: 0;
+  gap: 20px;
+}
+
+.cc-saved-job .cc-posting-identity {
+  min-width: 0;
+}
+
+.cc-saved-job .cc-posting-heading {
+  min-width: 0;
+}
+
+.cc-saved-job .cc-posting-title {
+  overflow-wrap: anywhere;
+}
+
+.cc-saved-job .cc-posting-ai-match {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.cc-saved-job .cc-posting-description,
+.cc-saved-job .cc-posting-requirements {
+  overflow-wrap: anywhere;
+}
+
+.cc-saved-job .cc-posting-footer {
+  gap: 16px;
+}
+
+/* ==========================================
+   Loading and Empty States
+   ========================================== */
+
+.cc-saved-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 280px;
+  padding: 40px 24px;
+  text-align: center;
+  background: var(--saved-surface);
+  border: 1px solid var(--saved-border);
+  border-radius: 12px;
+}
+
+.cc-saved-state h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+  color: var(--saved-text);
+}
+
+.cc-saved-state p {
+  max-width: 440px;
+  margin: 0;
+  color: var(--saved-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.cc-saved-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  background: #eff6ff;
+  color: #2563eb;
+  margin-bottom: 6px;
+}
+
+.cc-saved-primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 12px 20px;
+  margin-top: 6px;
+  background: #2563eb;
+  border: 1px solid #2563eb;
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cc-saved-primary-button:hover {
+  background: #1d4ed8;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.cc-saved-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid #dbeafe;
+  border-top-color: #2563eb;
+  border-radius: 50%;
+  animation: cc-saved-spin 0.8s linear infinite;
+}
+
+@keyframes cc-saved-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==========================================
+   Error State
+   ========================================== */
+
+.cc-saved-error {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 18px 20px;
+  margin-bottom: 20px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  color: #991b1b;
+}
+
+.cc-saved-error p {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+
+.cc-saved-retry-button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid #fca5a5;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #991b1b;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ==========================================
+   Accessibility
+   ========================================== */
+
+.cc-saved-page button:focus-visible,
+.cc-saved-page a:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}
+
+/* ==========================================
+   Tablet
+   ========================================== */
+
+@media (max-width: 1024px) {
+  .cc-saved-page {
+    padding: 28px 20px 40px;
+  }
+
+  .cc-saved-title {
+    font-size: 27px;
+  }
+
+  .cc-saved-job-toolbar {
+    padding: 14px 20px;
+  }
+
+  .cc-saved-job > .cc-posting-card,
+  .cc-saved-job > .cc-modern-job-card {
+    padding: 20px !important;
+  }
+}
+
+/* ==========================================
+   Mobile
+   ========================================== */
+
+@media (max-width: 767px) {
+  .cc-saved-page {
+    padding: 24px 16px 32px;
+  }
+
+  .cc-saved-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .cc-saved-title {
+    font-size: 25px;
+  }
+
+  .cc-saved-browse-button {
+    width: 100%;
+  }
+
+  .cc-saved-summary {
+    padding: 16px;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .cc-saved-summary-note {
+    display: none;
+  }
+
+  .cc-saved-list {
+    gap: 16px;
+  }
+
+  .cc-saved-job-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .cc-saved-job-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .cc-saved-apply-action,
+  .cc-saved-bookmark-action {
+    display: block;
+    width: 100%;
+  }
+
+  .cc-saved-job-actions button {
+    width: 100% !important;
+    white-space: normal !important;
+  }
+
+  .cc-saved-job > .cc-posting-card,
+  .cc-saved-job > .cc-modern-job-card {
+    padding: 16px !important;
+  }
+
+  .cc-saved-job .cc-posting-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .cc-saved-job .cc-posting-ai-match {
+    width: 100%;
+  }
+
+  .cc-saved-job .cc-posting-footer {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .cc-saved-state {
+    min-height: 250px;
+    padding: 28px 16px;
+  }
+}
+
+@media (max-width: 360px) {
+  .cc-saved-job-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Reduced motion support */
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-saved-page *,
+  .cc-saved-page *::before,
+  .cc-saved-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

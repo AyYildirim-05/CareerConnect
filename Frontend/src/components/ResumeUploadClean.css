@@ -1,0 +1,207 @@
+/* US-25 - Resume Management UI Refinement */
+
+.resume-container.cc-resume-clean {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  box-sizing: border-box;
+}
+
+.cc-resume-clean .resume-subtitle {
+  margin: 0 0 20px;
+  color: var(--color-text-muted, #475569);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.cc-resume-clean .resume-upload-card {
+  width: 100%;
+  min-width: 0;
+  padding: 0 0 24px;
+  margin: 0 0 24px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 0;
+  box-shadow: none;
+  box-sizing: border-box;
+}
+
+.cc-resume-clean .resume-upload-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cc-resume-clean .resume-file-input {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.cc-resume-clean .resume-btn {
+  min-height: 42px;
+  max-width: 100%;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: normal;
+  box-sizing: border-box;
+}
+
+.cc-resume-clean .resume-btn-primary {
+  background: var(--color-primary, #2563eb);
+  color: #ffffff;
+}
+
+.cc-resume-clean .resume-btn-secondary,
+.cc-resume-clean .resume-btn-success {
+  background: #ffffff;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+.cc-resume-clean .resume-btn-primary:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.cc-resume-clean .resume-btn-secondary:hover:not(:disabled),
+.cc-resume-clean .resume-btn-success:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+
+.cc-resume-clean .resume-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cc-resume-clean .resume-profile-card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: none;
+  box-sizing: border-box;
+}
+
+.cc-resume-clean .resume-profile-header {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+  padding: 20px;
+}
+
+.cc-resume-clean .resume-profile-title-row,
+.cc-resume-clean .resume-profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cc-resume-clean .resume-profile-title {
+  color: #0f172a;
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.cc-resume-clean .resume-tabs-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  gap: 4px;
+  padding: 8px;
+  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cc-resume-clean .resume-tab-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  min-height: 42px;
+}
+
+.cc-resume-clean .resume-tab-body {
+  min-width: 0;
+  max-width: 100%;
+  padding: 20px;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+.cc-resume-clean button:focus-visible,
+.cc-resume-clean input:focus-visible,
+.cc-resume-clean textarea:focus-visible,
+.cc-resume-clean a:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .cc-resume-clean .resume-upload-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cc-resume-clean .resume-upload-actions .resume-btn {
+    width: 100%;
+  }
+
+  .cc-resume-clean .resume-file-input {
+    width: 100%;
+  }
+
+  .cc-resume-clean .resume-profile-header,
+  .cc-resume-clean .resume-tab-body {
+    padding: 14px;
+  }
+
+  .cc-resume-clean .resume-profile-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cc-resume-clean .resume-profile-actions button {
+    width: 100%;
+  }
+
+  .cc-resume-clean .resume-form-grid,
+  .cc-resume-clean .resume-form-grid-wide,
+  .cc-resume-clean .resume-view-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cc-resume-clean .resume-section-header,
+  .cc-resume-clean .resume-card-header,
+  .cc-resume-clean .resume-json-header,
+  .cc-resume-clean .resume-json-actions,
+  .cc-resume-clean .resume-cert-edit-row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .cc-resume-clean .resume-input,
+  .cc-resume-clean .resume-textarea,
+  .cc-resume-clean .resume-json-textarea {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}

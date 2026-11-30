@@ -1,75 +1,185 @@
-import React, { useState, useEffect, useCallback } from 'react';
+
+import React, {
+  useState,
+  useEffect,
+  useCallback
+} from 'react';
+
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { fetchMyApplications } from '../services/applicationService';
 
-// Colors for status badges
+import './ApplicationTracker.css';
+
 const STATUS_CONFIG = {
-  Applied: {
-    bg: '#dbeafe',
-    color: '#1e40af',
-    border: '1px solid #93c5fd'
-  },
-  Interview: {
-    bg: '#ede9fe',
-    color: '#5b21b6',
-    border: '1px solid #c4b5fd'
-  },
-  Offered: {
-    bg: '#dcfce7',
-    color: '#166534',
-    border: '1px solid #86efac'
-  },
-  Rejected: {
-    bg: '#fee2e2',
-    color: '#991b1b',
-    border: '1px solid #fca5a5'
-  }
+  Applied: 'applied',
+  Interview: 'interview',
+  Offered: 'offered',
+  Rejected: 'rejected'
 };
 
-function StatusBadge({ status }) {
-  const config = STATUS_CONFIG[status] || {
-    bg: '#f3f4f6',
-    color: '#374151',
-    border: '1px solid #d1d5db'
+function TrackerIcon({ name, size = 20 }) {
+  const paths = {
+    clipboard: (
+      <>
+        <rect x="5" y="4" width="14" height="17" rx="2" />
+        <rect x="9" y="2" width="6" height="4" rx="1" />
+        <path d="M9 11h6M9 15h6" />
+      </>
+    ),
+    applied: (
+      <>
+        <path d="m22 2-7 20-4-9-9-4 20-7Z" />
+        <path d="M22 2 11 13" />
+      </>
+    ),
+    interview: (
+      <>
+        <rect x="3" y="5" width="18" height="16" rx="2" />
+        <path d="M16 3v4M8 3v4M3 10h18" />
+        <path d="m9 15 2 2 4-4" />
+      </>
+    ),
+    offered: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="m8 12 3 3 5-6" />
+      </>
+    ),
+    rejected: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="m9 9 6 6M15 9l-6 6" />
+      </>
+    ),
+    refresh: (
+      <>
+        <path d="M20 7v5h-5M4 17v-5h5" />
+        <path d="M6 7a7 7 0 0 1 12-1l2 6M4 12l2 6a7 7 0 0 0 12-1" />
+      </>
+    ),
+    calendar: (
+      <>
+        <rect x="3" y="5" width="18" height="16" rx="2" />
+        <path d="M16 3v4M8 3v4M3 10h18" />
+      </>
+    ),
+    briefcase: (
+      <>
+        <rect x="3" y="7" width="18" height="14" rx="2" />
+        <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18" />
+      </>
+    ),
+    alert: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v6M12 17h.01" />
+      </>
+    )
   };
 
   return (
-    <span
-      style={{
-        display: 'inline-block',
-        padding: '0.25rem 0.65rem',
-        borderRadius: '9999px',
-        fontSize: '0.85rem',
-        fontWeight: '600',
-        backgroundColor: config.bg,
-        color: config.color,
-        border: config.border,
-        textAlign: 'center'
-      }}
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="cc-tracker-icon"
     >
-      {status || 'Applied'}
+      {paths[name]}
+    </svg>
+  );
+}
+
+function StatusBadge({ status }) {
+  const displayStatus = status || 'Applied';
+
+  const statusClass =
+    STATUS_CONFIG[displayStatus] || 'unknown';
+
+  return (
+    <span
+      className={
+        `cc-tracker-status cc-tracker-status-${statusClass}`
+      }
+    >
+      <span
+        className="cc-tracker-status-dot"
+        aria-hidden="true"
+      />
+
+      {displayStatus}
     </span>
   );
 }
 
-// Table showing job seeker's submitted applications and their status
+function StatCard({
+  label,
+  value,
+  variant,
+  icon
+}) {
+  return (
+    <div
+      className={
+        `cc-tracker-stat cc-tracker-stat-${variant}`
+      }
+    >
+      <div className="cc-tracker-stat-header">
+        <span>{label}</span>
+
+        <TrackerIcon name={icon} size={20} />
+      </div>
+
+      <strong className="cc-tracker-stat-value">
+        {value}
+      </strong>
+    </div>
+  );
+}
+
+function formatApplicationDate(value) {
+  if (!value) return 'Recent';
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return 'Date unavailable';
+  }
+
+  return date.toLocaleDateString('en-CA', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric'
+  });
+}
+
 export default function ApplicationTracker() {
+  const { token } = useAuth();
+
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const { token } = useAuth();
-
   const loadApplications = useCallback(async () => {
     if (!token) return;
+
     setLoading(true);
     setError('');
+
     try {
       const res = await fetchMyApplications(token);
+
       setApplications(res.applications || []);
     } catch (err) {
-      setError(err.message || 'Failed to load your applications.');
+      setError(
+        err.message || 'Failed to load your applications.'
+      );
     } finally {
       setLoading(false);
     }
@@ -79,64 +189,317 @@ export default function ApplicationTracker() {
     loadApplications();
   }, [loadApplications]);
 
+  const stats = {
+    total: applications.length,
+
+    applied: applications.filter(
+      app => (app.status || 'Applied') === 'Applied'
+    ).length,
+
+    interview: applications.filter(
+      app => app.status === 'Interview'
+    ).length,
+
+    offered: applications.filter(
+      app => app.status === 'Offered'
+    ).length,
+
+    rejected: applications.filter(
+      app => app.status === 'Rejected'
+    ).length
+  };
+
   return (
-    <div style={{ marginTop: '1.5rem', marginBottom: '2rem' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h3 style={{ margin: 0 }}>Application Status Tracking</h3>
+    <div
+      className="cc-application-tracker"
+      aria-busy={loading}
+    >
+
+      {/* Page header */}
+
+      <header className="cc-tracker-header">
+        <div className="cc-tracker-heading">
+          <div className="cc-tracker-heading-icon">
+            <TrackerIcon name="clipboard" size={26} />
+          </div>
+
+          <div>
+            <h1>Application Status Tracking</h1>
+
+            <p>
+              Monitor and manage your submitted job
+              applications.
+            </p>
+          </div>
+        </div>
+
         <button
           type="button"
+          className="cc-tracker-refresh"
           onClick={loadApplications}
           disabled={loading}
-          style={{ fontSize: '0.85rem', padding: '0.25rem 0.5rem', cursor: 'pointer' }}
         >
-          {loading ? 'Refreshing...' : '↻ Refresh'}
+          <span
+            className={
+              loading
+                ? 'cc-tracker-refresh-icon is-spinning'
+                : 'cc-tracker-refresh-icon'
+            }
+          >
+            <TrackerIcon name="refresh" size={17} />
+          </span>
+
+          {loading ? 'Refreshing...' : 'Refresh'}
         </button>
-      </div>
+      </header>
 
-      {error && <p style={{ color: 'red', marginTop: '0.5rem' }}>{error}</p>}
+      {/* Error state */}
 
-      {loading ? (
-        <p style={{ color: '#64748b', marginTop: '0.5rem' }}>Loading submitted applications...</p>
-      ) : applications.length === 0 ? (
-        <p style={{ color: '#64748b', marginTop: '0.5rem' }}>
-          You have not submitted any applications yet. <Link to="/jobs">Browse Job Listings</Link> to apply!
-        </p>
-      ) : (
-        <table
-          border="1"
-          cellPadding="8"
-          style={{
-            width: '100%',
-            marginTop: '0.75rem',
-            borderCollapse: 'collapse',
-            backgroundColor: '#ffffff'
-          }}
+      {error && (
+        <div
+          className="cc-tracker-error"
+          role="alert"
         >
-          <thead>
-            <tr style={{ backgroundColor: '#f1f5f9', textAlign: 'left' }}>
-              <th>Job Title</th>
-              <th>Company</th>
-              <th>Date Applied</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {applications.map((app) => (
-              <tr key={app.id}>
-                <td>
-                  <strong>{app.jobTitle || 'Job Application'}</strong>
-                </td>
-                <td>{app.companyName || 'N/A'}</td>
-                <td>
-                  {app.created_at ? new Date(app.created_at).toLocaleDateString() : 'Recent'}
-                </td>
-                <td>
-                  <StatusBadge status={app.status} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+          <TrackerIcon name="alert" size={22} />
+
+          <div className="cc-tracker-error-content">
+            <strong>Unable to load applications</strong>
+
+            <p>{error}</p>
+
+            <button
+              type="button"
+              className="cc-tracker-retry"
+              onClick={loadApplications}
+            >
+              Try Again
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Loading state */}
+
+      {loading && (
+        <div
+          className="cc-tracker-loading"
+          role="status"
+        >
+          <span
+            className="cc-tracker-spinner"
+            aria-hidden="true"
+          />
+
+          <div>
+            <strong>Loading applications</strong>
+
+            <p>
+              Retrieving your submitted job applications...
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Application overview */}
+
+      {!loading && !error && (
+        <>
+          <section
+            className="cc-tracker-stats"
+            aria-label="Application statistics"
+          >
+            <StatCard
+              label="Total Applications"
+              value={stats.total}
+              variant="total"
+              icon="clipboard"
+            />
+
+            <StatCard
+              label="Applied"
+              value={stats.applied}
+              variant="applied"
+              icon="applied"
+            />
+
+            <StatCard
+              label="Interview"
+              value={stats.interview}
+              variant="interview"
+              icon="interview"
+            />
+
+            <StatCard
+              label="Offered"
+              value={stats.offered}
+              variant="offered"
+              icon="offered"
+            />
+
+            <StatCard
+              label="Rejected"
+              value={stats.rejected}
+              variant="rejected"
+              icon="rejected"
+            />
+          </section>
+
+          {/* Applications list */}
+
+          <section
+            className="cc-tracker-list-section"
+            aria-labelledby="cc-tracker-list-title"
+          >
+            <div className="cc-tracker-list-header">
+              <div>
+                <h2 id="cc-tracker-list-title">
+                  My Applications
+                </h2>
+
+                <p>
+                  View the latest status of your
+                  applications.
+                </p>
+              </div>
+
+              <span className="cc-tracker-count">
+                {applications.length}{' '}
+                {applications.length === 1
+                  ? 'application'
+                  : 'applications'}
+              </span>
+            </div>
+
+            {/* Empty state */}
+
+            {applications.length === 0 ? (
+              <div className="cc-tracker-empty">
+                <div className="cc-tracker-empty-icon">
+                  <TrackerIcon
+                    name="briefcase"
+                    size={34}
+                  />
+                </div>
+
+                <h3>No applications yet</h3>
+
+                <p>
+                  You have not submitted any job
+                  applications. Explore available
+                  opportunities and start applying.
+                </p>
+
+                <Link
+                  to="/jobs"
+                  className="cc-tracker-browse"
+                >
+                  <TrackerIcon
+                    name="briefcase"
+                    size={18}
+                  />
+
+                  Browse Job Listings
+                </Link>
+              </div>
+            ) : (
+              <>
+                {/* Desktop and tablet table */}
+
+                <div className="cc-tracker-table-wrapper">
+                  <table className="cc-tracker-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Job Title</th>
+                        <th scope="col">Company</th>
+                        <th scope="col">Date Applied</th>
+                        <th scope="col">Status</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {applications.map(app => (
+                        <tr key={app.id}>
+                          <td>
+                            <strong className="cc-tracker-job-title">
+                              {app.jobTitle ||
+                                'Job Application'}
+                            </strong>
+                          </td>
+
+                          <td className="cc-tracker-company">
+                            {app.companyName || 'N/A'}
+                          </td>
+
+                          <td>
+                            <span className="cc-tracker-date">
+                              <TrackerIcon
+                                name="calendar"
+                                size={16}
+                              />
+
+                              {formatApplicationDate(
+                                app.created_at
+                              )}
+                            </span>
+                          </td>
+
+                          <td>
+                            <StatusBadge
+                              status={app.status}
+                            />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Mobile application cards */}
+
+                <div className="cc-tracker-mobile-list">
+                  {applications.map(app => (
+                    <article
+                      key={app.id}
+                      className="cc-tracker-mobile-card"
+                    >
+                      <div className="cc-tracker-mobile-header">
+                        <div className="cc-tracker-mobile-identity">
+                          <h3>
+                            {app.jobTitle ||
+                              'Job Application'}
+                          </h3>
+
+                          <p>
+                            {app.companyName || 'N/A'}
+                          </p>
+                        </div>
+
+                        <StatusBadge
+                          status={app.status}
+                        />
+                      </div>
+
+                      <div className="cc-tracker-mobile-footer">
+                        <span>Date Applied</span>
+
+                        <span className="cc-tracker-date">
+                          <TrackerIcon
+                            name="calendar"
+                            size={16}
+                          />
+
+                          {formatApplicationDate(
+                            app.created_at
+                          )}
+                        </span>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </>
+            )}
+          </section>
+        </>
       )}
     </div>
   );

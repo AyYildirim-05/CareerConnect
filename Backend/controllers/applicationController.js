@@ -1,22 +1,57 @@
 const ApplicationModel = require('../models/applicationModel');
 const JobPostingModel = require('../models/jobPostingModel');
 const JobSeekerModel = require('../models/jobSeekerModel');
+const ApplicationNotificationService = require('../services/applicationNotificationService');
+const ApplicationNoteModel = require('../models/applicationNoteModel');
+const CompanyModel = require('../models/companyModel');
+const ResumeParserService = require('../services/resumeParserService');
+
+/**
+ * Load an application for a recruiter on the posting's company team
+ * (the job's own recruiter, or any member of the job's company).
+ * Returns { application, job } or { status, error }.
+ */
+async function loadForTeam(applicationId, userId) {
+  const application = await ApplicationModel.findById(applicationId);
+  if (!application) return { status: 404, error: 'Application not found.' };
+
+  const job = await JobPostingModel.findById(application.jobId);
+  if (!job) return { status: 404, error: 'Associated job posting not found.' };
+
+  if (String(job.recruiterId) !== String(userId)) {
+    const company = job.companyId ? await CompanyModel.findForUser(userId) : null;
+    if (!company || String(company.id) !== String(job.companyId)) {
+      return { status: 403, error: 'Forbidden: This application belongs to another company.' };
+    }
+  }
+  return { application, job };
+}
 
 class ApplicationController {
   // POST /api/applications - Job seeker applies to a job
   static async submit(req, res) {
     try {
       const userId = req.user.id;
-      const { jobId, resumeUrl: customResumeUrl } = req.body;
+      const { jobId, resumeUrl: customResumeUrl, coverLetterSource } = req.body;
+      const coverLetter = typeof req.body.coverLetter === 'string' ? req.body.coverLetter.trim() : '';
 
       if (!jobId) {
         return res.status(400).json({ error: 'Job ID is required.' });
+      }
+      if (coverLetter.length > ApplicationModel.COVER_LETTER_MAX) {
+        return res.status(400).json({ error: `Cover letter must be ${ApplicationModel.COVER_LETTER_MAX} characters or fewer.` });
+      }
+      if (coverLetter && !ApplicationModel.COVER_LETTER_SOURCES.includes(coverLetterSource || 'manual')) {
+        return res.status(400).json({ error: `Invalid cover letter source. Allowed values: ${ApplicationModel.COVER_LETTER_SOURCES.join(', ')}` });
       }
 
       // Make sure job exists and is published
       const job = await JobPostingModel.findById(jobId);
       if (!job || job.status !== JobPostingModel.STATUS_PUBLISHED) {
         return res.status(404).json({ error: 'Job posting not found or is no longer active.' });
+      }
+      if (job.deadline && Date.now() > Date.parse(job.deadline)) {
+        return res.status(400).json({ error: 'The application deadline for this job has passed.' });
       }
 
       // Avoid duplicate applications
@@ -54,8 +89,10 @@ class ApplicationController {
         jobTitle: job.title || '',
         companyName: job.companyName || '',
         applicantName,
-        applicantEmail
-      });
+        applicantEmail,
+        coverLetter,
+        coverLetterSource: coverLetterSource || 'manual'
+      }, { recruiterId: job.recruiterId, deadline: job.deadline });
 
       return res.status(201).json({
         message: 'Application submitted successfully!',
@@ -87,52 +124,126 @@ class ApplicationController {
 
   // PATCH /api/applications/:id/status - Recruiter updates applicant status
   static async updateStatus(req, res) {
+  try {
+    const { id } = req.params;
+    const { status, notification } = req.body;
+
+    if (!status) return res.status(400).json({ error: 'Status is required.' });
+    if (!ApplicationModel.VALID_STATUSES.includes(status)) {
+      return res.status(400).json({
+        error: `Invalid status "${status}". Allowed values: ${ApplicationModel.VALID_STATUSES.join(', ')}`
+      });
+    }
+
+    const customError = ApplicationNotificationService.validateCustom(notification || {});
+    if (customError) return res.status(400).json({ error: customError });
+
+    const application = await ApplicationModel.findById(id);
+    if (!application) return res.status(404).json({ error: 'Application not found.' });
+
+    const job = await JobPostingModel.findById(application.jobId);
+    if (!job) return res.status(404).json({ error: 'Associated job posting not found.' });
+
+    if (String(job.recruiterId) !== String(req.user.id)) {
+      return res.status(403).json({
+        error: 'Forbidden: You can only transition applications for your own job postings.'
+      });
+    }
+
+    const changed = application.status !== status;
+    const updated = await ApplicationModel.updateStatus(id, status);
+
+    let notificationResult = null;
+    if (changed) {
+      await ApplicationNotificationService.notifyRecruiter(application, job.recruiterId, status);
+      notificationResult = await ApplicationNotificationService.notifyApplicant(updated, {
+        status,
+        templateKey: 'rejected',
+        send: Boolean(notification && notification.send),
+        subject: notification && notification.subject,
+        message: notification && notification.message,
+        sendEmail: !notification || notification.sendEmail !== false
+      });
+    }
+
+    return res.status(200).json({
+      message: `Application status updated to ${status}.`,
+      application: updated,
+      notification: notificationResult
+    });
+  } catch (err) {
+    if (err.code === 'INVALID_STATUS') return res.status(400).json({ error: err.message });
+    if (err.code === 'NOT_FOUND') return res.status(404).json({ error: err.message });
+    console.error('ApplicationController.updateStatus error:', err);
+    return res.status(500).json({ error: 'Failed to update application status.' });
+  }
+}
+
+// GET /api/applications/notification-templates
+static async getNotificationTemplates(req, res) {
+  return res.status(200).json({ templates: ApplicationNotificationService.TEMPLATES });
+}
+
+  // GET /api/applications/:id/applicant - Applicant profile + resume details for review
+  static async viewApplicant(req, res) {
     try {
-      const { id } = req.params;
-      const { status } = req.body;
+      const access = await loadForTeam(req.params.id, req.user.id);
+      if (access.error) return res.status(access.status).json({ error: access.error });
 
-      if (!status) {
-        return res.status(400).json({ error: 'Status is required.' });
-      }
-
-      if (!ApplicationModel.VALID_STATUSES.includes(status)) {
-        return res.status(400).json({
-          error: `Invalid status "${status}". Allowed values: ${ApplicationModel.VALID_STATUSES.join(', ')}`
-        });
-      }
-
-      const application = await ApplicationModel.findById(id);
-      if (!application) {
-        return res.status(404).json({ error: 'Application not found.' });
-      }
-
-      // Check that recruiter owns this job posting
-      const job = await JobPostingModel.findById(application.jobId);
-      if (!job) {
-        return res.status(404).json({ error: 'Associated job posting not found.' });
-      }
-
-      if (String(job.recruiterId) !== String(req.user.id)) {
-        return res.status(403).json({
-          error: 'Forbidden: You can only transition applications for your own job postings.'
-        });
-      }
-
-      const updated = await ApplicationModel.updateStatus(id, status);
-
+      const seeker = await JobSeekerModel.findById(access.application.userId);
+      const profile = seeker?.profile || {};
       return res.status(200).json({
-        message: `Application status updated to ${status}.`,
-        application: updated
+        applicant: {
+          name: access.application.applicantName,
+          email: access.application.applicantEmail,
+          phone: profile.phone || '',
+          headline: profile.headline || ''
+        },
+        resumeText: ResumeParserService.profileToText(profile.resumeJson || profile)
       });
     } catch (err) {
-      if (err.code === 'INVALID_STATUS') {
-        return res.status(400).json({ error: err.message });
+      console.error('ApplicationController.viewApplicant error:', err);
+      return res.status(500).json({ error: 'Failed to load applicant details.' });
+    }
+  }
+
+  // GET /api/applications/:id/notes - Private team notes (never exposed to the applicant)
+  static async listNotes(req, res) {
+    try {
+      const access = await loadForTeam(req.params.id, req.user.id);
+      if (access.error) return res.status(access.status).json({ error: access.error });
+
+      const notes = await ApplicationNoteModel.findByApplication(access.application.id);
+      return res.status(200).json({ notes });
+    } catch (err) {
+      console.error('ApplicationController.listNotes error:', err);
+      return res.status(500).json({ error: 'Failed to fetch notes.' });
+    }
+  }
+
+  // POST /api/applications/:id/notes - Body: { text }
+  static async addNote(req, res) {
+    try {
+      const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+      if (!text) return res.status(400).json({ error: 'Note text is required.' });
+      if (text.length > ApplicationNoteModel.MAX_LENGTH) {
+        return res.status(400).json({ error: `Note must be ${ApplicationNoteModel.MAX_LENGTH} characters or fewer.` });
       }
-      if (err.code === 'NOT_FOUND') {
-        return res.status(404).json({ error: err.message });
-      }
-      console.error('ApplicationController.updateStatus error:', err);
-      return res.status(500).json({ error: 'Failed to update application status.' });
+
+      const access = await loadForTeam(req.params.id, req.user.id);
+      if (access.error) return res.status(access.status).json({ error: access.error });
+
+      const note = await ApplicationNoteModel.create({
+        applicationId: access.application.id,
+        companyId: access.job.companyId,
+        authorId: req.user.id,
+        authorName: req.user.email || 'Recruiter',
+        text
+      });
+      return res.status(201).json({ note });
+    } catch (err) {
+      console.error('ApplicationController.addNote error:', err);
+      return res.status(500).json({ error: 'Failed to save note.' });
     }
   }
 
@@ -222,6 +333,64 @@ class ApplicationController {
     } catch (error) {
       console.error('Get archived job details error:', error);
       return res.status(500).json({ error: 'Failed to load posting details.' });
+    }
+  }
+
+  // POST /api/applications/job/:jobId/close
+  // Body: { notify?, markRejected?, subject?, message?, sendEmail? }
+  static async closeJob(req, res) {
+    try {
+      const { jobId } = req.params;
+      const { notify = false, markRejected = false, subject, message, sendEmail = true } = req.body || {};
+
+      const customError = ApplicationNotificationService.validateCustom({ subject, message });
+      if (customError) return res.status(400).json({ error: customError });
+
+      const job = await JobPostingModel.findById(jobId);
+      if (!job) return res.status(404).json({ error: 'Job posting not found.' });
+      if (String(job.recruiterId) !== String(req.user.id)) {
+        return res.status(403).json({ error: 'Forbidden: You can only close your own job postings.' });
+      }
+      if (job.status !== JobPostingModel.STATUS_PUBLISHED) {
+        return res.status(400).json({ error: 'Only published job postings can be closed.' });
+      }
+
+      const closedJob = await JobPostingModel.close(job.id);
+
+      // "Active" = still in play. Offered and Rejected candidates already know their outcome.
+      const applications = await ApplicationModel.findByJob(job.id);
+      const active = applications.filter((a) => ['Applied', 'Interview'].includes(a.status));
+
+      let rejectedCount = 0;
+      if (markRejected && active.length > 0) {
+        await ApplicationModel.bulkUpdateStatus(active.map((a) => a.id), 'Rejected');
+        await Promise.all(active.map((app) =>
+          ApplicationNotificationService.notifyRecruiter(app, job.recruiterId, 'Rejected')
+        ));
+        rejectedCount = active.length;
+      }
+
+      let summary = { total: 0, inApp: 0, emailed: 0 };
+      if (notify && active.length > 0) {
+        summary = await ApplicationNotificationService.notifyBulk(active, {
+          status: markRejected ? 'Rejected' : 'Position Filled',
+          templateKey: 'positionFilled',
+          subject,
+          message,
+          sendEmail: sendEmail !== false
+        });
+      }
+
+      return res.status(200).json({
+        message: `Job posting closed.${notify ? ` ${summary.total} candidate(s) notified.` : ''}`,
+        job: closedJob,
+        activeCandidates: active.length,
+        rejected: rejectedCount,
+        notified: summary
+      });
+    } catch (err) {
+      console.error('ApplicationController.closeJob error:', err);
+      return res.status(500).json({ error: 'Failed to close job posting.' });
     }
   }
 }

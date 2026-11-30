@@ -1,0 +1,862 @@
+
+/* ==========================================
+   CareerConnect
+   US-25 - Modern Job Posting Card
+   ========================================== */
+
+/* Job listings container */
+
+.cc-jc-list {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 20px;
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+
+  margin: 24px 0 0;
+  padding: 0;
+}
+
+/* ==========================================
+   Main card
+   ========================================== */
+
+.cc-jc-card {
+  --jc-primary: var(--color-primary, #2563eb);
+  --jc-text: var(--color-text, #0f172a);
+  --jc-muted: var(--color-text-muted, #475569);
+  --jc-border: var(--color-border, #cbd5e1);
+  --jc-surface: var(--color-surface, #ffffff);
+  --jc-divider: #e2e8f0;
+  --jc-soft: #f8fafc;
+
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 24px;
+
+  background: var(--jc-surface);
+  color: var(--jc-text);
+
+  border: 1px solid var(--jc-border);
+  border-radius: 12px;
+
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.04);
+
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.cc-jc-card *,
+.cc-jc-card *::before,
+.cc-jc-card *::after {
+  box-sizing: border-box;
+}
+
+.cc-jc-card:hover {
+  border-color: #94a3b8;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.055);
+}
+
+/* ==========================================
+   Header grid
+
+   Left: Job information
+   Right: Apply, Save and AI Match
+   ========================================== */
+
+.cc-jc-header {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(220px, 260px);
+
+  grid-template-rows: auto auto;
+
+  align-items: start;
+
+  column-gap: 24px;
+  row-gap: 12px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+}
+
+/* Job identity */
+
+.cc-jc-identity {
+  grid-column: 1;
+  grid-row: 1 / 3;
+
+  display: flex;
+  align-items: flex-start;
+
+  gap: 16px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+}
+
+/* Company icon */
+
+.cc-jc-company-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 56px;
+  height: 56px;
+
+  background: #dbeafe;
+  color: #1e40af;
+
+  border-radius: 12px;
+
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Job title and company */
+
+.cc-jc-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.cc-jc-title {
+  margin: 0 0 6px;
+  padding: 0;
+
+  color: var(--jc-text);
+
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+.cc-jc-company {
+  margin: 0 0 12px;
+
+  color: var(--jc-muted);
+
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.cc-jc-company a {
+  color: #1d4ed8;
+  text-decoration: none;
+}
+
+.cc-jc-company a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Department and location */
+
+.cc-jc-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 8px 16px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0 0 12px;
+}
+
+.cc-jc-meta-item {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 6px;
+
+  max-width: 100%;
+  min-width: 0;
+
+  color: var(--jc-muted);
+
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.cc-jc-meta-item svg {
+  flex-shrink: 0;
+  color: #64748b;
+}
+
+/* Employment tags */
+
+.cc-jc-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 8px;
+
+  margin: 0;
+  padding: 0;
+}
+
+.cc-jc-tag {
+  display: inline-flex;
+  align-items: center;
+
+  min-height: 26px;
+
+  padding: 4px 10px;
+
+  border: 1px solid transparent;
+  border-radius: 6px;
+
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.cc-jc-tag-type {
+  background: #eff6ff;
+  color: #1e40af;
+  border-color: #bfdbfe;
+}
+
+.cc-jc-tag-mode {
+  background: #f0fdf4;
+  color: #166534;
+  border-color: #bbf7d0;
+}
+
+/* ==========================================
+   Apply and Save actions
+   ========================================== */
+
+.cc-jc-actions {
+  grid-column: 2;
+  grid-row: 1;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+
+  gap: 8px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+/* Normalize existing action button dimensions */
+
+.cc-jc-actions button {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  min-height: 44px;
+  max-width: 100%;
+
+  margin: 0 !important;
+  padding: 10px 14px !important;
+
+  border-radius: 8px !important;
+
+  font-family: inherit !important;
+  font-size: 0.8125rem !important;
+  font-weight: 600 !important;
+  line-height: 1.4;
+
+  white-space: normal;
+  box-shadow: none !important;
+}
+
+/* ==========================================
+   AI Match widget
+   ========================================== */
+
+/*
+   The widget remains self-contained.
+
+   Inside JobCard, display: contents allows
+   the summary and expanded details to
+   occupy different grid positions.
+*/
+
+.cc-jc-match-widget {
+  width: 100%;
+  min-width: 0;
+}
+
+.cc-jc-header > .cc-jc-match-widget {
+  display: contents;
+}
+
+.cc-jc-match-summary {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.cc-jc-header .cc-jc-match-summary {
+  grid-column: 2;
+  grid-row: 2;
+
+  justify-self: stretch;
+  align-self: start;
+}
+
+/* Support JobCard without Apply/Save actions */
+
+.cc-jc-header:not(:has(.cc-jc-actions))
+.cc-jc-match-summary {
+  grid-row: 1;
+}
+
+/* Normalize existing compatibility badge */
+
+.cc-jc-match-summary > div {
+  display: block !important;
+
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+
+  margin: 0 !important;
+  padding: 12px 14px !important;
+
+  border-radius: 8px !important;
+
+  box-sizing: border-box;
+  box-shadow: none !important;
+}
+
+/* Missing resume */
+
+.cc-jc-match-missing {
+  display: flex !important;
+  align-items: flex-start;
+
+  gap: 10px;
+
+  width: 100%;
+
+  background: #f8fafc;
+  color: #475569;
+
+  border: 1px solid #cbd5e1;
+}
+
+.cc-jc-match-missing svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #2563eb;
+}
+
+.cc-jc-match-missing a {
+  display: block;
+
+  margin-bottom: 4px;
+
+  color: #1d4ed8;
+
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cc-jc-match-missing a:hover {
+  text-decoration: underline;
+}
+
+.cc-jc-match-missing span {
+  display: block;
+
+  color: #475569;
+
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+/* ==========================================
+   Expanded Skill Gap Analysis
+   ========================================== */
+
+.cc-jc-match-details {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+
+  margin-top: 12px;
+  padding: 16px;
+
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+
+  overflow-wrap: anywhere;
+}
+
+.cc-jc-header .cc-jc-match-details {
+  grid-column: 1 / -1;
+  grid-row: 3;
+
+  margin-top: 4px;
+}
+
+.cc-jc-match-details > div {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* ==========================================
+   Job content
+   ========================================== */
+
+.cc-jc-body {
+  display: flex;
+  flex-direction: column;
+
+  gap: 20px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 22px 0 0;
+  padding: 20px 0 0;
+
+  border-top: 1px solid var(--jc-divider);
+}
+
+.cc-jc-section {
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+}
+
+.cc-jc-section-title {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  margin: 0 0 10px;
+  padding: 0;
+
+  color: var(--jc-text);
+
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.cc-jc-section-title svg {
+  flex-shrink: 0;
+  color: #64748b;
+}
+
+.cc-jc-description {
+  margin: 0;
+  padding: 0;
+
+  color: #334155;
+
+  font-size: 0.875rem;
+  line-height: 1.7;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Requirements area */
+
+.cc-jc-requirements {
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 12px 14px;
+
+  background: var(--jc-soft);
+
+  border: 1px solid var(--jc-divider);
+  border-radius: 8px;
+}
+
+.cc-jc-requirements p {
+  margin: 0;
+
+  color: #334155;
+
+  font-size: 0.875rem;
+  line-height: 1.7;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   Footer
+   ========================================== */
+
+.cc-jc-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 16px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 22px 0 0;
+  padding: 18px 0 0;
+
+  border-top: 1px solid var(--jc-divider);
+}
+
+/* Posting date */
+
+.cc-jc-date {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+}
+
+.cc-jc-date-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 42px;
+  height: 42px;
+
+  background: #eff6ff;
+  color: #2563eb;
+
+  border: 1px solid #dbeafe;
+  border-radius: 9px;
+}
+
+.cc-jc-date-info {
+  display: flex;
+  flex-direction: column;
+
+  gap: 3px;
+  min-width: 0;
+}
+
+.cc-jc-date-label {
+  color: var(--jc-muted);
+
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.cc-jc-date-value {
+  color: var(--jc-text);
+
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* ==========================================
+   Mock Interview
+   ========================================== */
+
+.cc-jc-interview {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+}
+
+.cc-jc-interview-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-height: 44px;
+  max-width: 100%;
+
+  margin: 0;
+  padding: 10px 16px;
+
+  background: #eff6ff;
+  color: #1e40af;
+
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.5;
+
+  cursor: pointer;
+
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.cc-jc-interview-button svg {
+  flex-shrink: 0;
+}
+
+.cc-jc-interview-button:hover {
+  background: #dbeafe;
+  border-color: #93c5fd;
+}
+
+.cc-jc-interview-button:active {
+  background: #bfdbfe;
+}
+
+/* ==========================================
+   Accessibility
+   ========================================== */
+
+.cc-jc-card button:focus-visible,
+.cc-jc-card a:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}
+
+.cc-jc-card button:disabled {
+  cursor: not-allowed;
+}
+
+/* ==========================================
+   Tablet
+   ========================================== */
+
+@media (min-width: 768px) and (max-width: 1024px) {
+
+  .cc-jc-card {
+    padding: 20px;
+  }
+
+  .cc-jc-header {
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(200px, 230px);
+
+    column-gap: 18px;
+  }
+
+  .cc-jc-identity {
+    gap: 12px;
+  }
+
+  .cc-jc-company-icon {
+    width: 50px;
+    height: 50px;
+  }
+
+  .cc-jc-actions button {
+    padding: 10px 12px !important;
+  }
+
+}
+
+/* ==========================================
+   Mobile
+   ========================================== */
+
+@media (max-width: 767px) {
+
+  .cc-jc-list {
+    gap: 16px;
+    margin-top: 18px;
+  }
+
+  .cc-jc-card {
+    padding: 16px;
+    border-radius: 10px;
+  }
+
+  .cc-jc-header {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+
+    gap: 16px;
+  }
+
+  .cc-jc-identity {
+    gap: 12px;
+  }
+
+  .cc-jc-company-icon {
+    width: 46px;
+    height: 46px;
+
+    border-radius: 9px;
+    font-size: 1rem;
+  }
+
+  .cc-jc-title {
+    font-size: 1.125rem;
+  }
+
+  .cc-jc-company {
+    font-size: 0.875rem;
+    margin-bottom: 10px;
+  }
+
+  .cc-jc-meta {
+    gap: 6px 12px;
+  }
+
+  .cc-jc-actions {
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .cc-jc-actions > * {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .cc-jc-match-summary {
+    width: 100%;
+  }
+
+  .cc-jc-match-details {
+    padding: 12px;
+  }
+
+  .cc-jc-body {
+    gap: 18px;
+
+    margin-top: 18px;
+    padding-top: 16px;
+  }
+
+  .cc-jc-description,
+  .cc-jc-requirements p {
+    font-size: 0.875rem;
+  }
+
+  .cc-jc-footer {
+    flex-direction: column;
+    align-items: stretch;
+
+    gap: 16px;
+
+    margin-top: 18px;
+    padding-top: 16px;
+  }
+
+  .cc-jc-interview {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .cc-jc-interview-button {
+    width: 100%;
+  }
+
+}
+
+/* Small mobile screens */
+
+@media (max-width: 360px) {
+
+  .cc-jc-card {
+    padding: 12px;
+  }
+
+  .cc-jc-identity {
+    gap: 10px;
+  }
+
+  .cc-jc-company-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .cc-jc-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cc-jc-actions button {
+    width: 100%;
+  }
+
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .cc-jc-card,
+  .cc-jc-interview-button {
+    transition: none;
+  }
+
+}

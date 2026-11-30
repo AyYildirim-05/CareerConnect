@@ -5,9 +5,10 @@ const REQUIRED_FIELDS = ['title', 'description', 'department', 'location', 'jobT
 /**
  * Validate job posting form fields and return trimmed values
  * @param {Object} body - req.body
+ * @param {string|null} [currentDeadline] - existing deadline on edit; resending it unchanged is allowed even if past
  * @returns {{ fields: Object, errors: Object }}
  */
-function validateJobFields(body) {
+function validateJobFields(body, currentDeadline = null) {
   const fields = {};
   const errors = {};
 
@@ -25,6 +26,21 @@ function validateJobFields(body) {
 
   if (fields.workMode && !JobPostingModel.WORK_MODES.includes(fields.workMode)) {
     errors.workMode = `Work mode must be one of: ${JobPostingModel.WORK_MODES.join(', ')}.`;
+  }
+
+  // Optional application deadline (ISO date-time). Omitted = unchanged, '' or null = no deadline.
+  if (body.deadline === '' || body.deadline === null) {
+    fields.deadline = null;
+  } else if (body.deadline !== undefined) {
+    const time = typeof body.deadline === 'string' ? Date.parse(body.deadline) : NaN;
+    if (Number.isNaN(time)) {
+      errors.deadline = 'Deadline must be a valid date.';
+    } else {
+      fields.deadline = new Date(time).toISOString();
+      if (time <= Date.now() && fields.deadline !== currentDeadline) {
+        errors.deadline = 'Deadline must be in the future.';
+      }
+    }
   }
 
   return { fields, errors };
@@ -103,7 +119,7 @@ class JobController {
       const job = await findOwnedJob(req, res);
       if (!job) return;
 
-      const { fields, errors } = validateJobFields(req.body);
+      const { fields, errors } = validateJobFields(req.body, job.deadline || null);
       if (Object.keys(errors).length > 0) {
         return res.status(400).json({ message: 'Validation failed', errors });
       }

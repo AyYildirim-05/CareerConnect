@@ -1,4 +1,7 @@
 const db = require('../config/db');
+const NotificationModel = require('./notificationModel');
+
+const DEADLINE_ALERT_WINDOW_MS = 48 * 60 * 60 * 1000;
 
 /**
  * ApplicationModel
@@ -16,6 +19,10 @@ class ApplicationModel {
 
   static VALID_STATUSES = ['Applied', 'Interview', 'Offered', 'Rejected'];
 
+  // How the submitted cover letter was written
+  static COVER_LETTER_SOURCES = ['manual', 'ai-enhanced', 'ai-generated'];
+  static COVER_LETTER_MAX = 6000;
+
   // Compound key so a user can't apply to the same job twice
   static docId(userId, jobId) {
     return `${String(userId)}_${String(jobId)}`;
@@ -30,22 +37,19 @@ class ApplicationModel {
     jobTitle = '',
     companyName = '',
     applicantName = '',
-    applicantEmail = ''
-  }) {
+    applicantEmail = '',
+    coverLetter = '',
+    coverLetterSource = null
+  }, { recruiterId, deadline } = {}) {
     const firestore = db.getFirestore();
     if (!firestore) throw new Error('Firestore database is not initialized');
 
     const id = this.docId(userId, jobId);
     const docRef = firestore.collection(this.COLLECTION).doc(id);
 
-    const existing = await docRef.get();
-    if (existing.exists) {
-      const error = new Error('You have already applied for this job.');
-      error.code = 'DUPLICATE_APPLICATION';
-      throw error;
-    }
-
     const now = new Date().toISOString();
+    const timeUntilDeadline = Date.parse(deadline) - Date.parse(now);
+    const notificationJobTitle = jobTitle || 'the position';
     const data = {
       id,
       userId: String(userId),
@@ -57,11 +61,43 @@ class ApplicationModel {
       companyName: companyName || '',
       applicantName: applicantName || '',
       applicantEmail: applicantEmail || '',
+      coverLetter: coverLetter || '',
+      coverLetterSource: coverLetter ? coverLetterSource : null,
       created_at: now,
       updated_at: now
     };
 
-    await docRef.set(data);
+    await firestore.runTransaction(async (transaction) => {
+      const existing = await transaction.get(docRef);
+      if (existing.exists) {
+        const error = new Error('You have already applied for this job.');
+        error.code = 'DUPLICATE_APPLICATION';
+        throw error;
+      }
+
+      transaction.set(docRef, data);
+      if (recruiterId) {
+        await NotificationModel.create({
+          userId: recruiterId,
+          jobId: data.jobId,
+          jobTitle: notificationJobTitle,
+          message: `${data.applicantName || 'A candidate'} applied for "${notificationJobTitle}".`,
+          type: 'application_submitted',
+          applicationId: id,
+          createdAt: data.created_at
+        }, transaction);
+      }
+      await NotificationModel.create({
+        userId: data.userId,
+        jobId: data.jobId,
+        jobTitle: notificationJobTitle,
+        message: `Your application for "${notificationJobTitle}" was submitted successfully.`,
+        type: 'application_confirmation',
+        expiresAt: timeUntilDeadline >= 0 && timeUntilDeadline <= DEADLINE_ALERT_WINDOW_MS ? deadline : null,
+        applicationId: id,
+        createdAt: now
+      }, transaction);
+    });
     return data;
   }
 
@@ -277,7 +313,26 @@ class ApplicationModel {
     await docRef.update(updates);
     return { ...doc.data(), ...updates, id: doc.id };
   }
+  
+  // Bulk status update (Task 20.2). Firestore batches are limited to 500 writes.
+static async bulkUpdateStatus(ids, status) {
+  if (!this.VALID_STATUSES.includes(status)) {
+    const error = new Error(`Invalid status "${status}".`);
+    error.code = 'INVALID_STATUS';
+    throw error;
+  }
+  const firestore = db.getFirestore();
+  if (!firestore) throw new Error('Firestore database is not initialized');
 
+  const now = new Date().toISOString();
+  for (let i = 0; i < ids.length; i += 400) {
+    const batch = firestore.batch();
+    ids.slice(i, i + 400).forEach((id) => {
+      batch.update(firestore.collection(this.COLLECTION).doc(String(id)), { status, updated_at: now });
+    });
+    await batch.commit();
+  }
+}
    // Aggregate application analytics for a Job Seeker
    // Supports optional ISO date range filtering (startDate, endDate)
   static async getStatsByUser(userId, { startDate, endDate } = {}) {

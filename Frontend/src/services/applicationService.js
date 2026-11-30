@@ -13,12 +13,12 @@ function getAuthHeaders(token) {
   };
 }
 
-// Submit application for a job
-export async function submitApplication(token, jobId) {
+// Submit application for a job. coverLetterSource: 'manual' | 'ai-enhanced' | 'ai-generated'
+export async function submitApplication(token, jobId, { coverLetter = '', coverLetterSource = 'manual' } = {}) {
   const response = await fetch(`${API_BASE_URL}/applications`, {
     method: 'POST',
     headers: getAuthHeaders(token),
-    body: JSON.stringify({ jobId })
+    body: JSON.stringify({ jobId, coverLetter, coverLetterSource })
   });
 
   const data = await response.json();
@@ -44,17 +44,48 @@ export async function fetchMyApplications(token) {
   return data;
 }
 
-// Update applicant status (Applied, Interview, Offered, Rejected)
-export async function updateApplicationStatus(token, applicationId, status) {
+// Update applicant status. `notification` = { send, subject, message, sendEmail } (optional)
+export async function updateApplicationStatus(token, applicationId, status, notification) {
   const response = await fetch(`${API_BASE_URL}/applications/${applicationId}/status`, {
     method: 'PATCH',
     headers: getAuthHeaders(token),
-    body: JSON.stringify({ status })
+    body: JSON.stringify({ status, ...(notification ? { notification } : {}) })
   });
 
   const data = await response.json();
   if (!response.ok) {
     throw new Error(data.error || data.message || 'Failed to update application status.');
+  }
+
+  return data;
+}
+
+// Load the default notification templates (rejected / positionFilled)
+export async function fetchNotificationTemplates(token) {
+  const response = await fetch(`${API_BASE_URL}/applications/notification-templates`, {
+    method: 'GET',
+    headers: getAuthHeaders(token)
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || 'Failed to load notification templates.');
+  }
+
+  return data.templates;
+}
+
+// Close a posting, optionally rejecting + notifying all active candidates
+export async function closeJobPosting(token, jobId, options = {}) {
+  const response = await fetch(`${API_BASE_URL}/applications/job/${jobId}/close`, {
+    method: 'POST',
+    headers: getAuthHeaders(token),
+    body: JSON.stringify(options)
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || data.message || 'Failed to close job posting.');
   }
 
   return data;
@@ -118,5 +149,36 @@ export async function fetchArchivedJobDetails(applicationId, token) {
     throw new Error(data.error || data.message || 'Failed to fetch posting details.');
   }
 
+  return data;
+}
+
+// Private team notes on an application (recruiter only)
+export async function fetchApplicationNotes(token, applicationId) {
+  const response = await fetch(`${API_BASE_URL}/applications/${applicationId}/notes`, {
+    headers: getAuthHeaders(token)
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Failed to fetch notes.');
+  return data.notes;
+}
+
+export async function addApplicationNote(token, applicationId, text) {
+  const response = await fetch(`${API_BASE_URL}/applications/${applicationId}/notes`, {
+    method: 'POST',
+    headers: getAuthHeaders(token),
+    body: JSON.stringify({ text })
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Failed to save note.');
+  return data.note;
+}
+
+// Applicant profile + resume details for the review panel
+export async function fetchApplicantDetails(token, applicationId) {
+  const response = await fetch(`${API_BASE_URL}/applications/${applicationId}/applicant`, {
+    headers: getAuthHeaders(token)
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Failed to load applicant details.');
   return data;
 }

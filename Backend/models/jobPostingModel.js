@@ -10,6 +10,7 @@ class JobPostingModel {
   static COLLECTION = 'jobPostings';
   static STATUS_DRAFT = 'draft';
   static STATUS_PUBLISHED = 'published';
+  static STATUS_CLOSED = 'closed';
   static JOB_TYPES = ['Full-time', 'Part-time', 'Contract', 'Internship'];
   static WORK_MODES = ['On-site', 'Remote', 'Hybrid'];
 
@@ -40,7 +41,9 @@ class JobPostingModel {
       ...fields,
       status: publish ? this.STATUS_PUBLISHED : this.STATUS_DRAFT,
       publishedAt: publish ? nowIso : null,
-      expiresAt: expiresAtDate,
+      deadline: fields.deadline || null,
+      // A recruiter-set deadline replaces the default 30-day expiry (used by saved-job reminders)
+      expiresAt: fields.deadline || expiresAtDate,
       created_at: nowIso,
       updated_at: nowIso
     };
@@ -107,6 +110,14 @@ class JobPostingModel {
   }
 
   /**
+   * True while a posting can still be applied to: no recruiter-set deadline, or it hasn't passed.
+   * Checked at read time, so extending the deadline brings the posting back.
+   */
+  static isOpen(job, now = Date.now()) {
+    return !job.deadline || Date.parse(job.deadline) >= now;
+  }
+
+  /**
    * Find all published postings (the active job listings), newest first, with optional multi-criteria filtering
    * @param {Object} [filters={}] - Optional filters: { keyword, location, type, workMode }
    * @returns {Promise<Array<Object>>}
@@ -123,6 +134,7 @@ class JobPostingModel {
     // Sorted in JS to avoid needing a Firestore composite index
     const jobs = snapshot.docs
       .map(doc => ({ id: doc.id, ...doc.data() }))
+      .filter(job => this.isOpen(job))
       .sort((a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || ''));
 
     return this.filterJobs(jobs, filters);
@@ -163,7 +175,7 @@ class JobPostingModel {
 
     return snapshot.docs
       .map(doc => ({ id: doc.id, ...doc.data() }))
-      .filter(job => job.status === this.STATUS_PUBLISHED)
+      .filter(job => job.status === this.STATUS_PUBLISHED && this.isOpen(job))
       .sort((a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || ''));
   }
 
@@ -201,6 +213,7 @@ class JobPostingModel {
 
     const docRef = firestore.collection(this.COLLECTION).doc(String(id));
     const dataToSet = { ...fields, updated_at: new Date().toISOString() };
+    if (fields.deadline) dataToSet.expiresAt = fields.deadline;
 
     await docRef.update(dataToSet);
     const updatedDoc = await docRef.get();
@@ -228,6 +241,12 @@ class JobPostingModel {
     return this.update(id, {
       status: this.STATUS_PUBLISHED,
       publishedAt: new Date().toISOString()
+    });
+  }
+  static async close(id) {
+    return this.update(id, {
+      status: this.STATUS_CLOSED,
+      closedAt: new Date().toISOString()
     });
   }
 }
