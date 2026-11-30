@@ -13,10 +13,16 @@ class DeadlineService {
 
       const now = new Date();
       // Test window (set to 29-31 days for your newly created test jobs)
-      const targetTimeStart = new Date(now.getTime() + 29 * 24 * 60 * 60 * 1000).toISOString();
-      const targetTimeEnd = new Date(now.getTime() + 31 * 24 * 60 * 60 * 1000).toISOString();
+      const targetTimeStart = new Date(
+        now.getTime() + 29 * 24 * 60 * 60 * 1000
+      ).toISOString();
+      const targetTimeEnd = new Date(
+        now.getTime() + 31 * 24 * 60 * 60 * 1000
+      ).toISOString();
 
-      console.log(`Checking jobs expiring between ${targetTimeStart} and ${targetTimeEnd}`);
+      console.log(
+        `Checking jobs expiring between ${targetTimeStart} and ${targetTimeEnd}`
+      );
 
       const jobsSnapshot = await firestore
         .collection('jobPostings')
@@ -24,25 +30,31 @@ class DeadlineService {
         .where('expiresAt', '<=', targetTimeEnd)
         .get();
 
-      console.log(`Found ${jobsSnapshot.size} jobs matching the expiration window.`);
+      console.log(
+        `Found ${jobsSnapshot.size} jobs matching the expiration window.`
+      );
 
       if (jobsSnapshot.empty) return;
 
       for (const jobDoc of jobsSnapshot.docs) {
         const job = jobDoc.data();
-        console.log(`Checking saved mappings for job ID: ${jobDoc.id} (${job.title})`);
-        
+        console.log(
+          `Checking saved mappings for job ID: ${jobDoc.id} (${job.title})`
+        );
+
         const savedSnapshot = await firestore
           .collection('savedJobs') // Matches SavedJobModel collection name
           .where('jobId', '==', jobDoc.id)
           .get();
 
-        console.log(`Found ${savedSnapshot.size} saved records for this job.`);
+        console.log(
+          `Found ${savedSnapshot.size} saved records for this job.`
+        );
 
         for (const saveDoc of savedSnapshot.docs) {
           const { userId } = saveDoc.data();
           console.log(`Creating notification for userId: ${userId}`);
-          
+
           await NotificationModel.create({
             userId,
             jobId: jobDoc.id,

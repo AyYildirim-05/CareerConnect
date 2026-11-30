@@ -28,8 +28,8 @@
   - [1. Clone & Install Dependencies](#1-clone--install-dependencies)
   - [2. Environment Variables Configuration](#2-environment-variables-configuration)
   - [3. Run the Application](#3-run-the-application)
-  - [4. Demo Mode & Pre-Seeded Accounts](#4-demo-mode--pre-seeded-accounts)
-  - [5. Running Tests](#5-running-tests)
+  - [4. Local In-Memory Mode](#4-local-in-memory-mode)
+  - [5. Running Tests & Linting](#5-running-tests--linting)
 - [Team Process, Agile Governance & CI/CD](#team-process-agile-governance--cicd)
   - [Branching & Pull Request Strategy](#branching--pull-request-strategy)
   - [Definition of Ready (DoR)](#definition-of-ready-dor)
@@ -77,7 +77,7 @@ Simultaneously, recruiters can create or join branded company pages (with custom
 | **Authentication & Security** | JWT (`jsonwebtoken`), `bcryptjs`, Rate Limiting, Input Sanitization | Role-Based Access Control (`Job Seeker` / `Recruiter`), hashed passwords, and burst/hourly rate limiting on GenAI endpoints |
 | **Document & Media Processing** | `multer`, `pdf-parse`, HTML5 Canvas (`ImageCropper.js`) | Multipart PDF resume upload/extraction and interactive client-side cropping for company logos and banners |
 | **Generative AI** | Google Gemini API (`gemini-flash-lite-latest` / `gemini-3.6-flash`) | Resume critique, job compatibility & skill-gap analysis (with local analyzer fallback), cover letter generation, and automated mock interview generation & evaluation |
-| **Testing & CI/CD** | Node.js Built-in Test Runner (`node --test`), GitHub Actions | 16 backend unit/integration test suites and automated CI verifying backend tests and frontend production builds |
+| **Testing, Linting & CI/CD** | Node.js Built-in Test Runner (`node --test`), ESLint, Prettier, GitHub Actions | 18 backend unit/integration test suites with coverage reporting, ESLint/Prettier static checks, and automated CI verifying lint, backend tests, and frontend production builds |
 
 ---
 
@@ -210,24 +210,21 @@ npm start
 
 The frontend runs at `http://localhost:3000` and communicates with the backend at `http://localhost:5500/api`.
 
-### 4. Demo Mode & Pre-Seeded Accounts
-If no Firebase credentials are configured (or when `DB_PROVIDER=mock`), the backend seamlessly initializes an **In-Memory Firestore Provider** (`Backend/config/mockFirestore.js`) pre-seeded with **CloudScale Technologies**, **52 sample job postings across Canada**, and two ready-to-use demo accounts:
+### 4. Local In-Memory Mode
+If no Firebase credentials are configured (or when `DB_PROVIDER=mock`), the backend automatically initializes an **In-Memory Firestore Provider** (`Backend/config/mockFirestore.js`) for local development and automated testing without requiring cloud credentials. Register a new Job Seeker or Recruiter account through `/register` to begin using the platform locally.
 
-| Role | Email | Password |
-|---|---|---|
-| **Job Seeker** | `jobseeker@careerconnect.com` | `Password123!` |
-| **Recruiter** | `recruiter@careerconnect.com` | `Password123!` |
-
-### 5. Running Tests
-Backend unit and integration tests use Node's native test runner (`node --test`) across 16 test suites covering authentication, resume parsing/updates, company branding, job postings/deadlines/search, saved jobs, applications, notifications, cover letters, job matching, resume feedback, and mock interviews:
+### 5. Running Tests & Linting
+Backend unit and integration tests use Node's native test runner (`node --test`) across 18 test suites covering resume parsing/updates, company branding, job postings/deadlines/search, saved jobs, applications & withdrawal, candidate triage filtering, notifications, conversation history, cover letters, job matching, resume feedback, and mock interviews:
 
 ```bash
-# From the repository root
+# Run backend tests from the repository root
 npm test
 
-# Or directly inside Backend/
-cd Backend
-npm test
+# Run backend tests with code coverage
+cd Backend && npm run test:coverage
+
+# Run ESLint across both Backend and Frontend
+npm run lint
 ```
 
 ---
@@ -268,11 +265,17 @@ A task or user story is considered Done when:
 * **Scope Verification**: Implements all acceptance criteria stated in the linked user story with accompanying tests.
 
 ### Continuous Integration (GitHub Actions)
-The workflow in `.github/workflows/ci.yml` runs automatically on pushes and pull requests to `main`, `dev`, and `develop` using Node.js `20.x`:
-1. **Backend Tests**: Installs dependencies with `npm ci` in `Backend/` and runs `npm test` (`NODE_ENV=test`).
-2. **Frontend Build**: Installs dependencies with `npm ci` in `Frontend/` and verifies the production build with `npm run build` (`CI=true`).
+The workflow in `.github/workflows/ci.yml` runs automatically on pushes, pull requests to `main`, `dev`, and `develop`, and manual triggers (`workflow_dispatch`) using Node.js `20.x`:
+1. **Lint & Format**: Verifies Backend JS syntax (`node --check`), runs ESLint with `--max-warnings=0` across `Backend/` and `Frontend/`, and enforces Prettier formatting on modified files.
+2. **Backend Tests**: Installs dependencies with `npm ci` in `Backend/`, runs `npm run test:coverage` (`NODE_ENV=test`), publishes a coverage summary, and uploads coverage report artifacts.
+3. **Frontend Build**: Installs dependencies with `npm ci` in `Frontend/` and verifies the production build with `npm run build` (`CI=true`).
 
-Team meeting logs and AI usage transcripts are maintained in [`Documentation/Meeting Notes.md`](Documentation/Meeting%20Notes.md) and [`Documentation/AI_Usage_Log.md`](Documentation/AI_Usage_Log.md).
+Team meeting logs, AI usage transcripts, validation reports, static analysis reports, and contribution logs are maintained under `Documentation/`:
+* [`Documentation/Meeting Notes.md`](Documentation/Meeting%20Notes.md) — Weekly sprint meeting minutes
+* [`Documentation/AI_Usage_Log.md`](Documentation/AI_Usage_Log.md) & `Documentation/AI_Log/` — Consolidated AI usage log and per-member AI logs/PDFs
+* [`Documentation/AI_Feature_Validation.md`](Documentation/AI_Feature_Validation.md) — AI feature validation, prompts, fallback models, privacy, and failure handling
+* [`Documentation/Static_Analysis_Report.md`](Documentation/Static_Analysis_Report.md) — Static analysis findings, resolutions, and linked fix commits
+* [`Documentation/Contribution_Log.md`](Documentation/Contribution_Log.md) — Detailed per-member contribution log across Sprints 1–4
 
 ---
 
@@ -281,6 +284,7 @@ Team meeting logs and AI usage transcripts are maintained in [`Documentation/Mee
 * **Sprint 1 — Foundation & Core Auth**: Repository & Agile board initialization, Firestore OOP data models + in-memory demo provider, role-based registration & JWT login (US-01), initial PDF resume upload & viewer, and project documentation.
 * **Sprint 2 — Core Job Marketplace & First GenAI Features**: Job Seeker profile & PDF resume management (US-02), automated PDF-to-JSON resume parsing with manual editing (US-21), company profiles & recruiter job postings CRUD with logo cropping, job search & multi-criteria filtering (US-04), saved jobs & bookmarks, in-app direct messaging (US-07), GitHub Actions CI pipeline, AI resume feedback, and AI job compatibility & skill-gap analyzer.
 * **Sprint 3 — Full Pipeline, Analytics & Advanced GenAI**: Application submission & pipeline tracking (US-05), application analytics & history charts, notification & deadline reminder system, job posting deadlines, company banner cropping, AI automated mock interview engine with 100-point rubric evaluation & custom questions (US-12), recruiter notification templates & job closure workflow (US-20), AI cover letter generator with application attachment & recruiter review panel with notes, and responsive UI standardization (US-25).
+* **Sprint 4 — Quality Assurance, Maintenance & Finalization**: Full-repository ESLint & Prettier enforcement in CI (US-30), CI coverage reporting & artifacts, candidate triage filtering backend (US-15), conversation history deletion & mutual Firestore purge (US-31), transactional application withdrawal workflow (US-32), UI polish across search & mock interview modules, repository organization cleanup, and final testing/documentation hardening.
 
 ---
 
@@ -290,21 +294,24 @@ Team meeting logs and AI usage transcripts are maintained in [`Documentation/Mee
 CareerConnect/
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                       # GitHub Actions CI (Backend tests + Frontend build)
+│       └── ci.yml                       # GitHub Actions CI (Lint/Format + Backend tests/coverage + Frontend build)
+├── .prettierrc                          # Shared Prettier formatting rules
 ├── Backend/
+│   ├── .eslintrc.json                   # Backend ESLint configuration
 │   ├── config/
 │   │   ├── db.js                        # Firestore / Mock Firestore / PostgreSQL initializer
-│   │   └── mockFirestore.js             # Pre-seeded in-memory Firestore provider for local dev & tests
+│   │   └── mockFirestore.js             # In-memory Firestore provider for local dev & tests
 │   ├── controllers/                     # Route handlers (auth, jobs, applications, companies, profile, resumes, messages, notifications, mock interviews, job match)
 │   ├── middleware/                      # JWT auth & RBAC, Multer file uploads, AI rate limiter
 │   ├── models/                          # Firestore data models (user, jobSeeker, recruiter, company, jobPosting, savedJob, application, applicationNote, conversation, message, notification, mockInterview)
 │   ├── routes/                          # Express REST API routers
-│   ├── services/                        # Business logic & GenAI services (Gemini resume feedback, compatibility & local fallback, cover letter, mock interview & evaluation, PDF parser, deadlines, notifications, sanitization)
-│   ├── tests/                           # 16 Node test suites (node --test)
+│   ├── services/                        # Business logic & GenAI services (Gemini resume feedback, compatibility & local fallback, cover letter, mock interview & evaluation, PDF parser, deadlineService.js, notifications, sanitization)
+│   ├── tests/                           # 18 Node test suites (node --test)
 │   ├── uploads/                         # Local storage for uploaded PDF resumes
 │   ├── package.json
 │   └── server.js                        # Express entry point (port 5500)
 ├── Frontend/
+│   ├── .eslintrc.json                   # Frontend ESLint configuration
 │   ├── public/
 │   └── src/
 │       ├── components/                  # UI components (Dashboard, Navbar, JobListings, JobCard, JobSearchFilter, MyJobPostings, JobPostingForm, Companies, CompanyPage, CompanyForm, ImageCropper, ApplyButton, ApplicationTracker, ApplicationCharts, ApplicantReviewPanel, SavedJobs, Messages, ResumeUpload, ResumeProfileEditor, ProfileResumeManager, ResumeFeedbackCard, JobMatchWidget, SkillGapAnalysisPanel, CoverLetterGenerator, MockInterviewModal, MockInterviewScorecard, MockInterviewWidget, SavedCritiques, NotificationTemplateModal)
@@ -315,9 +322,12 @@ CareerConnect/
 │       ├── App.js                       # Router & role-protected routes
 │       └── index.css                    # Global CSS Design System
 ├── Documentation/
-│   ├── AI_Log/                          # Detailed member AI session transcripts
+│   ├── AI_Log/                          # Per-member AI session transcripts & Sprint 4 PDF reports
+│   ├── AI_Feature_Validation.md         # GenAI validation, fallback models, privacy & failure handling
 │   ├── AI_Usage_Log.md                  # Consolidated GenAI usage table
-│   └── Meeting Notes.md                 # Weekly sprint meeting minutes
+│   ├── Contribution_Log.md              # Detailed team contribution log (Sprints 1–4)
+│   ├── Meeting Notes.md                 # Weekly sprint meeting minutes
+│   └── Static_Analysis_Report.md        # Static analysis findings, fixes & commit links
 ├── package.json                         # Root workspace scripts (install:all, dev, test)
 └── README.md
 ```
