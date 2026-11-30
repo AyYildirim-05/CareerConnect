@@ -12,6 +12,7 @@ const applicationRoutes = require('./routes/applicationRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const mockInterviewRoutes = require('./routes/mockInterviewRoutes');
 const aiRoutes = require('./routes/aiRoutes');
+const companyReviewRoutes = require('./routes/companyReviewRoutes');
 const DeadlineService = require('./services/deadlineService');
 
 const app = express();
@@ -37,25 +38,36 @@ app.get('/api/health', (req, res) => {
 
 // Authentication Routes
 app.use('/api/auth', authRoutes);
+
 // Resume Routes
 app.use('/api/resumes', resumeRoutes);
+
 // Job Posting Routes
 app.use('/api/jobs', jobRoutes);
+
 // Company Page Routes
 app.use('/api/companies', companyRoutes);
 
 // Conversation and Message Routes
 const messageRoutes = require('./routes/messageRoutes');
+
 // Notification Routes
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/conversations', messageRoutes);
+
 // Profile Management Routes
 app.use('/api/profile', profileRoutes);
-// Application routes
+
+// Application Routes
 app.use('/api/applications', applicationRoutes);
+
+// US-19: Interview Review Hub
+app.use('/api/company-reviews', companyReviewRoutes);
+
 // Automated Mock Interview Routes
 app.use('/api/mock-interviews', mockInterviewRoutes);
 app.use('/api/interviews', mockInterviewRoutes);
+
 // GenAI Routes (cover letter generation)
 app.use('/api/ai', aiRoutes);
 
@@ -75,10 +87,12 @@ db.initDb()
   .then(() => {
     // Run once immediately on startup for testing
     DeadlineService.checkExpiringSavedJobs();
+
     app.listen(PORT, () => {
       console.log(
         `🚀 CareerConnect Backend Server running on http://localhost:${PORT}`
       );
+
       setInterval(
         () => {
           DeadlineService.checkExpiringSavedJobs();

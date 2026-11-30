@@ -1,0 +1,614 @@
+/* US-19: Interview Review Hub */
+
+.cc-irh {
+  --irh-primary: var(--cc-primary, #2563eb);
+  --irh-text: var(--cc-text, #172033);
+  --irh-muted: var(--cc-muted, #64748b);
+  --irh-border: var(--cc-border, #dce3ed);
+  --irh-surface: var(--cc-surface, #ffffff);
+  --irh-soft: #f8fafc;
+
+  min-width: 0;
+  color: var(--irh-text);
+}
+
+.cc-irh,
+.cc-irh * {
+  box-sizing: border-box;
+}
+
+.cc-irh-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.cc-irh-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.cc-irh-heading h2 {
+  margin: 0 0 5px;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.cc-irh-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  color: var(--irh-primary);
+  background: #eff6ff;
+}
+
+.cc-irh-subtitle {
+  margin: 0;
+  color: var(--irh-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.cc-irh-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.cc-irh-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 20px;
+  background: var(--irh-soft);
+  border: 1px solid var(--irh-border);
+  border-radius: 12px;
+}
+
+.cc-irh-stat-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--irh-muted);
+}
+
+.cc-irh-stat-value {
+  color: var(--irh-primary);
+  font-size: 30px;
+  line-height: 1.2;
+  font-weight: 750;
+}
+
+.cc-irh-stat-caption {
+  color: var(--irh-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.cc-irh-distribution {
+  padding: 20px;
+  border: 1px solid var(--irh-border);
+  border-radius: 12px;
+  margin-bottom: 24px;
+}
+
+.cc-irh-distribution h3,
+.cc-irh-form h3,
+.cc-irh-review-section h3 {
+  margin: 0 0 16px;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.cc-irh-bar-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.cc-irh-bar-label,
+.cc-irh-bar-count {
+  font-size: 13px;
+  color: var(--irh-muted);
+  font-weight: 600;
+}
+
+.cc-irh-bar-count {
+  text-align: right;
+}
+
+.cc-irh-bar-track {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #e2e8f0;
+}
+
+.cc-irh-bar-fill {
+  height: 100%;
+  border-radius: 20px;
+  background: var(--irh-primary);
+  transition: width 200ms ease;
+}
+
+.cc-irh-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.cc-irh-primary {
+  background: var(--irh-primary);
+  color: #ffffff;
+}
+
+.cc-irh-primary:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+.cc-irh-secondary {
+  background: var(--irh-surface);
+  border-color: var(--irh-border);
+  color: var(--irh-text);
+}
+
+.cc-irh-secondary:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+
+.cc-irh-danger {
+  background: #ffffff;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.cc-irh-danger:hover:not(:disabled) {
+  background: #fef2f2;
+}
+
+.cc-irh-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.cc-irh-button:focus-visible,
+.cc-irh input:focus-visible,
+.cc-irh select:focus-visible,
+.cc-irh textarea:focus-visible {
+  outline: 3px solid #60a5fa;
+  outline-offset: 3px;
+}
+
+.cc-irh-notice,
+.cc-irh-state {
+  padding: 16px;
+  margin-bottom: 20px;
+  border: 1px solid var(--irh-border);
+  border-radius: 10px;
+  background: var(--irh-soft);
+  color: var(--irh-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.cc-irh-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  border: 1px solid;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.cc-irh-success {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #166534;
+}
+
+.cc-irh-error {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+.cc-irh-form {
+  padding: 24px;
+  margin-bottom: 26px;
+  border: 1px solid var(--irh-border);
+  border-radius: 12px;
+  background: var(--irh-soft);
+}
+
+.cc-irh-form h3 {
+  margin-bottom: 8px;
+}
+
+.cc-irh-form-description {
+  margin: 0 0 24px;
+  color: var(--irh-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.cc-irh-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.cc-irh-field label,
+.cc-irh-rating-field legend {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--irh-text);
+}
+
+.cc-irh-field input,
+.cc-irh-field select,
+.cc-irh-field textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 12px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: var(--irh-surface);
+  color: var(--irh-text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.cc-irh-field textarea {
+  resize: vertical;
+  min-height: 120px;
+  line-height: 1.7;
+}
+
+.cc-irh-rating-field {
+  min-width: 0;
+  padding: 0;
+  margin: 0 0 20px;
+  border: 0;
+}
+
+.cc-irh-rating-field legend {
+  margin-bottom: 12px;
+}
+
+.cc-irh-rating-options {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cc-irh-rating-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 78px;
+  padding: 12px 6px;
+  border: 1px solid var(--irh-border);
+  border-radius: 10px;
+  background: var(--irh-surface);
+  text-align: center;
+  cursor: pointer;
+}
+
+.cc-irh-rating-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.cc-irh-rating-option:focus-within {
+  outline: 3px solid #60a5fa;
+  outline-offset: 2px;
+}
+
+.cc-irh-rating-option:hover {
+  border-color: var(--irh-primary);
+}
+
+.cc-irh-rating-selected {
+  background: #eff6ff;
+  border-color: var(--irh-primary);
+  color: #1d4ed8;
+  box-shadow: inset 0 0 0 1px var(--irh-primary);
+}
+
+.cc-irh-rating-number {
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.cc-irh-rating-label {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.cc-irh-character-count {
+  color: var(--irh-muted);
+  font-size: 12px;
+  text-align: right;
+}
+
+.cc-irh-privacy {
+  padding: 16px;
+  margin-bottom: 20px;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #1e40af;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.cc-irh-privacy p {
+  margin: 5px 0 0;
+}
+
+.cc-irh-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.cc-irh-review-section {
+  margin-top: 24px;
+}
+
+.cc-irh-review-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cc-irh-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cc-irh-empty {
+  padding: 32px 20px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  background: var(--irh-soft);
+  text-align: center;
+}
+
+.cc-irh-empty strong {
+  font-size: 15px;
+}
+
+.cc-irh-empty p {
+  margin: 8px 0 0;
+  color: var(--irh-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.cc-irh-review-list {
+  display: grid;
+  gap: 14px;
+}
+
+.cc-irh-review-card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--irh-border);
+  border-radius: 12px;
+  background: var(--irh-surface);
+}
+
+.cc-irh-review-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.cc-irh-author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cc-irh-author strong {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.cc-irh-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.cc-irh-review-date {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--irh-muted);
+}
+
+.cc-irh-difficulty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  color: #1d4ed8;
+}
+
+.cc-irh-difficulty strong {
+  font-size: 19px;
+}
+
+.cc-irh-difficulty span {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cc-irh-rounds {
+  display: inline-block;
+  padding: 5px 10px;
+  margin-top: 16px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cc-irh-review-notes {
+  margin: 14px 0 0;
+  font-size: 14px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cc-irh-review-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 16px;
+  margin-top: 16px;
+  border-top: 1px solid var(--irh-border);
+}
+
+.cc-irh-own-label {
+  margin-right: auto;
+  color: var(--irh-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Tablet */
+
+@media (max-width: 1024px) {
+  .cc-irh-stat {
+    padding: 16px;
+  }
+
+  .cc-irh-stat-value {
+    font-size: 26px;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 767px) {
+  .cc-irh-header {
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .cc-irh-header > .cc-irh-button {
+    width: 100%;
+  }
+
+  .cc-irh-heading h2 {
+    font-size: 18px;
+  }
+
+  .cc-irh-stats {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .cc-irh-stat {
+    padding: 16px;
+  }
+
+  .cc-irh-form,
+  .cc-irh-review-card,
+  .cc-irh-distribution {
+    padding: 16px;
+  }
+
+  .cc-irh-rating-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .cc-irh-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .cc-irh-form-actions .cc-irh-button {
+    width: 100%;
+  }
+
+  .cc-irh-review-actions {
+    justify-content: flex-start;
+  }
+
+  .cc-irh-own-label {
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-irh-button,
+  .cc-irh-bar-fill {
+    transition: none;
+  }
+}

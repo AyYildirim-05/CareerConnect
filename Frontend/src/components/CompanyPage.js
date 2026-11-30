@@ -1,12 +1,15 @@
-
 import React, { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { fetchCompany } from '../services/companyService';
+
 import JobCard from './JobCard';
+import InterviewReviewHub from './InterviewReviewHub';
 
 /**
- * Public company page with collapsible open jobs.
+ * Public company page with collapsible open jobs
+ * and anonymous interview reviews.
+ *
  * Used at /companies/:id.
  */
 export default function CompanyPage() {
@@ -38,11 +41,7 @@ export default function CompanyPage() {
         }
       } catch (err) {
         if (!cancelled) {
-          setError(
-            err.error ||
-            err.message ||
-            'Failed to load company page.'
-          );
+          setError(err.error || err.message || 'Failed to load company page.');
         }
       } finally {
         if (!cancelled) {
@@ -61,10 +60,7 @@ export default function CompanyPage() {
   if (loading) {
     return (
       <main className="cc-company-profile-page">
-        <div
-          className="cc-company-profile-state"
-          role="status"
-        >
+        <div className="cc-company-profile-state" role="status">
           Loading company page...
         </div>
       </main>
@@ -74,18 +70,14 @@ export default function CompanyPage() {
   if (error || !company) {
     return (
       <main className="cc-company-profile-page">
-        <div
-          className="cc-company-profile-error"
-          role="alert"
-        >
+        <div className="cc-company-profile-error" role="alert">
           {error || 'Company not found.'}
         </div>
       </main>
     );
   }
 
-  const isOwner =
-    user && String(user.id) === String(company.ownerId);
+  const isOwner = user && String(user.id) === String(company.ownerId);
 
   const details = [
     company.industry,
@@ -97,7 +89,7 @@ export default function CompanyPage() {
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
-    .map(word => word.charAt(0).toUpperCase())
+    .map((word) => word.charAt(0).toUpperCase())
     .join('');
 
   const website = company.website || '';
@@ -109,15 +101,11 @@ export default function CompanyPage() {
   return (
     <main className="cc-company-profile-page">
       <div className="cc-company-profile-container">
-
         {/* Company profile header */}
         <section className="cc-company-profile-card">
           {company.banner && (
             <div className="cc-company-profile-banner">
-              <img
-                src={company.banner}
-                alt={`${company.name} banner`}
-              />
+              <img src={company.banner} alt={`${company.name} banner`} />
             </div>
           )}
 
@@ -179,10 +167,7 @@ export default function CompanyPage() {
                 + Post a Job
               </Link>
 
-              <Link
-                to="/recruiter/jobs"
-                className="cc-company-profile-button"
-              >
+              <Link to="/recruiter/jobs" className="cc-company-profile-button">
                 Manage My Postings
               </Link>
             </div>
@@ -194,14 +179,11 @@ export default function CompanyPage() {
           className="cc-company-profile-section"
           aria-labelledby="cc-company-about-title"
         >
-          <h2 id="cc-company-about-title">
-            About the Company
-          </h2>
+          <h2 id="cc-company-about-title">About the Company</h2>
 
           <div className="cc-company-profile-about">
             <p>
-              {company.description ||
-                'No company description available yet.'}
+              {company.description || 'No company description available yet.'}
             </p>
           </div>
         </section>
@@ -211,25 +193,18 @@ export default function CompanyPage() {
           className="cc-company-profile-section cc-company-open-jobs"
           aria-labelledby="cc-company-jobs-title"
         >
-          <h2
-            id="cc-company-jobs-title"
-            className="cc-company-jobs-heading"
-          >
+          <h2 id="cc-company-jobs-title" className="cc-company-jobs-heading">
             <button
               type="button"
               className={`cc-company-jobs-toggle${
                 showJobs ? ' cc-company-jobs-toggle-active' : ''
               }`}
-              onClick={() => setShowJobs(prev => !prev)}
+              onClick={() => setShowJobs((prev) => !prev)}
               aria-expanded={showJobs}
               aria-controls="cc-company-jobs-content"
             >
               <span className="cc-company-jobs-toggle-left">
-
-                <span
-                  className="cc-company-jobs-icon"
-                  aria-hidden="true"
-                >
+                <span className="cc-company-jobs-icon" aria-hidden="true">
                   <svg
                     width="22"
                     height="22"
@@ -240,13 +215,8 @@ export default function CompanyPage() {
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   >
-                    <rect
-                      x="3"
-                      y="7"
-                      width="18"
-                      height="14"
-                      rx="2"
-                    />
+                    <rect x="3" y="7" width="18" height="14" rx="2" />
+
                     <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
                     <path d="M3 13h18" />
                     <path d="M10 13v2h4v-2" />
@@ -256,7 +226,6 @@ export default function CompanyPage() {
                 <span className="cc-company-jobs-toggle-text">
                   <span className="cc-company-jobs-title">
                     Open Jobs
-
                     <span className="cc-company-profile-job-count">
                       {jobs.length}
                     </span>
@@ -266,9 +235,7 @@ export default function CompanyPage() {
                     {jobs.length === 0
                       ? 'No available positions'
                       : `${jobs.length} available ${
-                          jobs.length === 1
-                            ? 'position'
-                            : 'positions'
+                          jobs.length === 1 ? 'position' : 'positions'
                         }`}
                   </span>
                 </span>
@@ -304,31 +271,33 @@ export default function CompanyPage() {
             className="cc-company-jobs-content"
             hidden={!showJobs}
           >
-            {showJobs && (
-              jobs.length === 0 ? (
+            {showJobs &&
+              (jobs.length === 0 ? (
                 <div className="cc-company-profile-empty">
                   <h3>No open roles right now</h3>
+
                   <p>
-                    This company has no published job
-                    opportunities at the moment.
+                    This company has no published job opportunities at the
+                    moment.
                   </p>
                 </div>
               ) : (
                 <div className="cc-company-profile-jobs">
-                  {jobs.map(job => (
-                    <div
-                      key={job.id}
-                      className="cc-company-profile-job"
-                    >
+                  {jobs.map((job) => (
+                    <div key={job.id} className="cc-company-profile-job">
                       <JobCard job={job} />
                     </div>
                   ))}
                 </div>
-              )
-            )}
+              ))}
           </div>
         </section>
 
+        {/* US-19: Anonymous Interview Review Hub */}
+        <InterviewReviewHub
+          key={company.id || id}
+          companyId={company.id || id}
+        />
       </div>
     </main>
   );
