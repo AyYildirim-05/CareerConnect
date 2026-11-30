@@ -70,44 +70,112 @@ test('NotificationController returns 500 when NotificationModel throws', async (
   assert.strictEqual(res.statusCode, 500);
 });
 
-test('DeadlineService.checkExpiringSavedJobs notifies users who saved jobs expiring in window', async (t) => {
+test('DeadlineService.checkExpiringSavedJobs notifies users only for published saved jobs expiring within 0-3 days', async (t) => {
   const mockFs = createMockFirestore();
   t.mock.method(db, 'getFirestore', () => mockFs);
 
-  const created = [];
-  t.mock.method(NotificationModel, 'create', async (payload) => {
-    created.push(payload);
-    return payload;
-  });
-
-  const in30Days = new Date(
-    Date.now() + 30 * 24 * 60 * 60 * 1000
+  const now = Date.now();
+  const in2Days = new Date(now + 2 * 24 * 60 * 60 * 1000).toISOString();
+  const in10Days = new Date(now + 10 * 24 * 60 * 60 * 1000).toISOString();
+  const expiredYesterday = new Date(
+    now - 1 * 24 * 60 * 60 * 1000
   ).toISOString();
-  const in5Days = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString();
 
   await mockFs.collection('jobPostings').doc('job-soon').set({
     title: 'Cloud Engineer',
-    expiresAt: in30Days
+    status: 'published',
+    expiresAt: in2Days
   });
-  await mockFs.collection('jobPostings').doc('job-other').set({
-    title: 'Outside Window Role',
-    expiresAt: in5Days
+  await mockFs.collection('jobPostings').doc('job-closed').set({
+    title: 'Closed Role',
+    status: 'closed',
+    expiresAt: in2Days
   });
+  await mockFs.collection('jobPostings').doc('job-far').set({
+    title: 'Far Deadline Role',
+    status: 'published',
+    expiresAt: in10Days
+  });
+  await mockFs.collection('jobPostings').doc('job-past').set({
+    title: 'Expired Role',
+    status: 'published',
+    expiresAt: expiredYesterday
+  });
+
   await mockFs.collection('savedJobs').doc('s1').set({
     userId: 'seeker-1',
     jobId: 'job-soon'
   });
   await mockFs.collection('savedJobs').doc('s2').set({
     userId: 'seeker-2',
-    jobId: 'job-other'
+    jobId: 'job-far'
+  });
+  await mockFs.collection('savedJobs').doc('s3').set({
+    userId: 'seeker-3',
+    jobId: 'job-past'
+  });
+  await mockFs.collection('savedJobs').doc('s4').set({
+    userId: 'seeker-4',
+    jobId: 'job-closed'
   });
 
-  await DeadlineService.checkExpiringSavedJobs();
+  const summary = await DeadlineService.checkExpiringSavedJobs({
+    now: new Date(now)
+  });
 
-  assert.strictEqual(created.length, 1);
-  assert.strictEqual(created[0].userId, 'seeker-1');
-  assert.strictEqual(created[0].jobId, 'job-soon');
-  assert.match(created[0].message, /Cloud Engineer/);
+  assert.strictEqual(summary.notificationsCreated, 1);
+
+  const seeker1Notifs = await NotificationModel.findByUser('seeker-1');
+  assert.strictEqual(seeker1Notifs.length, 1);
+  assert.strictEqual(seeker1Notifs[0].jobId, 'job-soon');
+  assert.strictEqual(seeker1Notifs[0].type, 'deadline_reminder');
+  assert.match(seeker1Notifs[0].message, /Cloud Engineer/);
+  assert.match(seeker1Notifs[0].message, /2 days/);
+
+  assert.strictEqual(
+    (await NotificationModel.findByUser('seeker-2')).length,
+    0
+  );
+  assert.strictEqual(
+    (await NotificationModel.findByUser('seeker-3')).length,
+    0
+  );
+  assert.strictEqual(
+    (await NotificationModel.findByUser('seeker-4')).length,
+    0
+  );
+});
+
+test('DeadlineService.checkExpiringSavedJobs deduplicates reminders across repeated runs', async (t) => {
+  const mockFs = createMockFirestore();
+  t.mock.method(db, 'getFirestore', () => mockFs);
+
+  const now = Date.now();
+  const in12Hours = new Date(now + 12 * 60 * 60 * 1000).toISOString();
+
+  await mockFs.collection('jobPostings').doc('job-urgent').set({
+    title: 'Urgent DevOps Role',
+    status: 'published',
+    expiresAt: in12Hours
+  });
+  await mockFs.collection('savedJobs').doc('s-urgent').set({
+    userId: 'seeker-dedup',
+    jobId: 'job-urgent'
+  });
+
+  const firstRun = await DeadlineService.checkExpiringSavedJobs({
+    now: new Date(now)
+  });
+  const secondRun = await DeadlineService.checkExpiringSavedJobs({
+    now: new Date(now + 60 * 1000)
+  });
+
+  assert.strictEqual(firstRun.notificationsCreated, 1);
+  assert.strictEqual(secondRun.notificationsCreated, 0);
+
+  const notifs = await NotificationModel.findByUser('seeker-dedup');
+  assert.strictEqual(notifs.length, 1);
+  assert.match(notifs[0].message, /12 hours/);
 });
 
 test('DeadlineService.checkExpiringSavedJobs exits safely when Firestore is uninitialized', async (t) => {
