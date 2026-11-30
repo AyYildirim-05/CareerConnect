@@ -1,15 +1,18 @@
-| Date | Time | Notes |
+# CareerConnect — Meeting Minutes
+
+| Date | Duration | Notes & Key Decisions |
 | :--- | :--- | :--- |
-| 17 septembre | 15 mins | Created discord |
-| 24 septembre | 75 mins | Created the tasks and started doing task seperation |
-| 26 septembre | 120 mins | Meeting before submission one. Checking if all requirements are met and writing the submission document. |
-| 1 octobre | ~60 mins | Talked about the requirements for submission two, the needed user stories, and who does what. |
-| 8 octobre | 25 mins | Talked about the current progress of everyone's user story. |
-| 22 octobre | 25 mins | Discussed the remaining task that was left for sprint 2. Distributed new tasks to people that have finished theirs. |
-| 26 octobre | 75 mins | Meeting before submission two. Checking if all requirements are met and writing the submission document. |
-| 29 octobre | 25 mins | Task distribution for sprint 3. Discussed the details of certain user stories. Decided to create a front end user story.|
-| 5 november | 25 mins | Discussed the progress of everyones user stories. |
-| 12 november| 35 mins|  The current state of the project: the frontend, everyone's individual progress. Who is available to do some new user stories. |
-| 16 november | 25 mins | Dscussed the scope of the project. Decided to remove 2 tasks and distribute the remaining between us. |
-| 19 november | 30 mins | Talked about task seperation. Talked about improvements on the implemented funcitonalities for sprint 3. Further talked about the scope of the project. 
-| 26 november | 30 mins | Feature adjustement, project deadline, final presentation setup. |
+| 2026-09-17 | 15 mins | Created team Discord server and established communication channels. |
+| 2026-09-24 | 75 mins | Created initial backlog tasks and divided work among team members. |
+| 2026-09-26 | 120 mins | Pre-submission review for Sprint 1: verified all requirements were met and drafted the Sprint 1 submission document. |
+| 2026-10-01 | ~60 mins | Reviewed Sprint 2 requirements, refined user stories, and assigned ownership for each feature. |
+| 2026-10-08 | 25 mins | Weekly stand-up: reviewed progress across all active user stories. |
+| 2026-10-22 | 25 mins | Reviewed remaining Sprint 2 tasks and redistributed open items to members who finished early. |
+| 2026-10-26 | 75 mins | Pre-submission review for Sprint 2: checked all deliverables and completed the Sprint 2 submission document. |
+| 2026-10-29 | 25 mins | Sprint 3 task distribution, clarified details on user stories, and created a dedicated frontend UI consistency user story (US-25). |
+| 2026-11-05 | 25 mins | Weekly stand-up: reviewed everyone's progress on Sprint 3 user stories. |
+| 2026-11-12 | 35 mins | Reviewed project status, frontend integration progress, and team bandwidth for additional user stories. |
+| 2026-11-16 | 25 mins | Reviewed project scope, removed 2 out-of-scope tasks, and redistributed remaining work. |
+| 2026-11-19 | 30 mins | Divided remaining Sprint 3 tasks, discussed improvements to implemented features, and aligned on final scope. |
+| 2026-11-26 | 30 mins | Discussed feature adjustments, Sprint 4 deadline, and final presentation setup. |
+| 2026-11-30 | 45 mins | Sprint 4 quality & maintenance check-in: audited Sprint 4 deliverables (static analysis, PR code reviews, unit/acceptance tests, AI feature validation, contribution logs, and per-member AI log PDFs) and planned final wrap-up tasks. |
