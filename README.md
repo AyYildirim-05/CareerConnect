@@ -77,7 +77,7 @@ Simultaneously, recruiters can manage both their personal recruiter profile and 
 | **Authentication & Security** | JWT (`jsonwebtoken`), `bcryptjs`, Rate Limiting, Input Sanitization | Role-Based Access Control (`Job Seeker` / `Recruiter`), hashed passwords, and burst/hourly rate limiting on GenAI endpoints |
 | **Document & Media Processing** | `multer`, `pdf-parse`, HTML5 Canvas (`ImageCropper.js`) | Multipart PDF resume upload/extraction and interactive client-side cropping for company logos and banners |
 | **Generative AI** | Google Gemini API (`gemini-flash-lite-latest` / `gemini-3.6-flash`) | Resume critique, job compatibility & skill-gap analysis (with local analyzer fallback), cover letter generation, and automated mock interview generation & evaluation |
-| **Testing, Linting & CI/CD** | Node.js Test Runner (`node --test`), Jest (`react-scripts test`), ESLint, Prettier, GitHub Actions | 22 backend test suites (213 tests) with coverage reporting, 17 frontend Jest test suites (40 tests), ESLint/Prettier static checks, and automated CI verifying lint, tests, and production builds |
+| **Testing, Linting & CI/CD** | Node.js Test Runner (`node --test`), Jest (`react-scripts test`), ESLint, Prettier, GitHub Actions | 23 backend test suites (242 tests) with coverage reporting, 17 frontend Jest test suites (40 tests), ESLint/Prettier static checks, and automated CI verifying lint, tests, and production builds |
 
 ---
 
@@ -89,8 +89,9 @@ Simultaneously, recruiters can manage both their personal recruiter profile and 
 3. **Automated Resume Parsing & Editable JSON Profile (US-21)**: Extracts work experience, education, skills, and personal details from uploaded PDF resumes into structured, manually editable fields with JSON upload and download support.
 4. **Job Search & Multi-Criteria Filtering (US-04)**: Debounced search and multi-parameter filtering across published job postings (keywords, location, category/department, work mode, employment type).
 5. **Saved Jobs & Automated Deadline Alerts**: Bookmark jobs to a Saved Jobs dashboard; a background `DeadlineService` periodically checks upcoming `0–3 day` job deadlines with reminder deduplication and notifies candidates before postings expire.
-6. **Application Submission, Withdrawal, Funnel Tracking & Analytics (US-05, US-32, US-33)**: Apply to jobs with a resume and optional cover letter, cancel/withdraw active applications atomically with confirmation dialogs, track the full 5-stage lifecycle (`Applied` → `Under Review` → `Interview` → `Offered` → `Rejected`), inspect archived job details even after postings close, and view visual pipeline analytics on `/application-analytics`.
-7. **Unified Responsive UI (US-25)**: Consistent global design system across dashboards, job cards, company pages, navigation, and modals.
+6. **Application Submission, Withdrawal, Funnel Tracking & Analytics (US-05, US-32, US-33)**: Apply to jobs with a resume and optional cover letter, cancel/withdraw active applications atomically with confirmation dialogs, toast feedback, and in-app notifications, track the full 5-stage lifecycle (`Applied` → `Under Review` → `Interview` → `Offered` → `Rejected`), inspect archived job details even after postings close, and view visual pipeline analytics on `/application-analytics`.
+7. **Anonymous Interview Review Hub (US-19)**: Eligible job seekers can publish, edit, and delete anonymous company interview reviews (difficulty, outcome, rating, and notes) directly on company pages (`/companies/:id`).
+8. **Unified Responsive UI (US-25)**: Consistent global design system across dashboards, job cards, company pages, navigation, and modals.
 
 ### Recruiter & Company Management Features
 1. **Recruiter Personal Profile Management (US-35)**: Recruiters can view and edit their own personal professional profile (name, phone, job title/position, department, location, and bio) on `/profile` alongside their company page.
@@ -102,7 +103,7 @@ Simultaneously, recruiters can manage both their personal recruiter profile and 
 
 ### Communication & Notifications
 1. **In-App Direct Messaging & Conversation History Management (US-07, US-31)**: Dedicated `/messages` hub enabling direct conversation threads between Job Seekers and Recruiters, with per-user soft delete, clear history, and automatic mutual Firestore batch purge once all participants remove a thread.
-2. **In-App Notification Center**: Real-time notifications for application submissions, status updates, and approaching saved-job deadlines, with per-item read, mark-all-read, and clear-all controls.
+2. **In-App Notification Center**: Real-time notifications for application submissions, withdrawals (recruiter & seeker confirmation alerts with instant navbar refresh), status updates, and approaching saved-job deadlines, with per-item read, mark-all-read, and clear-all controls.
 
 ### Generative AI Suite
 1. **AI Resume Feedback & Critique**: Analyzes an uploaded PDF resume (optionally targeted toward a desired role/job) and returns structured strengths, weaknesses, and actionable revision recommendations.
@@ -127,7 +128,8 @@ All endpoints are served under `/api` (default base URL: `http://localhost:5500/
 | `/api/resumes` | PDF resume upload & parsing, structured JSON profile CRUD/download, and AI resume feedback |
 | `/api/companies` | Public company directory/pages, recruiter company create/join/update, and logo/banner media endpoints |
 | `/api/jobs` | Job search & listing, recruiter job CRUD/publish, applicant triage & filtering (`/api/jobs/:id/applicants`), saved job bookmarks, and AI job match analysis |
-| `/api/applications` | Application submission, transactional withdrawal (`DELETE`), seeker tracking/stats/archived details, recruiter applicant review, notes, status updates, notification templates, and job closure |
+| `/api/applications` | Application submission, transactional withdrawal (`DELETE`) with notifications, seeker tracking/stats/archived details, recruiter applicant review, notes, status updates, notification templates, and job closure |
+| `/api/company-reviews` | Anonymous interview reviews per company, eligibility checks, and job-seeker review CRUD (`US-19`) |
 | `/api/conversations` | In-app direct messaging conversations and message threads |
 | `/api/notifications` | In-app notification listing, read toggles, and clear-all |
 | `/api/mock-interviews` *(alias `/api/interviews`)* | Start/resume mock interviews, save transcripts, add custom/AI questions, run AI evaluations, and manage saved critiques |
@@ -215,7 +217,7 @@ The frontend runs at `http://localhost:3000` and communicates with the backend a
 If no Firebase credentials are configured (or when `DB_PROVIDER=mock`), the backend automatically initializes an **In-Memory Firestore Provider** (`Backend/config/mockFirestore.js`) for local development and automated testing without requiring cloud credentials. Register a new Job Seeker or Recruiter account through `/register`, or populate realistic local/staging test data (3 companies, 3 recruiters, 5 job seekers, postings, and applications) with the guarded seeding utility (`Backend/scripts/runSeed.js`, blocked when `NODE_ENV=production`).
 
 ### 5. Running Tests & Linting
-Backend unit and integration tests use Node's native test runner (`node --test`) across **22 test suites (213 tests)** covering authentication & RBAC, seeker/recruiter profiles, PDF resume storage & parsing, company branding, job postings/deadlines/search, saved jobs, applications & withdrawal, candidate triage filtering, notifications & deduplicated deadline reminders, conversation history, database seeding, cover letters, AI job matching & `100 → 0` recommendations, resume feedback, and mock interviews. Frontend unit tests use Jest (`react-scripts test`) across **17 test suites (40 tests)** covering auth/RBAC, dashboards, navigation & notifications, job search & AI-ranked listings, saved jobs, application submission/tracking/analytics, recruiter skill filtering, AI components, and API services. See the **[Wiki — Testing](https://github.com/AyYildirim-05/CareerConnect/wiki/Testing)** page for the full inventory.
+Backend unit and integration tests use Node's native test runner (`node --test`) across **23 test suites (242 tests)** covering authentication & RBAC, seeker/recruiter profiles, PDF resume storage & parsing, company branding, anonymous interview reviews (`US-19`), job postings/deadlines/search, saved jobs, applications & withdrawal notifications, candidate triage filtering, notifications & deduplicated deadline reminders, conversation history, database seeding, cover letters, AI job matching & `100 → 0` recommendations, resume feedback, and mock interviews. Frontend unit tests use Jest (`react-scripts test`) across **17 test suites (40 tests)** covering auth/RBAC, dashboards, navigation & notifications, job search & AI-ranked listings, saved jobs, application submission/withdrawal/tracking/analytics, recruiter skill filtering, AI components, and API services. See the **[Wiki — Testing](https://github.com/AyYildirim-05/CareerConnect/wiki/Testing)** page for the full inventory.
 
 ```bash
 # Run backend tests from the repository root
@@ -241,7 +243,7 @@ npm run lint
   * `develop` / `dev`: Integration branches for sprint work when active.
 * **Feature & Fix Branches**:
   * Features: `feature/US-<id>-<short-description>` (e.g., `feature/US-04-job-search-filtering`, `feature/US-25-ui-consistency`)
-  * Bugfixes: `bugfix/<issue-id>-<short-description>`
+  * Bugfixes: `bugfix/<issue-id>-<short-description>` or `fix/<short-description>`
 * **Pull Request (PR) Requirements**:
   1. Link the PR to its corresponding GitHub Issue (`Closes #IssueNumber`).
   2. Obtain at least **one peer code review approval** before merging.
@@ -288,7 +290,7 @@ Team meeting logs, AI usage transcripts, validation reports, static analysis rep
 * **Sprint 1 — Foundation & Core Auth**: Repository & Agile board initialization, Firestore OOP data models + in-memory demo provider, role-based registration & JWT login (US-01), initial PDF resume upload & viewer, and project documentation.
 * **Sprint 2 — Core Job Marketplace & First GenAI Features**: Job Seeker profile & PDF resume management (US-02), automated PDF-to-JSON resume parsing with manual editing (US-21), company profiles & recruiter job postings CRUD with logo cropping, job search & multi-criteria filtering (US-04), saved jobs & bookmarks, in-app direct messaging (US-07), GitHub Actions CI pipeline, AI resume feedback, and AI job compatibility & skill-gap analyzer.
 * **Sprint 3 — Full Pipeline, Analytics & Advanced GenAI**: Application submission & pipeline tracking (US-05), application analytics & history charts, notification & deadline reminder system, job posting deadlines, company banner cropping, AI automated mock interview engine with 100-point rubric evaluation & custom questions (US-12), recruiter notification templates & job closure workflow (US-20), AI cover letter generator with application attachment & recruiter review panel with notes, and responsive UI standardization (US-25).
-* **Sprint 4 — Quality Assurance, Maintenance & Finalization**: Database cleanup & seeding utility (US-27), full-repository ESLint & Prettier enforcement in CI (US-30), CI coverage reporting & artifacts, candidate triage filtering backend & UI (US-15, US-34), conversation history deletion & mutual Firestore purge (US-31), transactional application withdrawal workflow (US-32), `"Under Review"` 5-stage application lifecycle status (US-33), recruiter personal profile management (US-35), AI job recommendations ranked `100% → 0%` (US-36), category/department job filtering, `0–3 day` deduplicated deadline reminders, expanded backend & frontend unit test suites in CI (22 backend / 213 tests + 17 frontend / 40 tests), dedicated GitHub Wiki Testing section, and Sprint 4 quality/validation reports (`AI_Feature_Validation.md`, `Static_Analysis_Report.md`, `Contribution_Log.md`).
+* **Sprint 4 — Quality Assurance, Maintenance & Finalization**: Database cleanup & seeding utility (US-27), full-repository ESLint & Prettier enforcement in CI (US-30), CI coverage reporting & artifacts, candidate triage filtering backend & UI (US-15, US-34), conversation history deletion & mutual Firestore purge (US-31), transactional application withdrawal workflow with in-app notifications & confirmation toasts (US-32), `"Under Review"` 5-stage application lifecycle status (US-33), recruiter personal profile management (US-35), AI job recommendations ranked `100% → 0%` (US-36), anonymous interview review hub (US-19), category/department job filtering, `0–3 day` deduplicated deadline reminders, expanded backend & frontend unit test suites in CI (23 backend / 242 tests + 17 frontend / 40 tests), dedicated GitHub Wiki Testing section, and Sprint 4 quality/validation reports (`AI_Feature_Validation.md`, `Static_Analysis_Report.md`, `Contribution_Log.md`).
 
 ---
 
@@ -305,13 +307,13 @@ CareerConnect/
 │   ├── config/
 │   │   ├── db.js                        # Firestore / Mock Firestore / PostgreSQL initializer
 │   │   └── mockFirestore.js             # In-memory Firestore provider for local dev & tests
-│   ├── controllers/                     # Route handlers (auth, jobs, applications, companies, profile, resumes, messages, notifications, mock interviews, job match)
+│   ├── controllers/                     # Route handlers (auth, jobs, applications, companies, company reviews, profile, resumes, messages, notifications, mock interviews, job match)
 │   ├── middleware/                      # JWT auth & RBAC, Multer file uploads, AI rate limiter
-│   ├── models/                          # Firestore data models (user, jobSeeker, recruiter, company, jobPosting, savedJob, application, applicationNote, conversation, message, notification, mockInterview)
+│   ├── models/                          # Firestore data models (user, jobSeeker, recruiter, company, companyReview, jobPosting, savedJob, application, applicationNote, conversation, message, notification, mockInterview)
 │   ├── routes/                          # Express REST API routers
 │   ├── scripts/                         # Guarded database cleanup & seeding utilities (seed.js, runSeed.js)
 │   ├── services/                        # Business logic & GenAI services (Gemini resume feedback, compatibility & local fallback, cover letter, mock interview & evaluation, PDF parser, deadlineService.js, notifications, sanitization)
-│   ├── tests/                           # 22 Node test suites (213 tests, node --test)
+│   ├── tests/                           # 23 Node test suites (242 tests, node --test)
 │   ├── uploads/                         # Local storage for uploaded PDF resumes
 │   ├── package.json
 │   └── server.js                        # Express entry point (port 5500)
@@ -319,7 +321,7 @@ CareerConnect/
 │   ├── .eslintrc.json                   # Frontend ESLint configuration
 │   ├── public/
 │   └── src/
-│       ├── components/                  # UI components & Jest tests (Dashboard, Navbar, JobListings, JobCard, JobSearchFilter, MyJobPostings, JobPostingForm, Companies, CompanyPage, CompanyForm, ImageCropper, ApplyButton, ApplicationTracker, ApplicationCharts, ApplicantReviewPanel, SkillTagFilter, SavedJobs, Messages, ResumeUpload, ResumeProfileEditor, ProfileResumeManager, ResumeFeedbackCard, JobMatchWidget, SkillGapAnalysisPanel, CoverLetterGenerator, MockInterviewModal, MockInterviewScorecard, MockInterviewWidget, SavedCritiques, NotificationTemplateModal)
+│       ├── components/                  # UI components & Jest tests (Dashboard, Navbar, JobListings, JobCard, JobSearchFilter, MyJobPostings, JobPostingForm, Companies, CompanyPage, CompanyForm, InterviewReviewHub, ImageCropper, ApplyButton, ApplicationTracker, ApplicationCharts, ApplicantReviewPanel, SkillTagFilter, SavedJobs, Messages, ResumeUpload, ResumeProfileEditor, ProfileResumeManager, ResumeFeedbackCard, JobMatchWidget, SkillGapAnalysisPanel, CoverLetterGenerator, MockInterviewModal, MockInterviewScorecard, MockInterviewWidget, SavedCritiques, NotificationTemplateModal)
 │       ├── context/                     # AuthContext
 │       ├── hooks/                       # Custom hooks (useDebounce)
 │       ├── pages/                       # Page views & Jest tests (Profile, ResumeManagement, ApplicationAnalytics, ApplicationTracking)
@@ -343,7 +345,7 @@ CareerConnect/
 
 | Member Name | Student ID | GitHub Handle | Primary Role | Key Contributions |
 |---|---|---|---|---|
-| **Ahmet Yusuf Yildirim** | `40340020` | `@AyYildirim-05` | Scrum Master / Full-Stack & AI | Repository & Agile setup, Auth (US-01), Firestore OOP models, PDF viewer & JSON resume parser (US-21), GitHub Actions CI & ESLint (US-30), AI resume feedback, AI job compatibility & skill-gap analyzer, Automated mock interview engine & grading UI, Conversation history (US-31), Application withdrawal (US-32), Under Review status & applicant filter UI (US-33/34), Recruiter profile (US-35), Unit tests, Sprint 4 quality/validation reports & meeting minutes |
+| **Ahmet Yusuf Yildirim** | `40340020` | `@AyYildirim-05` | Scrum Master / Full-Stack & AI | Repository & Agile setup, Auth (US-01), Firestore OOP models, PDF viewer & JSON resume parser (US-21), GitHub Actions CI & ESLint (US-30), AI resume feedback, AI job compatibility & recommendations (US-36), Automated mock interview engine & grading UI, Conversation history (US-31), Application withdrawal & notifications (US-32), Under Review status & applicant filter UI (US-33/34), Recruiter profile (US-35), Unit tests, Sprint 4 quality/validation reports & meeting minutes |
 | **Le Viet Cuong** | `40151142` | `@cuonglv1108` | Frontend & Profile Lead | Job Seeker profile management (US-02), PDF resume upload/preview/delete integration, Global CSS design system & responsive UI consistency (US-25) |
 | **Nassim Saidi** | `40345885` | `@nassimsaidipro` | Backend & Recruiter Lead | Company profiles & multi-recruiter support, logo & banner upload/cropping, recruiter job postings CRUD & deadlines, cover letter attachment & recruiter applicant review panel with notes (US-14), backend unit tests |
 | **Darwinsh Saint-Jean** | `40341644` | `@Darivaci` | Full-Stack Developer | Job model, Saved Jobs & bookmarking, Notification & deadline reminder system (seeker & recruiter status alerts), Application history & analytics charts, AI Cover Letter generator |
