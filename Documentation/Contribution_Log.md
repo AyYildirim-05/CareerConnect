@@ -45,7 +45,10 @@ This document tracks individual contributions across **Sprint 1–4** based on G
   * **US-31**: Implemented conversation delete, clear history, and automatic mutual Firestore purge + unit tests (`732bc4e`).
   * **US-32**: Implemented transactional application withdrawal (`DELETE /api/applications/:id` and `/job/:jobId`), confirmation dialogs, and unit tests (`fb548a0`, `f0045ce`).
   * Reviewed and merged PR #66 (US-15) (`63916ed`).
-  * Repository cleanup & Sprint 4 quality documentation (`deadlineService.js` rename, Static Analysis Report, AI Feature Validation, Contribution Log, README Sprint 4 update).
+  * Repository cleanup & Sprint 4 quality documentation (`deadlineService.js` rename, `AI_Feature_Validation.md`, `Static_Analysis_Report.md`, `Contribution_Log.md`, `README.md` Sprint 4 update — PR #80 `a8e9aae`).
+  * **US-33 & US-34**: Implemented 5-stage `"Under Review"` application lifecycle status and wired recruiter applicant filters (status, date range, keyword, sort, `SkillTagFilter`) across Backend & Frontend (PR #83 `cda274d`).
+  * Added missing Backend (`auth.test.js`, `profile.test.js`, `notification.test.js`) and Frontend Jest unit tests (`SkillTagFilter.test.js`, `JobSearchFilter.test.js`, `applicationService.test.js`) wired into CI, plus resolved post-merge lint/lockfile/Prettier fixes (PR #84 `60df727`, PR #85 `3c0e4db`, `a922741`, `89180e0`).
+  * **US-35**: Implemented Recruiter Personal Profile viewing & editing across Backend (`profileRoutes.js`, `profileController.js`), Frontend (`App.js`, `Profile.js`, `Dashboard.js`, `Navbar.js`), and Backend/Frontend unit tests (PR #90 `5722eca`).
 
 ---
 
@@ -103,6 +106,7 @@ This document tracks individual contributions across **Sprint 1–4** based on G
   * **US-15 (Backend)**: Started candidate triage & filtering engine (`e338dea`, `4ed8313`).
 * **Sprint 4**:
   * **US-15**: Completed recruiter candidate filtering and skill search engine + `candidateTriage.test.js`, resolved branch sync, and merged via PR #66 (`3a49426`, `032a411`, `63916ed`).
+  * **US-27**: Implemented guarded database cleanup & realistic data seeding utility (`Backend/scripts/seed.js`, `runSeed.js`, `seed.test.js`) merged via PR #79 (`5dc6fbe`, `ae4fb68`).
 
 ---
 

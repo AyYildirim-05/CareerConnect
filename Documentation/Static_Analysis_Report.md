@@ -38,8 +38,10 @@ Running ESLint (`--max-warnings=0`), Prettier, and repository structure audits a
 | **SA-04** | Regex / Security Hygiene | ESLint (`no-useless-escape`, `no-control-regex`) | `Backend/services/coverLetterService.js`, `Backend/services/sanitize.js` | Redundant regex escape sequences and intentional ASCII control-character stripping flagged by ESLint. | Cleaned unnecessary escapes in `coverLetterService.js` and explicitly documented/annotated the intentional control-character sanitization regex in `sanitize.js` (`eslint-disable-next-line no-control-regex`). | [`fb00c35`](https://github.com/AyYildirim-05/CareerConnect/commit/fb00c35) |
 | **SA-05** | Code Style / Maintainability | Prettier (`prettier@3.3.3`) | `Backend/controllers/applicationController.js`, `Backend/models/applicationModel.js`, `Backend/routes/applicationRoutes.js`, `Frontend/src/components/MyJobPostings.js`, `ApplyButton.js`, `ApplicationTracker.js`, `JobListings.js`, `SavedJobs.js` (13 files) | Inconsistent indentation, semicolons, quotes, and trailing commas across recently merged Sprint 3/4 features caused CI formatting failures. | Standardized formatting across all 13 affected backend and frontend files using `.prettierrc`. | [`42038ad`](https://github.com/AyYildirim-05/CareerConnect/commit/42038ad) |
 | **SA-06** | Build Reproducibility / CI Defect | `npm ci` Lockfile Check | `Frontend/package-lock.json` | Lockfile drift (`Missing: yaml@2.9.1 from lock file`) broke clean CI installs across npm 10 and npm 11. | Regenerated and synchronized `Frontend/package-lock.json` so `npm ci` succeeds deterministically in GitHub Actions. | [`d7c5ff3`](https://github.com/AyYildirim-05/CareerConnect/commit/d7c5ff3) |
-| **SA-07** | Maintainability / Tool Blindspot | Repository Audit + `node --check` | `Backend/services/deadlineService` → `Backend/services/deadlineService.js` | File lacked a `.js` extension, causing both `find Backend -name "*.js"` syntax checks and ESLint to silently skip it. | Renamed to `Backend/services/deadlineService.js`, formatted to match `.prettierrc`, and verified with `node --check` and ESLint. | *Sprint 4 Cleanup PR (Pending Merge)* |
-| **SA-08** | Dependency Hygiene & Test Script | Repository Audit | `package.json`, `Frontend/package.json` | Root `package.json` declared a duplicate `multer` dependency belonging to `Backend/`; `Frontend/package.json` lacked a `test` script even though root defined `test:frontend`. | Removed stray root `multer` dependency and added `"test"` script to `Frontend/package.json`. | *Sprint 4 Cleanup PR (Pending Merge)* |
+| **SA-07** | Maintainability / Tool Blindspot | Repository Audit + `node --check` | `Backend/services/deadlineService` → `Backend/services/deadlineService.js` | File lacked a `.js` extension, causing both `find Backend -name "*.js"` syntax checks and ESLint to silently skip it. | Renamed to `Backend/services/deadlineService.js`, formatted to match `.prettierrc`, and verified with `node --check` and ESLint. | [`a8e9aae`](https://github.com/AyYildirim-05/CareerConnect/commit/a8e9aae) (PR #80) |
+| **SA-08** | Dependency Hygiene & Test Script | Repository Audit | `package.json`, `Frontend/package.json` | Root `package.json` declared a duplicate `multer` dependency belonging to `Backend/`; `Frontend/package.json` lacked a `test` script even though root defined `test:frontend`. | Removed stray root `multer` dependency and added `"test"` script to `Frontend/package.json`. | [`a8e9aae`](https://github.com/AyYildirim-05/CareerConnect/commit/a8e9aae) (PR #80) |
+| **SA-09** | Dead Component Integration | Repository Audit | `Frontend/src/components/SkillTagFilter.js`, `Frontend/src/components/MyJobPostings.js` | `SkillTagFilter` from PR #66 was unused dead code and recruiters lacked status/date applicant filtering in the UI. | Integrated `SkillTagFilter` with status, date-range, keyword, and sort controls into `MyJobPostings.js` and extended `ApplicationModel.filterByJob`. | [`cda274d`](https://github.com/AyYildirim-05/CareerConnect/commit/cda274d) (PR #83) |
+| **SA-10** | Merge Defect / Duplicate Key & Parsing Error | ESLint (`no-dupe-keys`, `no-unused-vars`, parsing error) + Prettier | `Backend/config/mockFirestore.js`, `Backend/tests/seed.test.js`, `Frontend/src/components/Dashboard.js`, `Frontend/package-lock.json` | Post-merge duplicate `runTransaction` key shadowed atomic transactions; `seed.test.js` had unused vars and did not isolate `DB_PROVIDER=mock`; duplicate `const displayName` broke `Dashboard.js`; commit `5dc6fbe` reverted `yaml@2.9.1` in `Frontend/package-lock.json`. | Removed duplicate `runTransaction`, isolated `seed.test.js` to mock Firestore, deduplicated & formatted `Dashboard.js`, and restored `yaml@2.9.1` in lockfile. | [`3c0e4db`](https://github.com/AyYildirim-05/CareerConnect/commit/3c0e4db), [`a922741`](https://github.com/AyYildirim-05/CareerConnect/commit/a922741), [`89180e0`](https://github.com/AyYildirim-05/CareerConnect/commit/89180e0) (PR #85) |
 
 ---
 
@@ -58,12 +60,13 @@ Beyond static analysis fixes, the following targeted maintenance and reliability
 
 ---
 
-## 4. Known Remaining Maintenance Items (Tracked for Completion)
+## 4. Verification Snapshot (2026-11-30)
 
-* **Unused Frontend Component**: `Frontend/src/components/SkillTagFilter.js` (introduced in PR #66) is not yet wired into `MyJobPostings.js` — tracked for integration alongside recruiter applicant status/date filtering.
-* **Test Coverage Expansion**: Five backend modules (`authController.js`, `profileController.js`, `profileResumeController.js`, `notificationController.js`, `deadlineService.js`) and React frontend components currently lack dedicated unit test files.
-* **Current Verification Snapshot (2026-11-30)**:
-  * `cd Backend && npm run lint` → **0 errors, 0 warnings**
-  * `cd Frontend && npm run lint` → **0 errors, 0 warnings**
-  * `node --check Backend/services/deadlineService.js` → **Passed**
-  * `cd Backend && npm test` → **18 test suites (188 tests)**
+All previously identified Sprint 4 maintenance items — integrating `SkillTagFilter.js` (PR #83), covering the 5 untested backend modules and adding frontend Jest tests to CI (PR #84 & PR #90), and resolving post-merge lint/lockfile issues (PR #85) — have been completed and verified on `main`:
+
+* `cd Backend && npm run lint` → **0 errors, 0 warnings**
+* `cd Frontend && npm run lint` → **0 errors, 0 warnings**
+* `node --check` on all Backend `.js` files (including `deadlineService.js`) → **Passed**
+* `cd Backend && npm test` → **22 test suites (207 tests passing)**
+* `CI=true npm run test:frontend` → **4 Jest test suites (10 tests passing)**
+* `cd Frontend && CI=true npm run build` → **Compiled successfully**
