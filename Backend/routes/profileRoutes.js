@@ -1,4 +1,3 @@
-
 const express = require('express');
 const router = express.Router();
 
@@ -21,15 +20,19 @@ const {
 } = require('../controllers/profileResumeController');
 
 router.use(authenticateToken);
-router.use(authorizeRoles('Job Seeker'));
 
-// Existing profile routes - unchanged.
-router.get('/', getProfile);
-router.put('/', updateProfile);
+// Personal profile routes for both Job Seekers and Recruiters.
+router.get('/', authorizeRoles('Job Seeker', 'Recruiter'), getProfile);
+router.put('/', authorizeRoles('Job Seeker', 'Recruiter'), updateProfile);
 
-// PDF resume management.
-router.post('/resume', upload.single('resume'), uploadProfileResume);
-router.get('/resume', previewProfileResume);
-router.delete('/resume', deleteProfileResume);
+// PDF resume management (Job Seekers only).
+router.post(
+  '/resume',
+  authorizeRoles('Job Seeker'),
+  upload.single('resume'),
+  uploadProfileResume
+);
+router.get('/resume', authorizeRoles('Job Seeker'), previewProfileResume);
+router.delete('/resume', authorizeRoles('Job Seeker'), deleteProfileResume);
 
 module.exports = router;

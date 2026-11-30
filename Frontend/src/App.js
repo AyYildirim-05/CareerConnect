@@ -36,18 +36,11 @@ export default function App() {
 
         <main>
           <Routes>
-
             {/* Authentication */}
 
-            <Route
-              path="/login"
-              element={<Login />}
-            />
+            <Route path="/login" element={<Login />} />
 
-            <Route
-              path="/register"
-              element={<Register />}
-            />
+            <Route path="/register" element={<Register />} />
 
             {/* Dashboard */}
 
@@ -205,7 +198,10 @@ export default function App() {
             <Route
               path="/profile"
               element={
-                <ProtectedRoute allowedRoles={['Job Seeker']}>
+                <ProtectedRoute
+                  allowedRoles={['Job Seeker', 'Recruiter']}
+                  allowWithoutCompany
+                >
                   <Profile />
                 </ProtectedRoute>
               }
@@ -213,11 +209,7 @@ export default function App() {
 
             {/* Default Route */}
 
-            <Route
-              path="*"
-              element={<Navigate to="/dashboard" replace />}
-            />
-
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
         </main>
       </Router>

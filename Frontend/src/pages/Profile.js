@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getProfile, updateProfile } from '../services/profileService';
 import ResumeProfileEditor from '../components/ResumeProfileEditor';
 import ProfileResumeManager from '../components/ProfileResumeManager';
 import './Profile.css';
 
-const emptyProfile = {
+const emptySeekerProfile = {
   firstName: '',
   lastName: '',
   phone: '',
@@ -13,48 +14,97 @@ const emptyProfile = {
   bio: ''
 };
 
-const profileFields = [
+const emptyRecruiterProfile = {
+  firstName: '',
+  lastName: '',
+  phone: '',
+  position: '',
+  department: '',
+  location: '',
+  bio: ''
+};
+
+const seekerProfileFields = [
   ['firstName', 'First Name', 'given-name'],
   ['lastName', 'Last Name', 'family-name'],
   ['phone', 'Phone Number', 'tel'],
   ['headline', 'Professional Headline', 'off']
 ];
 
+const recruiterProfileFields = [
+  ['firstName', 'First Name', 'given-name'],
+  ['lastName', 'Last Name', 'family-name'],
+  ['phone', 'Phone Number', 'tel'],
+  ['position', 'Job Title / Position', 'organization-title'],
+  ['department', 'Department', 'off'],
+  ['location', 'Location', 'address-level2']
+];
+
 export default function Profile() {
-  const { refreshUser } = useAuth();
-  const [profile, setProfile] = useState(emptyProfile);
+  const { user, refreshUser } = useAuth();
+  const isRecruiter = user?.role === 'Recruiter';
+  const [profile, setProfile] = useState(
+    isRecruiter ? emptyRecruiterProfile : emptySeekerProfile
+  );
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
+    let active = true;
+
     async function loadProfile() {
+      setLoading(true);
+      setError('');
+
       try {
         const result = await getProfile();
         const data = result.profile || result.data || result;
 
-        setProfile({
-          firstName: data.firstName || '',
-          lastName: data.lastName || '',
-          phone: data.phone || '',
-          headline: data.headline || '',
-          bio: data.bio || ''
-        });
+        if (!active) return;
+
+        if (isRecruiter) {
+          setProfile({
+            firstName: data.firstName || '',
+            lastName: data.lastName || '',
+            phone: data.phone || '',
+            position: data.position || '',
+            department: data.department || '',
+            location: data.location || '',
+            bio: data.bio || ''
+          });
+        } else {
+          setProfile({
+            firstName: data.firstName || '',
+            lastName: data.lastName || '',
+            phone: data.phone || '',
+            headline: data.headline || '',
+            bio: data.bio || ''
+          });
+        }
       } catch (err) {
-        setError(err.message || 'Unable to load profile.');
+        if (active) {
+          setError(err.message || 'Unable to load profile.');
+        }
       } finally {
-        setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       }
     }
 
     loadProfile();
-  }, []);
+
+    return () => {
+      active = false;
+    };
+  }, [isRecruiter]);
 
   function handleChange(event) {
     const { name, value } = event.target;
 
-    setProfile(prev => ({
+    setProfile((prev) => ({
       ...prev,
       [name]: value
     }));
@@ -68,8 +118,26 @@ export default function Profile() {
     setMessage('');
     setError('');
 
+    const payload = isRecruiter
+      ? {
+          firstName: profile.firstName || '',
+          lastName: profile.lastName || '',
+          phone: profile.phone || '',
+          position: profile.position || '',
+          department: profile.department || '',
+          location: profile.location || '',
+          bio: profile.bio || ''
+        }
+      : {
+          firstName: profile.firstName || '',
+          lastName: profile.lastName || '',
+          phone: profile.phone || '',
+          headline: profile.headline || '',
+          bio: profile.bio || ''
+        };
+
     try {
-      await updateProfile(profile);
+      await updateProfile(payload);
       await refreshUser();
       setMessage('Profile updated successfully!');
     } catch (err) {
@@ -79,14 +147,16 @@ export default function Profile() {
     }
   }
 
-  const initials = (
-    `${profile.firstName.charAt(0)}${profile.lastName.charAt(0)}`
-  ).toUpperCase();
+  const profileFields = isRecruiter
+    ? recruiterProfileFields
+    : seekerProfileFields;
+
+  const initials =
+    `${(profile.firstName || '').charAt(0)}${(profile.lastName || '').charAt(0)}`.toUpperCase();
 
   return (
     <div className="cc-page cc-profile-page">
       <div className="cc-profile-layout">
-
         <header className="cc-profile-header">
           <div className="cc-profile-avatar">
             {initials || (
@@ -107,11 +177,15 @@ export default function Profile() {
 
           <div className="cc-profile-heading">
             <h1>My Profile</h1>
-            <p>Manage your professional information and resume.</p>
+            <p>
+              {isRecruiter
+                ? 'Manage your personal recruiter information and role details.'
+                : 'Manage your professional information and resume.'}
+            </p>
           </div>
 
           <span className="cc-profile-role">
-            Job Seeker
+            {isRecruiter ? 'Recruiter' : 'Job Seeker'}
           </span>
         </header>
 
@@ -143,7 +217,7 @@ export default function Profile() {
 
                 <div>
                   <h2 id="personal-profile-heading">
-                    Personal Profile
+                    {isRecruiter ? 'Recruiter Profile' : 'Personal Profile'}
                   </h2>
                   <p>Update your contact and professional details.</p>
                 </div>
@@ -175,7 +249,7 @@ export default function Profile() {
                         name={name}
                         type={name === 'phone' ? 'tel' : 'text'}
                         autoComplete={autocomplete}
-                        value={profile[name]}
+                        value={profile[name] || ''}
                         onChange={handleChange}
                         disabled={saving}
                       />
@@ -192,11 +266,15 @@ export default function Profile() {
                     className="cc-textarea"
                     id="bio"
                     name="bio"
-                    value={profile.bio}
+                    value={profile.bio || ''}
                     onChange={handleChange}
                     rows={4}
                     disabled={saving}
-                    placeholder="Tell employers about yourself..."
+                    placeholder={
+                      isRecruiter
+                        ? 'Share your recruiting focus, teams you hire for, or how candidates can reach you...'
+                        : 'Tell employers about yourself...'
+                    }
                   />
                 </div>
 
@@ -208,23 +286,36 @@ export default function Profile() {
                   >
                     {saving ? 'Saving...' : 'Save Changes'}
                   </button>
+
+                  {isRecruiter && (
+                    <Link
+                      to="/recruiter/company"
+                      className="cc-button cc-button-secondary"
+                    >
+                      Manage Company Profile
+                    </Link>
+                  )}
                 </div>
               </form>
             </section>
 
-            <section
-              className="cc-profile-panel cc-profile-pdf-panel"
-              aria-label="PDF Resume Management"
-            >
-              <ProfileResumeManager />
-            </section>
+            {!isRecruiter && (
+              <>
+                <section
+                  className="cc-profile-panel cc-profile-pdf-panel"
+                  aria-label="PDF Resume Management"
+                >
+                  <ProfileResumeManager />
+                </section>
 
-            <section
-              className="cc-profile-panel cc-profile-editor-panel"
-              aria-label="Resume Information"
-            >
-              <ResumeProfileEditor />
-            </section>
+                <section
+                  className="cc-profile-panel cc-profile-editor-panel"
+                  aria-label="Resume Information"
+                >
+                  <ResumeProfileEditor />
+                </section>
+              </>
+            )}
           </>
         )}
       </div>
