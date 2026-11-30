@@ -134,6 +134,11 @@ export default function Dashboard() {
               </Link>
             )}
 
+            <Link to="/profile" className="cc-tool-card">
+              <h3>My Profile</h3>
+              <p>Update your personal recruiter details.</p>
+            </Link>
+
             <Link to="/recruiter/company" className="cc-tool-card">
               <h3>Edit Company Profile</h3>
               <p>Update company information.</p>

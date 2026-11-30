@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -38,8 +37,8 @@ export default function Navbar() {
   const handleMarkRead = async (id) => {
     try {
       await markNotificationRead(id, token);
-      setNotifications(prev =>
-        prev.map(n => n.id === id ? { ...n, read: true } : n)
+      setNotifications((prev) =>
+        prev.map((n) => (n.id === id ? { ...n, read: true } : n))
       );
     } catch (err) {
       console.error('Failed to mark notification read', err);
@@ -56,10 +55,12 @@ export default function Navbar() {
   };
 
   const handleMarkAllRead = async () => {
-    const displayedIds = new Set(notifications.map(n => n.id));
+    const displayedIds = new Set(notifications.map((n) => n.id));
     try {
       await markAllNotificationsRead(token);
-      setNotifications(prev => prev.map(n => displayedIds.has(n.id) ? { ...n, read: true } : n));
+      setNotifications((prev) =>
+        prev.map((n) => (displayedIds.has(n.id) ? { ...n, read: true } : n))
+      );
     } catch (err) {
       console.error('Failed to mark notifications read', err);
     }
@@ -71,7 +72,7 @@ export default function Navbar() {
     navigate('/login');
   };
 
-  const unreadCount = notifications.filter(n => !n.read).length;
+  const unreadCount = notifications.filter((n) => !n.read).length;
 
   const navClass = ({ isActive }) =>
     `cc-nav-link${isActive ? ' cc-nav-link-active' : ''}`;
@@ -132,6 +133,10 @@ export default function Navbar() {
               <NavLink to="/messages" className={navClass}>
                 Messages
               </NavLink>
+
+              <NavLink to="/profile" className={navClass}>
+                Profile
+              </NavLink>
             </div>
 
             <div className="cc-navbar-actions">
@@ -142,14 +147,12 @@ export default function Navbar() {
                   aria-label={`Notifications, ${unreadCount} unread`}
                   aria-expanded={showDropdown}
                   aria-controls="cc-notification-panel"
-                  onClick={() => setShowDropdown(prev => !prev)}
+                  onClick={() => setShowDropdown((prev) => !prev)}
                 >
                   <span aria-hidden="true">🔔</span>
 
                   {unreadCount > 0 && (
-                    <span className="cc-notification-count">
-                      {unreadCount}
-                    </span>
+                    <span className="cc-notification-count">{unreadCount}</span>
                   )}
                 </button>
 
@@ -163,35 +166,37 @@ export default function Navbar() {
                       <strong>Notifications</strong>
 
                       {user.role === 'Recruiter' && unreadCount > 0 && (
-                        <button type="button" className="cc-notification-clear" onClick={handleMarkAllRead}>
-                          Mark all as read
-                        </button>
-                      )}
-                      {user.role !== 'Recruiter' && notifications.length > 0 && (
                         <button
                           type="button"
                           className="cc-notification-clear"
-                          onClick={handleClearAll}
+                          onClick={handleMarkAllRead}
                         >
-                          Clear All
+                          Mark all as read
                         </button>
                       )}
+                      {user.role !== 'Recruiter' &&
+                        notifications.length > 0 && (
+                          <button
+                            type="button"
+                            className="cc-notification-clear"
+                            onClick={handleClearAll}
+                          >
+                            Clear All
+                          </button>
+                        )}
                     </div>
 
                     {notifications.length === 0 ? (
-                      <p className="cc-muted">
-                        No notifications yet.
-                      </p>
+                      <p className="cc-muted">No notifications yet.</p>
                     ) : (
                       <div className="cc-notification-list">
-                        {notifications.map(n => (
+                        {notifications.map((n) => (
                           <div
                             key={n.id}
-                            className={
-                              `cc-notification-item${n.read ? '' : ' cc-notification-unread'}`
-                            }
+                            className={`cc-notification-item${n.read ? '' : ' cc-notification-unread'}`}
                           >
-                            {n.type === 'application_submitted' && n.applicationId ? (
+                            {n.type === 'application_submitted' &&
+                            n.applicationId ? (
                               <p>
                                 <Link
                                   to={`/recruiter/jobs?${new URLSearchParams({ jobId: n.jobId, applicationId: n.applicationId })}`}
@@ -202,19 +207,24 @@ export default function Navbar() {
                                 >
                                   {n.message}
                                   <br />
-                                  <time dateTime={n.created_at}>{new Date(n.created_at).toLocaleString()}</time>
+                                  <time dateTime={n.created_at}>
+                                    {new Date(n.created_at).toLocaleString()}
+                                  </time>
                                 </Link>
                               </p>
                             ) : (
                               <p>
                                 {n.message}
-                                {n.type === 'application_confirmation' && n.expiresAt && (
-                                  <>
-                                    <br />
-                                    Application deadline{' '}
-                                    <time dateTime={n.expiresAt}>{new Date(n.expiresAt).toLocaleString()}</time>
-                                  </>
-                                )}
+                                {n.type === 'application_confirmation' &&
+                                  n.expiresAt && (
+                                    <>
+                                      <br />
+                                      Application deadline{' '}
+                                      <time dateTime={n.expiresAt}>
+                                        {new Date(n.expiresAt).toLocaleString()}
+                                      </time>
+                                    </>
+                                  )}
                               </p>
                             )}
 
@@ -236,12 +246,8 @@ export default function Navbar() {
               </div>
 
               <div className="cc-navbar-user">
-                <span className="cc-navbar-email">
-                  {user.email}
-                </span>
-                <span className="cc-navbar-role">
-                  {user.role}
-                </span>
+                <span className="cc-navbar-email">{user.email}</span>
+                <span className="cc-navbar-role">{user.role}</span>
               </div>
 
               <button

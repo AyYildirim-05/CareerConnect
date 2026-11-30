@@ -1,7 +1,11 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const JobSeekerModel = require('../models/jobSeekerModel');
-const { getProfile, updateProfile } = require('../controllers/profileController');
+const RecruiterModel = require('../models/recruiterModel');
+const {
+  getProfile,
+  updateProfile
+} = require('../controllers/profileController');
 const {
   uploadProfileResume,
   previewProfileResume,
@@ -113,6 +117,82 @@ test('profileController.updateProfile validates input fields and saves trimmed u
   });
 });
 
+test('profileController supports fetching and updating Recruiter profiles', async (t) => {
+  let savedRecruiterUpdates = null;
+
+  t.mock.method(RecruiterModel, 'findById', async (id) => {
+    if (id === 'rec-1') {
+      return {
+        id: 'rec-1',
+        role: RecruiterModel.ROLE,
+        recruiterProfile: {
+          firstName: 'Sarah',
+          lastName: 'Connor',
+          position: 'Talent Lead',
+          department: 'Engineering',
+          location: 'Montreal, QC',
+          bio: 'Hiring engineers'
+        }
+      };
+    }
+    return null;
+  });
+
+  t.mock.method(RecruiterModel, 'updateCompanyProfile', async (id, updates) => {
+    savedRecruiterUpdates = updates;
+    return { id, recruiterProfile: updates };
+  });
+
+  // GET recruiter profile
+  const getRes = createMockRes();
+  await getProfile({ user: { id: 'rec-1', role: 'Recruiter' } }, getRes);
+  assert.strictEqual(getRes.statusCode, 200);
+  assert.strictEqual(getRes.data.profile.firstName, 'Sarah');
+  assert.strictEqual(getRes.data.profile.position, 'Talent Lead');
+
+  // Missing recruiter -> 404
+  const missingRes = createMockRes();
+  await getProfile({ user: { id: 'missing', role: 'Recruiter' } }, missingRes);
+  assert.strictEqual(missingRes.statusCode, 404);
+
+  // Invalid recruiter field length -> 400
+  const badRes = createMockRes();
+  await updateProfile(
+    {
+      user: { id: 'rec-1', role: 'Recruiter' },
+      body: { position: 'x'.repeat(130) }
+    },
+    badRes
+  );
+  assert.strictEqual(badRes.statusCode, 400);
+
+  // Valid recruiter update
+  const okRes = createMockRes();
+  await updateProfile(
+    {
+      user: { id: 'rec-1', role: 'Recruiter' },
+      body: {
+        firstName: '  Sarah  ',
+        lastName: ' Connor ',
+        position: ' Senior Recruiter ',
+        department: ' Engineering ',
+        location: ' Montreal, QC ',
+        bio: ' Hiring full-stack developers '
+      }
+    },
+    okRes
+  );
+  assert.strictEqual(okRes.statusCode, 200);
+  assert.deepStrictEqual(savedRecruiterUpdates, {
+    firstName: 'Sarah',
+    lastName: 'Connor',
+    position: 'Senior Recruiter',
+    department: 'Engineering',
+    location: 'Montreal, QC',
+    bio: 'Hiring full-stack developers'
+  });
+});
+
 test('profileResumeController uploads, previews, deletes PDF and handles errors', async () => {
   const testUserId = `test-profile-resume-${Date.now()}`;
 
@@ -123,7 +203,10 @@ test('profileResumeController uploads, previews, deletes PDF and handles errors'
 
   // Missing file
   const noFileRes = createMockRes();
-  await uploadProfileResume({ user: { id: testUserId }, file: null }, noFileRes);
+  await uploadProfileResume(
+    { user: { id: testUserId }, file: null },
+    noFileRes
+  );
   assert.strictEqual(noFileRes.statusCode, 400);
 
   // Preview before upload -> 404
