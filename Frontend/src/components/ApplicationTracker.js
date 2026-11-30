@@ -1,9 +1,4 @@
-
-import React, {
-  useState,
-  useEffect,
-  useCallback
-} from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
@@ -103,46 +98,27 @@ function TrackerIcon({ name, size = 20 }) {
 function StatusBadge({ status }) {
   const displayStatus = status || 'Applied';
 
-  const statusClass =
-    STATUS_CONFIG[displayStatus] || 'unknown';
+  const statusClass = STATUS_CONFIG[displayStatus] || 'unknown';
 
   return (
-    <span
-      className={
-        `cc-tracker-status cc-tracker-status-${statusClass}`
-      }
-    >
-      <span
-        className="cc-tracker-status-dot"
-        aria-hidden="true"
-      />
+    <span className={`cc-tracker-status cc-tracker-status-${statusClass}`}>
+      <span className="cc-tracker-status-dot" aria-hidden="true" />
 
       {displayStatus}
     </span>
   );
 }
 
-function StatCard({
-  label,
-  value,
-  variant,
-  icon
-}) {
+function StatCard({ label, value, variant, icon }) {
   return (
-    <div
-      className={
-        `cc-tracker-stat cc-tracker-stat-${variant}`
-      }
-    >
+    <div className={`cc-tracker-stat cc-tracker-stat-${variant}`}>
       <div className="cc-tracker-stat-header">
         <span>{label}</span>
 
         <TrackerIcon name={icon} size={20} />
       </div>
 
-      <strong className="cc-tracker-stat-value">
-        {value}
-      </strong>
+      <strong className="cc-tracker-stat-value">{value}</strong>
     </div>
   );
 }
@@ -184,9 +160,7 @@ export default function ApplicationTracker() {
 
       setApplications(res.applications || []);
     } catch (err) {
-      setError(
-        err.message || 'Failed to load your applications.'
-      );
+      setError(err.message || 'Failed to load your applications.');
     } finally {
       setLoading(false);
     }
@@ -226,14 +200,12 @@ export default function ApplicationTracker() {
     setCancelError('');
     try {
       await cancelApplication(token, cancelTarget.id);
-      setApplications(prev =>
-        prev.filter(item => item.id !== cancelTarget.id)
+      setApplications((prev) =>
+        prev.filter((item) => item.id !== cancelTarget.id)
       );
       setCancelTarget(null);
     } catch (err) {
-      setCancelError(
-        err.message || 'Failed to cancel application.'
-      );
+      setCancelError(err.message || 'Failed to cancel application.');
     } finally {
       setCanceling(false);
     }
@@ -243,28 +215,18 @@ export default function ApplicationTracker() {
     total: applications.length,
 
     applied: applications.filter(
-      app => (app.status || 'Applied') === 'Applied'
+      (app) => (app.status || 'Applied') === 'Applied'
     ).length,
 
-    interview: applications.filter(
-      app => app.status === 'Interview'
-    ).length,
+    interview: applications.filter((app) => app.status === 'Interview').length,
 
-    offered: applications.filter(
-      app => app.status === 'Offered'
-    ).length,
+    offered: applications.filter((app) => app.status === 'Offered').length,
 
-    rejected: applications.filter(
-      app => app.status === 'Rejected'
-    ).length
+    rejected: applications.filter((app) => app.status === 'Rejected').length
   };
 
   return (
-    <div
-      className="cc-application-tracker"
-      aria-busy={loading}
-    >
-
+    <div className="cc-application-tracker" aria-busy={loading}>
       {/* Page header */}
 
       <header className="cc-tracker-header">
@@ -276,10 +238,7 @@ export default function ApplicationTracker() {
           <div>
             <h1>Application Status Tracking</h1>
 
-            <p>
-              Monitor and manage your submitted job
-              applications.
-            </p>
+            <p>Monitor and manage your submitted job applications.</p>
           </div>
         </div>
 
@@ -306,10 +265,7 @@ export default function ApplicationTracker() {
       {/* Error state */}
 
       {error && (
-        <div
-          className="cc-tracker-error"
-          role="alert"
-        >
+        <div className="cc-tracker-error" role="alert">
           <TrackerIcon name="alert" size={22} />
 
           <div className="cc-tracker-error-content">
@@ -331,21 +287,13 @@ export default function ApplicationTracker() {
       {/* Loading state */}
 
       {loading && (
-        <div
-          className="cc-tracker-loading"
-          role="status"
-        >
-          <span
-            className="cc-tracker-spinner"
-            aria-hidden="true"
-          />
+        <div className="cc-tracker-loading" role="status">
+          <span className="cc-tracker-spinner" aria-hidden="true" />
 
           <div>
             <strong>Loading applications</strong>
 
-            <p>
-              Retrieving your submitted job applications...
-            </p>
+            <p>Retrieving your submitted job applications...</p>
           </div>
         </div>
       )}
@@ -402,21 +350,14 @@ export default function ApplicationTracker() {
           >
             <div className="cc-tracker-list-header">
               <div>
-                <h2 id="cc-tracker-list-title">
-                  My Applications
-                </h2>
+                <h2 id="cc-tracker-list-title">My Applications</h2>
 
-                <p>
-                  View the latest status of your
-                  applications.
-                </p>
+                <p>View the latest status of your applications.</p>
               </div>
 
               <span className="cc-tracker-count">
                 {applications.length}{' '}
-                {applications.length === 1
-                  ? 'application'
-                  : 'applications'}
+                {applications.length === 1 ? 'application' : 'applications'}
               </span>
             </div>
 
@@ -425,29 +366,18 @@ export default function ApplicationTracker() {
             {applications.length === 0 ? (
               <div className="cc-tracker-empty">
                 <div className="cc-tracker-empty-icon">
-                  <TrackerIcon
-                    name="briefcase"
-                    size={34}
-                  />
+                  <TrackerIcon name="briefcase" size={34} />
                 </div>
 
                 <h3>No applications yet</h3>
 
                 <p>
-                  You have not submitted any job
-                  applications. Explore available
+                  You have not submitted any job applications. Explore available
                   opportunities and start applying.
                 </p>
 
-                <Link
-                  to="/jobs"
-                  className="cc-tracker-browse"
-                >
-                  <TrackerIcon
-                    name="briefcase"
-                    size={18}
-                  />
-
+                <Link to="/jobs" className="cc-tracker-browse">
+                  <TrackerIcon name="briefcase" size={18} />
                   Browse Job Listings
                 </Link>
               </div>
@@ -468,12 +398,11 @@ export default function ApplicationTracker() {
                     </thead>
 
                     <tbody>
-                      {applications.map(app => (
+                      {applications.map((app) => (
                         <tr key={app.id}>
                           <td>
                             <strong className="cc-tracker-job-title">
-                              {app.jobTitle ||
-                                'Job Application'}
+                              {app.jobTitle || 'Job Application'}
                             </strong>
                           </td>
 
@@ -483,30 +412,21 @@ export default function ApplicationTracker() {
 
                           <td>
                             <span className="cc-tracker-date">
-                              <TrackerIcon
-                                name="calendar"
-                                size={16}
-                              />
+                              <TrackerIcon name="calendar" size={16} />
 
-                              {formatApplicationDate(
-                                app.created_at
-                              )}
+                              {formatApplicationDate(app.created_at)}
                             </span>
                           </td>
 
                           <td>
-                            <StatusBadge
-                              status={app.status}
-                            />
+                            <StatusBadge status={app.status} />
                           </td>
 
                           <td>
                             <button
                               type="button"
                               className="cc-tracker-cancel-btn"
-                              onClick={() =>
-                                openCancelDialog(app)
-                              }
+                              onClick={() => openCancelDialog(app)}
                             >
                               Cancel Application
                             </button>
@@ -520,40 +440,25 @@ export default function ApplicationTracker() {
                 {/* Mobile application cards */}
 
                 <div className="cc-tracker-mobile-list">
-                  {applications.map(app => (
-                    <article
-                      key={app.id}
-                      className="cc-tracker-mobile-card"
-                    >
+                  {applications.map((app) => (
+                    <article key={app.id} className="cc-tracker-mobile-card">
                       <div className="cc-tracker-mobile-header">
                         <div className="cc-tracker-mobile-identity">
-                          <h3>
-                            {app.jobTitle ||
-                              'Job Application'}
-                          </h3>
+                          <h3>{app.jobTitle || 'Job Application'}</h3>
 
-                          <p>
-                            {app.companyName || 'N/A'}
-                          </p>
+                          <p>{app.companyName || 'N/A'}</p>
                         </div>
 
-                        <StatusBadge
-                          status={app.status}
-                        />
+                        <StatusBadge status={app.status} />
                       </div>
 
                       <div className="cc-tracker-mobile-footer">
                         <span>Date Applied</span>
 
                         <span className="cc-tracker-date">
-                          <TrackerIcon
-                            name="calendar"
-                            size={16}
-                          />
+                          <TrackerIcon name="calendar" size={16} />
 
-                          {formatApplicationDate(
-                            app.created_at
-                          )}
+                          {formatApplicationDate(app.created_at)}
                         </span>
                       </div>
 
@@ -561,9 +466,7 @@ export default function ApplicationTracker() {
                         <button
                           type="button"
                           className="cc-tracker-cancel-btn"
-                          onClick={() =>
-                            openCancelDialog(app)
-                          }
+                          onClick={() => openCancelDialog(app)}
                         >
                           Cancel Application
                         </button>
@@ -577,71 +480,64 @@ export default function ApplicationTracker() {
         </>
       )}
 
-      {cancelTarget && createPortal(
-        <div
-          className="cc-tracker-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="cc-tracker-cancel-title"
-          onClick={event => {
-            if (event.target === event.currentTarget) {
-              closeCancelDialog();
-            }
-          }}
-        >
-          <div className="cc-tracker-modal">
-            <h3 id="cc-tracker-cancel-title">
-              Cancel Application?
-            </h3>
+      {cancelTarget &&
+        createPortal(
+          <div
+            className="cc-tracker-modal-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cc-tracker-cancel-title"
+            onClick={(event) => {
+              if (event.target === event.currentTarget) {
+                closeCancelDialog();
+              }
+            }}
+          >
+            <div className="cc-tracker-modal">
+              <h3 id="cc-tracker-cancel-title">Cancel Application?</h3>
 
-            <p>
-              Are you sure you want to withdraw your application for{' '}
-              <strong>
-                {cancelTarget.jobTitle || 'this position'}
-              </strong>
-              {cancelTarget.companyName ? (
-                <>
-                  {' '}at{' '}
-                  <strong>{cancelTarget.companyName}</strong>
-                </>
-              ) : null}
-              ? This will remove your submission from your active applications and from the recruiter&apos;s view.
-            </p>
-
-            {cancelError && (
-              <p
-                className="cc-tracker-modal-error"
-                role="alert"
-              >
-                {cancelError}
+              <p>
+                Are you sure you want to withdraw your application for{' '}
+                <strong>{cancelTarget.jobTitle || 'this position'}</strong>
+                {cancelTarget.companyName ? (
+                  <>
+                    {' '}
+                    at <strong>{cancelTarget.companyName}</strong>
+                  </>
+                ) : null}
+                ? This will remove your submission from your active applications
+                and from the recruiter&apos;s view.
               </p>
-            )}
 
-            <div className="cc-tracker-modal-actions">
-              <button
-                type="button"
-                className="cc-tracker-modal-keep"
-                onClick={closeCancelDialog}
-                disabled={canceling}
-              >
-                No, Keep Application
-              </button>
+              {cancelError && (
+                <p className="cc-tracker-modal-error" role="alert">
+                  {cancelError}
+                </p>
+              )}
 
-              <button
-                type="button"
-                className="cc-tracker-modal-confirm"
-                onClick={handleConfirmCancel}
-                disabled={canceling}
-              >
-                {canceling
-                  ? 'Canceling...'
-                  : 'Yes, Cancel Application'}
-              </button>
+              <div className="cc-tracker-modal-actions">
+                <button
+                  type="button"
+                  className="cc-tracker-modal-keep"
+                  onClick={closeCancelDialog}
+                  disabled={canceling}
+                >
+                  No, Keep Application
+                </button>
+
+                <button
+                  type="button"
+                  className="cc-tracker-modal-confirm"
+                  onClick={handleConfirmCancel}
+                  disabled={canceling}
+                >
+                  {canceling ? 'Canceling...' : 'Yes, Cancel Application'}
+                </button>
+              </div>
             </div>
-          </div>
-        </div>,
-        document.body
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

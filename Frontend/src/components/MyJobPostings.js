@@ -2,11 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-import {
-  fetchMyJobs,
-  publishJob,
-  deleteJob
-} from '../services/jobService';
+import { fetchMyJobs, publishJob, deleteJob } from '../services/jobService';
 
 import {
   fetchJobApplicants,
@@ -20,23 +16,13 @@ import ApplicantReviewPanel from './ApplicantReviewPanel';
 
 import './MyJobPostings.css';
 
-const APPLICATION_STATUSES = [
-  'Applied',
-  'Interview',
-  'Offered',
-  'Rejected'
-];
+const APPLICATION_STATUSES = ['Applied', 'Interview', 'Offered', 'Rejected'];
 
-const ACTIVE_STATUSES = [
-  'Applied',
-  'Interview'
-];
+const ACTIVE_STATUSES = ['Applied', 'Interview'];
 
 function PostingIcon({ name, size = 20 }) {
   const icons = {
-    plus: (
-      <path d="M12 5v14M5 12h14" />
-    ),
+    plus: <path d="M12 5v14M5 12h14" />,
 
     briefcase: (
       <>
@@ -80,13 +66,9 @@ function PostingIcon({ name, size = 20 }) {
       </>
     ),
 
-    edit: (
-      <path d="m14 5 5 5M4 20l4-1 13-13-5-5L3 14z" />
-    ),
+    edit: <path d="m14 5 5 5M4 20l4-1 13-13-5-5L3 14z" />,
 
-    delete: (
-      <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" />
-    ),
+    delete: <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" />,
 
     publish: (
       <>
@@ -109,9 +91,7 @@ function PostingIcon({ name, size = 20 }) {
       </>
     ),
 
-    chevron: (
-      <path d="m6 9 6 6 6-6" />
-    ),
+    chevron: <path d="m6 9 6 6 6-6" />,
 
     alert: (
       <>
@@ -120,9 +100,7 @@ function PostingIcon({ name, size = 20 }) {
       </>
     ),
 
-    close: (
-      <path d="m6 6 12 12M18 6 6 18" />
-    ),
+    close: <path d="m6 6 12 12M18 6 6 18" />,
 
     refresh: (
       <>
@@ -180,13 +158,15 @@ function formatDate(value) {
 }
 
 function getInitials(name) {
-  return (name || 'Applicant')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map(word => word.charAt(0).toUpperCase())
-    .join('') || 'A';
+  return (
+    (name || 'Applicant')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((word) => word.charAt(0).toUpperCase())
+      .join('') || 'A'
+  );
 }
 
 function getStatusLabel(status) {
@@ -198,25 +178,15 @@ function getStatusLabel(status) {
 function StatCard({ label, value, icon, variant }) {
   return (
     <div className="cc-mjp-stat-card">
-
-      <div
-        className={`cc-mjp-stat-icon cc-mjp-stat-${variant}`}
-      >
+      <div className={`cc-mjp-stat-icon cc-mjp-stat-${variant}`}>
         <PostingIcon name={icon} size={22} />
       </div>
 
       <div className="cc-mjp-stat-info">
+        <span className="cc-mjp-stat-value">{value}</span>
 
-        <span className="cc-mjp-stat-value">
-          {value}
-        </span>
-
-        <span className="cc-mjp-stat-label">
-          {label}
-        </span>
-
+        <span className="cc-mjp-stat-label">{label}</span>
       </div>
-
     </div>
   );
 }
@@ -238,30 +208,25 @@ export default function MyJobPostings() {
   const { token } = useAuth();
   const location = useLocation();
 
-  const reviewParams = new URLSearchParams(
-    location.search
-  );
+  const reviewParams = new URLSearchParams(location.search);
 
   const reviewJobId = reviewParams.get('jobId');
 
-  const reviewApplicationId =
-    reviewParams.get('applicationId');
+  const reviewApplicationId = reviewParams.get('applicationId');
 
   const reviewRow = useRef(null);
 
   const [jobs, setJobs] = useState([]);
 
   const [message, setMessage] = useState('');
-  const [messageType, setMessageType] =
-    useState('success');
+  const [messageType, setMessageType] = useState('success');
 
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
 
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] =
-    useState('all');
+  const [statusFilter, setStatusFilter] = useState('all');
 
   const [busyJobs, setBusyJobs] = useState({});
 
@@ -271,23 +236,17 @@ export default function MyJobPostings() {
   const [modalBusy, setModalBusy] = useState(false);
 
   // Applicants and review state.
-  const [activeJobId, setActiveJobId] =
-    useState(null);
+  const [activeJobId, setActiveJobId] = useState(null);
 
-  const [jobApplicants, setJobApplicants] =
-    useState({});
+  const [jobApplicants, setJobApplicants] = useState({});
 
-  const [loadingApplicants, setLoadingApplicants] =
-    useState({});
+  const [loadingApplicants, setLoadingApplicants] = useState({});
 
-  const [applicantErrors, setApplicantErrors] =
-    useState({});
+  const [applicantErrors, setApplicantErrors] = useState({});
 
-  const [updatingApplicants, setUpdatingApplicants] =
-    useState({});
+  const [updatingApplicants, setUpdatingApplicants] = useState({});
 
-  const [reviewingId, setReviewingId] =
-    useState(null);
+  const [reviewingId, setReviewingId] = useState(null);
 
   // Load recruiter job postings.
   useEffect(() => {
@@ -303,16 +262,12 @@ export default function MyJobPostings() {
         if (active) {
           setJobs(res.jobs || []);
         }
-
       } catch (err) {
         if (active) {
           setLoadError(
-            err.error ||
-            err.message ||
-            'Failed to load your job postings.'
+            err.error || err.message || 'Failed to load your job postings.'
           );
         }
-
       } finally {
         if (active) {
           setLoading(false);
@@ -324,15 +279,12 @@ export default function MyJobPostings() {
       loadJobs();
     } else {
       setLoading(false);
-      setLoadError(
-        'Please log in to view your job postings.'
-      );
+      setLoadError('Please log in to view your job postings.');
     }
 
     return () => {
       active = false;
     };
-
   }, [token, reloadKey]);
 
   // Load notification templates.
@@ -342,7 +294,7 @@ export default function MyJobPostings() {
     let active = true;
 
     fetchNotificationTemplates(token)
-      .then(result => {
+      .then((result) => {
         if (active) {
           setTemplates(result);
         }
@@ -356,7 +308,6 @@ export default function MyJobPostings() {
     return () => {
       active = false;
     };
-
   }, [token]);
 
   // Support direct application review links.
@@ -372,12 +323,12 @@ export default function MyJobPostings() {
     setStatusFilter('all');
     setMessage('');
 
-    setLoadingApplicants(prev => ({
+    setLoadingApplicants((prev) => ({
       ...prev,
       [reviewJobId]: true
     }));
 
-    setApplicantErrors(prev => ({
+    setApplicantErrors((prev) => ({
       ...prev,
       [reviewJobId]: ''
     }));
@@ -386,38 +337,34 @@ export default function MyJobPostings() {
       .then(({ applications = [] }) => {
         if (cancelled) return;
 
-        setJobApplicants(prev => ({
+        setJobApplicants((prev) => ({
           ...prev,
           [reviewJobId]: applications
         }));
 
         const exists = applications.some(
-          app => String(app.id) === String(reviewApplicationId)
+          (app) => String(app.id) === String(reviewApplicationId)
         );
 
         if (!exists) {
-          setMessage(
-            'This application is no longer available.'
-          );
+          setMessage('This application is no longer available.');
 
           setMessageType('error');
         }
       })
-      .catch(err => {
+      .catch((err) => {
         if (cancelled) return;
 
-        setApplicantErrors(prev => ({
+        setApplicantErrors((prev) => ({
           ...prev,
           [reviewJobId]:
-            err.error ||
-            err.message ||
-            'Failed to load this application.'
+            err.error || err.message || 'Failed to load this application.'
         }));
       })
       .finally(() => {
         if (cancelled) return;
 
-        setLoadingApplicants(prev => ({
+        setLoadingApplicants((prev) => ({
           ...prev,
           [reviewJobId]: false
         }));
@@ -426,24 +373,13 @@ export default function MyJobPostings() {
     return () => {
       cancelled = true;
     };
-
-  }, [
-    token,
-    reviewJobId,
-    reviewApplicationId,
-    location.key
-  ]);
+  }, [token, reviewJobId, reviewApplicationId, location.key]);
 
   // Focus the candidate opened from a direct link.
   useEffect(() => {
-    if (
-      !loading &&
-      !loadingApplicants[reviewJobId] &&
-      reviewRow.current
-    ) {
+    if (!loading && !loadingApplicants[reviewJobId] && reviewRow.current) {
       reviewRow.current.focus();
     }
-
   }, [
     loading,
     loadingApplicants,
@@ -458,14 +394,14 @@ export default function MyJobPostings() {
   }
 
   function setJobBusy(id, action) {
-    setBusyJobs(prev => ({
+    setBusyJobs((prev) => ({
       ...prev,
       [id]: action
     }));
   }
 
   function clearJobBusy(id) {
-    setBusyJobs(prev => {
+    setBusyJobs((prev) => {
       const updated = { ...prev };
       delete updated[id];
       return updated;
@@ -476,7 +412,7 @@ export default function MyJobPostings() {
   async function handlePublish(id) {
     if (busyJobs[id]) return;
 
-    const job = jobs.find(item => item.id === id);
+    const job = jobs.find((item) => item.id === id);
 
     setMessage('');
     setJobBusy(id, 'publish');
@@ -484,29 +420,19 @@ export default function MyJobPostings() {
     try {
       const res = await publishJob(id, token);
 
-      setJobs(prev =>
-        prev.map(item =>
-          item.id === id ? res.job : item
-        )
-      );
+      setJobs((prev) => prev.map((item) => (item.id === id ? res.job : item)));
 
       showMessage(
         res.message ||
-        (
-          job?.status === 'closed'
+          (job?.status === 'closed'
             ? 'Job posting reopened successfully.'
-            : 'Job posting published successfully.'
-        )
+            : 'Job posting published successfully.')
       );
-
     } catch (err) {
       showMessage(
-        err.error ||
-        err.message ||
-        'Failed to publish job posting.',
+        err.error || err.message || 'Failed to publish job posting.',
         'error'
       );
-
     } finally {
       clearJobBusy(id);
     }
@@ -528,35 +454,24 @@ export default function MyJobPostings() {
     try {
       const res = await deleteJob(job.id, token);
 
-      setJobs(prev =>
-        prev.filter(item => item.id !== job.id)
-      );
+      setJobs((prev) => prev.filter((item) => item.id !== job.id));
 
-      setActiveJobId(prev =>
-        prev === job.id ? null : prev
-      );
+      setActiveJobId((prev) => (prev === job.id ? null : prev));
 
       setReviewingId(null);
 
-      setJobApplicants(prev => {
+      setJobApplicants((prev) => {
         const updated = { ...prev };
         delete updated[job.id];
         return updated;
       });
 
-      showMessage(
-        res.message ||
-        'Job posting deleted successfully.'
-      );
-
+      showMessage(res.message || 'Job posting deleted successfully.');
     } catch (err) {
       showMessage(
-        err.error ||
-        err.message ||
-        'Failed to delete job posting.',
+        err.error || err.message || 'Failed to delete job posting.',
         'error'
       );
-
     } finally {
       clearJobBusy(job.id);
     }
@@ -566,44 +481,36 @@ export default function MyJobPostings() {
   async function loadApplicants(jobId) {
     if (loadingApplicants[jobId]) return;
 
-    setLoadingApplicants(prev => ({
+    setLoadingApplicants((prev) => ({
       ...prev,
       [jobId]: true
     }));
 
-    setApplicantErrors(prev => ({
+    setApplicantErrors((prev) => ({
       ...prev,
       [jobId]: ''
     }));
 
     try {
-      const res = await fetchJobApplicants(
-        token,
-        jobId
-      );
+      const res = await fetchJobApplicants(token, jobId);
 
       const applications = res.applications || [];
 
-      setJobApplicants(prev => ({
+      setJobApplicants((prev) => ({
         ...prev,
         [jobId]: applications
       }));
 
       return applications;
-
     } catch (err) {
-      setApplicantErrors(prev => ({
+      setApplicantErrors((prev) => ({
         ...prev,
-        [jobId]:
-          err.error ||
-          err.message ||
-          'Failed to fetch applicants.'
+        [jobId]: err.error || err.message || 'Failed to fetch applicants.'
       }));
 
       return null;
-
     } finally {
-      setLoadingApplicants(prev => ({
+      setLoadingApplicants((prev) => ({
         ...prev,
         [jobId]: false
       }));
@@ -634,12 +541,12 @@ export default function MyJobPostings() {
       return false;
     }
 
-    setUpdatingApplicants(prev => ({
+    setUpdatingApplicants((prev) => ({
       ...prev,
       [applicationId]: true
     }));
 
-    setApplicantErrors(prev => ({
+    setApplicantErrors((prev) => ({
       ...prev,
       [jobId]: ''
     }));
@@ -652,28 +559,21 @@ export default function MyJobPostings() {
         notification
       );
 
-      setJobApplicants(prev => ({
+      setJobApplicants((prev) => ({
         ...prev,
-        [jobId]: (prev[jobId] || []).map(app =>
-          app.id === applicationId
-            ? { ...app, status: newStatus }
-            : app
+        [jobId]: (prev[jobId] || []).map((app) =>
+          app.id === applicationId ? { ...app, status: newStatus } : app
         )
       }));
 
-      showMessage(
-        'Application status updated successfully.'
-      );
+      showMessage('Application status updated successfully.');
 
       return true;
-
     } catch (err) {
       const errorMessage =
-        err.error ||
-        err.message ||
-        'Failed to update application status.';
+        err.error || err.message || 'Failed to update application status.';
 
-      setApplicantErrors(prev => ({
+      setApplicantErrors((prev) => ({
         ...prev,
         [jobId]: errorMessage
       }));
@@ -681,9 +581,8 @@ export default function MyJobPostings() {
       showMessage(errorMessage, 'error');
 
       return false;
-
     } finally {
-      setUpdatingApplicants(prev => ({
+      setUpdatingApplicants((prev) => ({
         ...prev,
         [applicationId]: false
       }));
@@ -691,16 +590,8 @@ export default function MyJobPostings() {
   }
 
   // Rejection requires a notification choice.
-  function onStatusSelect(
-    jobId,
-    applicant,
-    newStatus
-  ) {
-    if (
-      updatingApplicants[applicant.id] ||
-      modalBusy ||
-      modal
-    ) {
+  function onStatusSelect(jobId, applicant, newStatus) {
+    if (updatingApplicants[applicant.id] || modalBusy || modal) {
       return;
     }
 
@@ -714,24 +605,14 @@ export default function MyJobPostings() {
         jobId,
         applicant
       });
-
     } else {
-      handleStatusChange(
-        jobId,
-        applicant.id,
-        newStatus
-      );
+      handleStatusChange(jobId, applicant.id, newStatus);
     }
   }
 
   // Open the close-position notification modal.
   async function openCloseModal(job) {
-    if (
-      busyJobs[job.id] ||
-      modalBusy ||
-      modal ||
-      loadingApplicants[job.id]
-    ) {
+    if (busyJobs[job.id] || modalBusy || modal || loadingApplicants[job.id]) {
       return;
     }
 
@@ -741,21 +622,17 @@ export default function MyJobPostings() {
     try {
       // Fetch current applicants so recipient counts
       // reflect the latest application statuses.
-      const res = await fetchJobApplicants(
-        token,
-        job.id
-      );
+      const res = await fetchJobApplicants(token, job.id);
 
       const list = res.applications || [];
 
-      setJobApplicants(prev => ({
+      setJobApplicants((prev) => ({
         ...prev,
         [job.id]: list
       }));
 
-      const activeCount = list.filter(
-        applicant =>
-          ACTIVE_STATUSES.includes(applicant.status)
+      const activeCount = list.filter((applicant) =>
+        ACTIVE_STATUSES.includes(applicant.status)
       ).length;
 
       setModal({
@@ -763,15 +640,11 @@ export default function MyJobPostings() {
         job,
         activeCount
       });
-
     } catch (err) {
       showMessage(
-        err.error ||
-        err.message ||
-        'Failed to fetch applicants.',
+        err.error || err.message || 'Failed to fetch applicants.',
         'error'
       );
-
     } finally {
       clearJobBusy(job.id);
     }
@@ -779,11 +652,7 @@ export default function MyJobPostings() {
 
   // Reject and send notification.
   async function confirmReject(options) {
-    if (
-      !modal ||
-      modal.type !== 'reject' ||
-      modalBusy
-    ) {
+    if (!modal || modal.type !== 'reject' || modalBusy) {
       return;
     }
 
@@ -805,7 +674,6 @@ export default function MyJobPostings() {
       if (success) {
         setModal(null);
       }
-
     } finally {
       setModalBusy(false);
     }
@@ -813,11 +681,7 @@ export default function MyJobPostings() {
 
   // Reject without sending notification.
   async function skipReject() {
-    if (
-      !modal ||
-      modal.type !== 'reject' ||
-      modalBusy
-    ) {
+    if (!modal || modal.type !== 'reject' || modalBusy) {
       return;
     }
 
@@ -833,7 +697,6 @@ export default function MyJobPostings() {
       if (success) {
         setModal(null);
       }
-
     } finally {
       setModalBusy(false);
     }
@@ -841,11 +704,7 @@ export default function MyJobPostings() {
 
   // Close a position with optional notifications.
   async function submitClose(options) {
-    if (
-      !modal ||
-      modal.type !== 'close' ||
-      modalBusy
-    ) {
+    if (!modal || modal.type !== 'close' || modalBusy) {
       return;
     }
 
@@ -855,21 +714,15 @@ export default function MyJobPostings() {
     setJobBusy(job.id, 'close');
 
     try {
-      const res = await closeJobPosting(
-        token,
-        job.id,
-        options
-      );
+      const res = await closeJobPosting(token, job.id, options);
 
-      setJobs(prev =>
-        prev.map(item =>
-          item.id === job.id ? res.job : item
-        )
+      setJobs((prev) =>
+        prev.map((item) => (item.id === job.id ? res.job : item))
       );
 
       // Remove cached applicants so their statuses
       // are fetched again when the panel is opened.
-      setJobApplicants(prev => {
+      setJobApplicants((prev) => {
         const updated = { ...prev };
         delete updated[job.id];
         return updated;
@@ -878,21 +731,14 @@ export default function MyJobPostings() {
       setActiveJobId(null);
       setReviewingId(null);
 
-      showMessage(
-        res.message ||
-        'Job posting closed successfully.'
-      );
+      showMessage(res.message || 'Job posting closed successfully.');
 
       setModal(null);
-
     } catch (err) {
       showMessage(
-        err.error ||
-        err.message ||
-        'Failed to close job posting.',
+        err.error || err.message || 'Failed to close job posting.',
         'error'
       );
-
     } finally {
       setModalBusy(false);
       clearJobBusy(job.id);
@@ -903,16 +749,12 @@ export default function MyJobPostings() {
   const totalJobs = jobs.length;
 
   const publishedCount = jobs.filter(
-    job => job.status === 'published'
+    (job) => job.status === 'published'
   ).length;
 
-  const draftCount = jobs.filter(
-    job => job.status === 'draft'
-  ).length;
+  const draftCount = jobs.filter((job) => job.status === 'draft').length;
 
-  const closedCount = jobs.filter(
-    job => job.status === 'closed'
-  ).length;
+  const closedCount = jobs.filter((job) => job.status === 'closed').length;
 
   const filters = [
     {
@@ -938,10 +780,8 @@ export default function MyJobPostings() {
   ];
 
   // Client-side search and filtering.
-  const filteredJobs = jobs.filter(job => {
-    const matchesStatus =
-      statusFilter === 'all' ||
-      job.status === statusFilter;
+  const filteredJobs = jobs.filter((job) => {
+    const matchesStatus = statusFilter === 'all' || job.status === statusFilter;
 
     const keyword = search.trim().toLowerCase();
 
@@ -956,10 +796,7 @@ export default function MyJobPostings() {
       .join(' ')
       .toLowerCase();
 
-    return (
-      matchesStatus &&
-      searchableText.includes(keyword)
-    );
+    return matchesStatus && searchableText.includes(keyword);
   });
 
   function resetFilters() {
@@ -967,28 +804,22 @@ export default function MyJobPostings() {
     setStatusFilter('all');
   }
 
-  const modalJob = modal?.type === 'close'
-    ? modal.job
-    : jobs.find(job => job.id === modal?.jobId);
+  const modalJob =
+    modal?.type === 'close'
+      ? modal.job
+      : jobs.find((job) => job.id === modal?.jobId);
 
   return (
     <main className="cc-mjp-page">
-
       {/* Page header */}
 
       <header className="cc-mjp-header">
-
         <div className="cc-mjp-heading">
-
-          <h1 className="cc-mjp-title">
-            My Job Postings
-          </h1>
+          <h1 className="cc-mjp-title">My Job Postings</h1>
 
           <p className="cc-mjp-subtitle">
-            Manage your job postings and track
-            candidate applications.
+            Manage your job postings and track candidate applications.
           </p>
-
         </div>
 
         <Link
@@ -998,7 +829,6 @@ export default function MyJobPostings() {
           <PostingIcon name="plus" size={19} />
           Create Job Posting
         </Link>
-
       </header>
 
       {/* Feedback messages */}
@@ -1011,19 +841,9 @@ export default function MyJobPostings() {
               ? 'cc-mjp-alert-error'
               : 'cc-mjp-alert-success'
           ].join(' ')}
-          role={
-            messageType === 'error'
-              ? 'alert'
-              : 'status'
-          }
+          role={messageType === 'error' ? 'alert' : 'status'}
         >
-          <PostingIcon
-            name={
-              messageType === 'error'
-                ? 'alert'
-                : 'check'
-            }
-          />
+          <PostingIcon name={messageType === 'error' ? 'alert' : 'check'} />
 
           <span>{message}</span>
 
@@ -1035,31 +855,17 @@ export default function MyJobPostings() {
           >
             <PostingIcon name="close" size={18} />
           </button>
-
         </div>
       )}
 
       {loading ? (
-
-        <section
-          className="cc-mjp-state"
-          role="status"
-        >
-          <div
-            className="cc-mjp-spinner"
-            aria-hidden="true"
-          />
+        <section className="cc-mjp-state" role="status">
+          <div className="cc-mjp-spinner" aria-hidden="true" />
 
           <p>Loading your job postings...</p>
-
         </section>
-
       ) : loadError ? (
-
-        <section
-          className="cc-mjp-state"
-          role="alert"
-        >
+        <section className="cc-mjp-state" role="alert">
           <div className="cc-mjp-state-icon cc-mjp-state-error">
             <PostingIcon name="alert" size={28} />
           </div>
@@ -1071,18 +877,14 @@ export default function MyJobPostings() {
           <button
             type="button"
             className="cc-mjp-button cc-mjp-button-secondary"
-            onClick={() => setReloadKey(prev => prev + 1)}
+            onClick={() => setReloadKey((prev) => prev + 1)}
           >
             <PostingIcon name="refresh" size={18} />
             Try Again
           </button>
-
         </section>
-
       ) : (
-
         <>
-
           {/* Summary statistics */}
 
           <section
@@ -1120,7 +922,6 @@ export default function MyJobPostings() {
               icon="archive"
               variant="blue"
             />
-
           </section>
 
           {/* Search and filters */}
@@ -1130,39 +931,28 @@ export default function MyJobPostings() {
             aria-label="Filter job postings"
           >
             <div className="cc-mjp-filter-bar">
-
               <div className="cc-mjp-tabs">
-
-                {filters.map(filter => (
+                {filters.map((filter) => (
                   <button
                     key={filter.value}
                     type="button"
                     className={[
                       'cc-mjp-tab',
-                      statusFilter === filter.value
-                        ? 'cc-mjp-tab-active'
-                        : ''
-                    ].filter(Boolean).join(' ')}
-                    aria-pressed={
-                      statusFilter === filter.value
-                    }
-                    onClick={() =>
-                      setStatusFilter(filter.value)
-                    }
+                      statusFilter === filter.value ? 'cc-mjp-tab-active' : ''
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                    aria-pressed={statusFilter === filter.value}
+                    onClick={() => setStatusFilter(filter.value)}
                   >
                     {filter.label}
 
-                    <span className="cc-mjp-tab-count">
-                      {filter.count}
-                    </span>
-
+                    <span className="cc-mjp-tab-count">{filter.count}</span>
                   </button>
                 ))}
-
               </div>
 
               <div className="cc-mjp-search">
-
                 <PostingIcon name="search" size={18} />
 
                 <input
@@ -1170,20 +960,14 @@ export default function MyJobPostings() {
                   aria-label="Search job postings"
                   placeholder="Search postings..."
                   value={search}
-                  onChange={event =>
-                    setSearch(event.target.value)
-                  }
+                  onChange={(event) => setSearch(event.target.value)}
                 />
-
               </div>
-
             </div>
 
             <div className="cc-mjp-results">
-
               <span role="status">
-                Showing {filteredJobs.length} of {totalJobs}
-                {' '}job postings
+                Showing {filteredJobs.length} of {totalJobs} job postings
               </span>
 
               {(search || statusFilter !== 'all') && (
@@ -1195,24 +979,16 @@ export default function MyJobPostings() {
                   Clear Filters
                 </button>
               )}
-
             </div>
-
           </section>
 
           {/* Empty state */}
 
           {filteredJobs.length === 0 ? (
-
             <section className="cc-mjp-state">
-
               <div className="cc-mjp-state-icon">
                 <PostingIcon
-                  name={
-                    totalJobs === 0
-                      ? 'briefcase'
-                      : 'search'
-                  }
+                  name={totalJobs === 0 ? 'briefcase' : 'search'}
                   size={30}
                 />
               </div>
@@ -1230,7 +1006,6 @@ export default function MyJobPostings() {
               </p>
 
               {totalJobs === 0 ? (
-
                 <Link
                   to="/recruiter/jobs/new"
                   className="cc-mjp-button cc-mjp-button-primary"
@@ -1238,9 +1013,7 @@ export default function MyJobPostings() {
                   <PostingIcon name="plus" size={18} />
                   Create Job Posting
                 </Link>
-
               ) : (
-
                 <button
                   type="button"
                   className="cc-mjp-button cc-mjp-button-secondary"
@@ -1248,45 +1021,29 @@ export default function MyJobPostings() {
                 >
                   Clear Filters
                 </button>
-
               )}
-
             </section>
-
           ) : (
+            <section className="cc-mjp-list" aria-label="Your job postings">
+              {filteredJobs.map((job) => {
+                const isPublished = job.status === 'published';
 
-            <section
-              className="cc-mjp-list"
-              aria-label="Your job postings"
-            >
-              {filteredJobs.map(job => {
-                const isPublished =
-                  job.status === 'published';
+                const isClosed = job.status === 'closed';
 
-                const isClosed =
-                  job.status === 'closed';
+                const canViewApplicants = isPublished || isClosed;
 
-                const canViewApplicants =
-                  isPublished || isClosed;
+                const isExpanded = String(activeJobId) === String(job.id);
 
-                const isExpanded =
-                  String(activeJobId) === String(job.id);
+                const busyAction = busyJobs[job.id];
 
-                const busyAction =
-                  busyJobs[job.id];
+                const applicants = jobApplicants[job.id] || [];
 
-                const applicants =
-                  jobApplicants[job.id] || [];
+                const applicantsLoading = loadingApplicants[job.id];
 
-                const applicantsLoading =
-                  loadingApplicants[job.id];
-
-                const applicantsError =
-                  applicantErrors[job.id];
+                const applicantsError = applicantErrors[job.id];
 
                 const deadlinePassed =
-                  job.deadline &&
-                  Date.now() > Date.parse(job.deadline);
+                  job.deadline && Date.now() > Date.parse(job.deadline);
 
                 return (
                   <article
@@ -1294,22 +1051,15 @@ export default function MyJobPostings() {
                     className="cc-mjp-job-card"
                     aria-labelledby={`job-title-${job.id}`}
                   >
-
                     {/* Job information */}
 
                     <div className="cc-mjp-job-header">
-
                       <div className="cc-mjp-job-identity">
-
                         <div className="cc-mjp-job-icon">
-                          <PostingIcon
-                            name="briefcase"
-                            size={24}
-                          />
+                          <PostingIcon name="briefcase" size={24} />
                         </div>
 
                         <div className="cc-mjp-job-info">
-
                           <h2
                             id={`job-title-${job.id}`}
                             className="cc-mjp-job-title"
@@ -1318,31 +1068,22 @@ export default function MyJobPostings() {
                           </h2>
 
                           <div className="cc-mjp-job-meta">
-
                             {job.department && (
                               <span>
-                                <PostingIcon
-                                  name="building"
-                                  size={15}
-                                />
+                                <PostingIcon name="building" size={15} />
                                 {job.department}
                               </span>
                             )}
 
                             {job.location && (
                               <span>
-                                <PostingIcon
-                                  name="location"
-                                  size={15}
-                                />
+                                <PostingIcon name="location" size={15} />
                                 {job.location}
                               </span>
                             )}
-
                           </div>
 
                           <div className="cc-mjp-job-badges">
-
                             {job.jobType && (
                               <span className="cc-mjp-badge cc-mjp-badge-type">
                                 {job.jobType}
@@ -1354,11 +1095,8 @@ export default function MyJobPostings() {
                                 {job.workMode}
                               </span>
                             )}
-
                           </div>
-
                         </div>
-
                       </div>
 
                       <span
@@ -1377,29 +1115,18 @@ export default function MyJobPostings() {
                         />
 
                         {getStatusLabel(job.status)}
-
                       </span>
-
                     </div>
 
                     {/* Job actions */}
 
                     <div className="cc-mjp-job-footer">
-
                       <div className="cc-mjp-job-footer-left">
-
                         {job.publishedAt && (
                           <div className="cc-mjp-date">
+                            <PostingIcon name="calendar" size={17} />
 
-                            <PostingIcon
-                              name="calendar"
-                              size={17}
-                            />
-
-                            <span>
-                              Posted {formatDate(job.publishedAt)}
-                            </span>
-
+                            <span>Posted {formatDate(job.publishedAt)}</span>
                           </div>
                         )}
 
@@ -1407,15 +1134,10 @@ export default function MyJobPostings() {
                           <div
                             className="cc-mjp-date"
                             style={
-                              deadlinePassed
-                                ? { color: '#b91c1c' }
-                                : undefined
+                              deadlinePassed ? { color: '#b91c1c' } : undefined
                             }
                           >
-                            <PostingIcon
-                              name="calendar"
-                              size={17}
-                            />
+                            <PostingIcon name="calendar" size={17} />
 
                             <span>
                               {deadlinePassed
@@ -1423,7 +1145,6 @@ export default function MyJobPostings() {
                                 : 'Apply by '}
                               {formatDate(job.deadline)}
                             </span>
-
                           </div>
                         )}
 
@@ -1433,25 +1154,18 @@ export default function MyJobPostings() {
                             className={[
                               'cc-mjp-button',
                               'cc-mjp-button-applicants',
-                              isExpanded
-                                ? 'cc-mjp-applicants-active'
-                                : ''
-                            ].filter(Boolean).join(' ')}
-                            onClick={() =>
-                              toggleApplicants(job.id)
-                            }
+                              isExpanded ? 'cc-mjp-applicants-active' : ''
+                            ]
+                              .filter(Boolean)
+                              .join(' ')}
+                            onClick={() => toggleApplicants(job.id)}
                             aria-expanded={isExpanded}
                             aria-controls={`applicants-${job.id}`}
                             disabled={Boolean(busyAction)}
                           >
-                            <PostingIcon
-                              name="users"
-                              size={18}
-                            />
+                            <PostingIcon name="users" size={18} />
 
-                            {isExpanded
-                              ? 'Hide Applicants'
-                              : 'View Applicants'}
+                            {isExpanded ? 'Hide Applicants' : 'View Applicants'}
 
                             {jobApplicants[job.id] && (
                               <span className="cc-mjp-applicant-count">
@@ -1462,38 +1176,27 @@ export default function MyJobPostings() {
                             <span
                               className={[
                                 'cc-mjp-chevron',
-                                isExpanded
-                                  ? 'cc-mjp-chevron-open'
-                                  : ''
+                                isExpanded ? 'cc-mjp-chevron-open' : ''
                               ].join(' ')}
                             >
-                              <PostingIcon
-                                name="chevron"
-                                size={16}
-                              />
+                              <PostingIcon name="chevron" size={16} />
                             </span>
-
                           </button>
                         )}
-
                       </div>
 
                       <div className="cc-mjp-job-actions">
-
                         <Link
                           to={`/recruiter/jobs/${job.id}/edit`}
                           className="cc-mjp-button cc-mjp-button-secondary"
                           aria-disabled={Boolean(busyAction)}
-                          onClick={event => {
+                          onClick={(event) => {
                             if (busyAction) {
                               event.preventDefault();
                             }
                           }}
                         >
-                          <PostingIcon
-                            name="edit"
-                            size={16}
-                          />
+                          <PostingIcon name="edit" size={16} />
                           Edit
                         </Link>
 
@@ -1501,15 +1204,10 @@ export default function MyJobPostings() {
                           <button
                             type="button"
                             className="cc-mjp-button cc-mjp-button-primary"
-                            onClick={() =>
-                              handlePublish(job.id)
-                            }
+                            onClick={() => handlePublish(job.id)}
                             disabled={Boolean(busyAction)}
                           >
-                            <PostingIcon
-                              name="publish"
-                              size={17}
-                            />
+                            <PostingIcon name="publish" size={17} />
 
                             {busyAction === 'publish'
                               ? isClosed
@@ -1518,7 +1216,6 @@ export default function MyJobPostings() {
                               : isClosed
                                 ? 'Reopen'
                                 : 'Publish'}
-
                           </button>
                         )}
 
@@ -1526,25 +1223,18 @@ export default function MyJobPostings() {
                           <button
                             type="button"
                             className="cc-mjp-button cc-mjp-button-secondary"
-                            onClick={() =>
-                              openCloseModal(job)
-                            }
+                            onClick={() => openCloseModal(job)}
                             disabled={
-                              Boolean(busyAction) ||
-                              Boolean(applicantsLoading)
+                              Boolean(busyAction) || Boolean(applicantsLoading)
                             }
                           >
-                            <PostingIcon
-                              name="archive"
-                              size={17}
-                            />
+                            <PostingIcon name="archive" size={17} />
 
                             {busyAction === 'prepare-close'
                               ? 'Preparing...'
                               : busyAction === 'close'
                                 ? 'Closing...'
                                 : 'Close Position'}
-
                           </button>
                         )}
 
@@ -1554,19 +1244,11 @@ export default function MyJobPostings() {
                           onClick={() => handleDelete(job)}
                           disabled={Boolean(busyAction)}
                         >
-                          <PostingIcon
-                            name="delete"
-                            size={17}
-                          />
+                          <PostingIcon name="delete" size={17} />
 
-                          {busyAction === 'delete'
-                            ? 'Deleting...'
-                            : 'Delete'}
-
+                          {busyAction === 'delete' ? 'Deleting...' : 'Delete'}
                         </button>
-
                       </div>
-
                     </div>
 
                     {/* Applicants panel */}
@@ -1579,63 +1261,42 @@ export default function MyJobPostings() {
                     >
                       {isExpanded && (
                         <>
-
                           <div className="cc-mjp-applicants-header">
-
                             <div className="cc-mjp-applicants-heading">
-
                               <div className="cc-mjp-applicants-icon">
-                                <PostingIcon
-                                  name="users"
-                                  size={22}
-                                />
+                                <PostingIcon name="users" size={22} />
                               </div>
 
                               <div>
-
                                 <h3>Candidate Applications</h3>
 
                                 <p>
-                                  Review candidates and manage
-                                  their application status.
+                                  Review candidates and manage their application
+                                  status.
                                 </p>
-
                               </div>
-
                             </div>
 
                             <div className="cc-mjp-applicants-tools">
-
-                              {!applicantsLoading &&
-                                jobApplicants[job.id] && (
-                                  <span className="cc-mjp-candidate-total">
-                                    {applicants.length}
-                                    {' '}
-                                    {applicants.length === 1
-                                      ? 'candidate'
-                                      : 'candidates'}
-                                  </span>
-                                )}
+                              {!applicantsLoading && jobApplicants[job.id] && (
+                                <span className="cc-mjp-candidate-total">
+                                  {applicants.length}{' '}
+                                  {applicants.length === 1
+                                    ? 'candidate'
+                                    : 'candidates'}
+                                </span>
+                              )}
 
                               <button
                                 type="button"
                                 className="cc-mjp-button cc-mjp-button-secondary"
-                                onClick={() =>
-                                  loadApplicants(job.id)
-                                }
-                                disabled={
-                                  Boolean(applicantsLoading)
-                                }
+                                onClick={() => loadApplicants(job.id)}
+                                disabled={Boolean(applicantsLoading)}
                               >
-                                <PostingIcon
-                                  name="refresh"
-                                  size={16}
-                                />
+                                <PostingIcon name="refresh" size={16} />
                                 Refresh
                               </button>
-
                             </div>
-
                           </div>
 
                           {applicantsError && (
@@ -1646,12 +1307,10 @@ export default function MyJobPostings() {
                               <PostingIcon name="alert" />
 
                               <span>{applicantsError}</span>
-
                             </div>
                           )}
 
                           {applicantsLoading ? (
-
                             <div
                               className="cc-mjp-applicants-state"
                               role="status"
@@ -1662,97 +1321,64 @@ export default function MyJobPostings() {
                               />
 
                               <p>Loading applicants...</p>
-
                             </div>
-
-                          ) : applicantsError &&
-                            !jobApplicants[job.id] ? (
-
+                          ) : applicantsError && !jobApplicants[job.id] ? (
                             <div className="cc-mjp-applicants-state">
-
                               <button
                                 type="button"
                                 className="cc-mjp-button cc-mjp-button-secondary"
-                                onClick={() =>
-                                  loadApplicants(job.id)
-                                }
+                                onClick={() => loadApplicants(job.id)}
                               >
                                 Try Again
                               </button>
-
                             </div>
-
                           ) : applicants.length === 0 ? (
-
                             <div className="cc-mjp-applicants-state">
-
                               <div className="cc-mjp-state-icon">
-                                <PostingIcon
-                                  name="users"
-                                  size={26}
-                                />
+                                <PostingIcon name="users" size={26} />
                               </div>
 
                               <h4>No applicants yet</h4>
 
                               <p>
-                                No applications have been
-                                submitted for this job.
+                                No applications have been submitted for this
+                                job.
                               </p>
-
                             </div>
-
                           ) : (
-
                             <div className="cc-mjp-candidate-list">
-
-                              {applicants.map(applicant => {
+                              {applicants.map((applicant) => {
                                 const updating =
                                   updatingApplicants[applicant.id];
 
-                                const statusClass =
-                                  String(applicant.status || '')
-                                    .toLowerCase();
+                                const statusClass = String(
+                                  applicant.status || ''
+                                ).toLowerCase();
 
                                 const isReviewing =
                                   reviewingId === applicant.id;
 
                                 const isReviewTarget =
-                                  String(job.id) ===
-                                    String(reviewJobId) &&
+                                  String(job.id) === String(reviewJobId) &&
                                   String(applicant.id) ===
                                     String(reviewApplicationId);
 
                                 return (
                                   <React.Fragment key={applicant.id}>
-
                                     <div
                                       className="cc-mjp-candidate"
-                                      ref={
-                                        isReviewTarget
-                                          ? reviewRow
-                                          : null
-                                      }
-                                      tabIndex={
-                                        isReviewTarget
-                                          ? -1
-                                          : undefined
-                                      }
+                                      ref={isReviewTarget ? reviewRow : null}
+                                      tabIndex={isReviewTarget ? -1 : undefined}
                                     >
-
                                       <div className="cc-mjp-candidate-identity">
-
                                         <div
                                           className="cc-mjp-candidate-avatar"
                                           aria-hidden="true"
                                         >
-                                          {getInitials(
-                                            applicant.applicantName
-                                          )}
+                                          {getInitials(applicant.applicantName)}
                                         </div>
 
                                         <div className="cc-mjp-candidate-info">
-
                                           <strong>
                                             {applicant.applicantName ||
                                               'Applicant'}
@@ -1762,13 +1388,10 @@ export default function MyJobPostings() {
                                             {applicant.applicantEmail ||
                                               'Email unavailable'}
                                           </span>
-
                                         </div>
-
                                       </div>
 
                                       <div className="cc-mjp-candidate-detail">
-
                                         <span className="cc-mjp-detail-label">
                                           Date Applied
                                         </span>
@@ -1778,17 +1401,14 @@ export default function MyJobPostings() {
                                             ? formatDate(applicant.created_at)
                                             : 'Recent'}
                                         </span>
-
                                       </div>
 
                                       <div className="cc-mjp-candidate-detail">
-
                                         <span className="cc-mjp-detail-label">
                                           Resume & Notes
                                         </span>
 
                                         {applicant.resumeUrl ? (
-
                                           <span className="cc-mjp-resume-available">
                                             <PostingIcon
                                               name="check"
@@ -1796,13 +1416,10 @@ export default function MyJobPostings() {
                                             />
                                             Resume on file
                                           </span>
-
                                         ) : (
-
                                           <span className="cc-mjp-resume-none">
                                             Resume not provided
                                           </span>
-
                                         )}
 
                                         <button
@@ -1812,9 +1429,7 @@ export default function MyJobPostings() {
                                           aria-controls={`review-${job.id}-${applicant.id}`}
                                           onClick={() =>
                                             setReviewingId(
-                                              isReviewing
-                                                ? null
-                                                : applicant.id
+                                              isReviewing ? null : applicant.id
                                             )
                                           }
                                           style={{
@@ -1830,13 +1445,10 @@ export default function MyJobPostings() {
                                           {isReviewing
                                             ? 'Close Review'
                                             : 'Review Applicant & Notes'}
-
                                         </button>
-
                                       </div>
 
                                       <div className="cc-mjp-candidate-status">
-
                                         <label
                                           htmlFor={`status-${job.id}-${applicant.id}`}
                                           className="cc-mjp-detail-label"
@@ -1851,7 +1463,7 @@ export default function MyJobPostings() {
                                             `cc-mjp-select-${statusClass}`
                                           ].join(' ')}
                                           value={applicant.status || ''}
-                                          onChange={event =>
+                                          onChange={(event) =>
                                             onStatusSelect(
                                               job.id,
                                               applicant,
@@ -1876,15 +1488,16 @@ export default function MyJobPostings() {
                                             </option>
                                           )}
 
-                                          {APPLICATION_STATUSES.map(status => (
-                                            <option
-                                              key={status}
-                                              value={status}
-                                            >
-                                              {status}
-                                            </option>
-                                          ))}
-
+                                          {APPLICATION_STATUSES.map(
+                                            (status) => (
+                                              <option
+                                                key={status}
+                                                value={status}
+                                              >
+                                                {status}
+                                              </option>
+                                            )
+                                          )}
                                         </select>
 
                                         {updating && (
@@ -1895,9 +1508,7 @@ export default function MyJobPostings() {
                                             Updating...
                                           </span>
                                         )}
-
                                       </div>
-
                                     </div>
 
                                     {/* Applicant review and notes */}
@@ -1919,28 +1530,19 @@ export default function MyJobPostings() {
                                         />
                                       )}
                                     </section>
-
                                   </React.Fragment>
                                 );
                               })}
-
                             </div>
-
                           )}
-
                         </>
                       )}
-
                     </section>
-
                   </article>
                 );
               })}
-
             </section>
-
           )}
-
         </>
       )}
 
@@ -1958,15 +1560,9 @@ export default function MyJobPostings() {
         jobTitle={modalJob?.title}
         companyName={modalJob?.companyName}
         candidateName={
-          modal?.type === 'reject'
-            ? modal.applicant.applicantName
-            : undefined
+          modal?.type === 'reject' ? modal.applicant.applicantName : undefined
         }
-        recipientCount={
-          modal?.type === 'close'
-            ? modal.activeCount
-            : 1
-        }
+        recipientCount={modal?.type === 'close' ? modal.activeCount : 1}
         onCancel={() => {
           if (!modalBusy) {
             setModal(null);
@@ -1977,7 +1573,7 @@ export default function MyJobPostings() {
             ? () => submitClose({ notify: false })
             : skipReject
         }
-        onConfirm={options =>
+        onConfirm={(options) =>
           modal?.type === 'close'
             ? submitClose({
                 notify: true,
@@ -1989,7 +1585,6 @@ export default function MyJobPostings() {
             : confirmReject(options)
         }
       />
-
     </main>
   );
 }

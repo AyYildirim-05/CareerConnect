@@ -9,7 +9,13 @@ class ApplicationNoteModel {
   static COLLECTION = 'applicationNotes';
   static MAX_LENGTH = 2000;
 
-  static async create({ applicationId, companyId = null, authorId, authorName = '', text }) {
+  static async create({
+    applicationId,
+    companyId = null,
+    authorId,
+    authorName = '',
+    text
+  }) {
     const firestore = db.getFirestore();
     if (!firestore) throw new Error('Firestore database is not initialized');
 

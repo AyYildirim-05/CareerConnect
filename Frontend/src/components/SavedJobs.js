@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -31,11 +30,7 @@ export default function SavedJobs() {
       const res = await fetchSavedJobs(token);
       setJobs(res.jobs || []);
     } catch (err) {
-      setError(
-        err.error ||
-        err.message ||
-        'Failed to load saved jobs.'
-      );
+      setError(err.error || err.message || 'Failed to load saved jobs.');
     } finally {
       setLoading(false);
     }
@@ -57,17 +52,12 @@ export default function SavedJobs() {
         if (active) {
           setAppliedIds(
             new Set(
-              (res.applications || []).map(
-                application => application.jobId
-              )
+              (res.applications || []).map((application) => application.jobId)
             )
           );
         }
       } catch (err) {
-        console.error(
-          'Failed to load applications:',
-          err
-        );
+        console.error('Failed to load applications:', err);
       }
     }
 
@@ -79,13 +69,11 @@ export default function SavedJobs() {
   }, [token, user?.role]);
 
   function removeFromList(id) {
-    setJobs(prev =>
-      prev.filter(job => job.id !== id)
-    );
+    setJobs((prev) => prev.filter((job) => job.id !== id));
   }
 
   function handleApplied(id) {
-    setAppliedIds(prev => {
+    setAppliedIds((prev) => {
       const updated = new Set(prev);
       updated.add(id);
       return updated;
@@ -93,7 +81,7 @@ export default function SavedJobs() {
   }
 
   function handleWithdrawn(id) {
-    setAppliedIds(prev => {
+    setAppliedIds((prev) => {
       const updated = new Set(prev);
       updated.delete(id);
       return updated;
@@ -102,24 +90,17 @@ export default function SavedJobs() {
 
   return (
     <main className="cc-saved-page">
-
       {/* Page header */}
       <header className="cc-saved-header">
         <div className="cc-saved-header-content">
-          <h1 className="cc-saved-title">
-            Saved Jobs
-          </h1>
+          <h1 className="cc-saved-title">Saved Jobs</h1>
 
           <p className="cc-saved-subtitle">
-            Manage your saved opportunities and apply
-            when you're ready.
+            Manage your saved opportunities and apply when you're ready.
           </p>
         </div>
 
-        <Link
-          to="/jobs"
-          className="cc-saved-browse-button"
-        >
+        <Link to="/jobs" className="cc-saved-browse-button">
           <svg
             width="18"
             height="18"
@@ -134,17 +115,13 @@ export default function SavedJobs() {
             <circle cx="11" cy="11" r="8" />
             <path d="m21 21-4.35-4.35" />
           </svg>
-
           Browse Jobs
         </Link>
       </header>
 
       {/* Saved jobs summary */}
       {!loading && !error && (
-        <section
-          className="cc-saved-summary"
-          aria-label="Saved jobs summary"
-        >
+        <section className="cc-saved-summary" aria-label="Saved jobs summary">
           <div className="cc-saved-summary-icon">
             <svg
               width="24"
@@ -162,19 +139,12 @@ export default function SavedJobs() {
           </div>
 
           <div className="cc-saved-summary-info">
-            <span className="cc-saved-summary-label">
-              Saved opportunities
-            </span>
+            <span className="cc-saved-summary-label">Saved opportunities</span>
 
-            <div
-              className="cc-saved-summary-value"
-              aria-live="polite"
-            >
+            <div className="cc-saved-summary-value" aria-live="polite">
               {jobs.length}
 
-              <span>
-                {jobs.length === 1 ? ' job' : ' jobs'}
-              </span>
+              <span>{jobs.length === 1 ? ' job' : ' jobs'}</span>
             </div>
           </div>
 
@@ -186,10 +156,7 @@ export default function SavedJobs() {
 
       {/* Error state */}
       {error && (
-        <div
-          className="cc-saved-error"
-          role="alert"
-        >
+        <div className="cc-saved-error" role="alert">
           <div>
             <strong>Unable to load saved jobs</strong>
             <p>{error}</p>
@@ -207,23 +174,14 @@ export default function SavedJobs() {
 
       {/* Loading state */}
       {loading ? (
-        <section
-          className="cc-saved-state"
-          role="status"
-        >
-          <div
-            className="cc-saved-spinner"
-            aria-hidden="true"
-          />
+        <section className="cc-saved-state" role="status">
+          <div className="cc-saved-spinner" aria-hidden="true" />
 
           <h2>Loading saved jobs...</h2>
 
-          <p>
-            Retrieving your saved opportunities.
-          </p>
+          <p>Retrieving your saved opportunities.</p>
         </section>
       ) : !error && jobs.length === 0 ? (
-
         /* Empty state */
         <section className="cc-saved-state">
           <div className="cc-saved-empty-icon">
@@ -245,32 +203,21 @@ export default function SavedJobs() {
           <h2>No saved jobs yet</h2>
 
           <p>
-            Save interesting job opportunities to
-            review and apply for them later.
+            Save interesting job opportunities to review and apply for them
+            later.
           </p>
 
-          <Link
-            to="/jobs"
-            className="cc-saved-primary-button"
-          >
+          <Link to="/jobs" className="cc-saved-primary-button">
             Explore Job Opportunities
           </Link>
         </section>
       ) : !error ? (
-
         /* Saved job list */
-        <section
-          className="cc-saved-list"
-          aria-label="Saved job opportunities"
-        >
-          {jobs.map(job => (
-            <div
-              key={job.id}
-              className="cc-saved-job"
-            >
+        <section className="cc-saved-list" aria-label="Saved job opportunities">
+          {jobs.map((job) => (
+            <div key={job.id} className="cc-saved-job">
               {/* Integrated job actions */}
               <div className="cc-saved-job-toolbar">
-
                 <div className="cc-saved-job-indicator">
                   <svg
                     width="16"
@@ -281,7 +228,6 @@ export default function SavedJobs() {
                   >
                     <path d="M6 2h12a2 2 0 0 1 2 2v18l-8-5-8 5V4a2 2 0 0 1 2-2z" />
                   </svg>
-
                   Saved opportunity
                 </div>
 
@@ -289,9 +235,7 @@ export default function SavedJobs() {
                   <div className="cc-saved-apply-action">
                     <ApplyButton
                       jobId={job.id}
-                      initiallyApplied={
-                        appliedIds.has(job.id)
-                      }
+                      initiallyApplied={appliedIds.has(job.id)}
                       onApplied={handleApplied}
                       onWithdrawn={handleWithdrawn}
                     />
@@ -301,7 +245,7 @@ export default function SavedJobs() {
                     <BookmarkButton
                       jobId={job.id}
                       initiallySaved
-                      onChange={saved => {
+                      onChange={(saved) => {
                         if (!saved) {
                           removeFromList(job.id);
                         }

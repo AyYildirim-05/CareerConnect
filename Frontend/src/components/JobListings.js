@@ -1,20 +1,10 @@
-
-import React, {
-  useState,
-  useEffect,
-  useCallback
-} from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 
 import { useAuth } from '../context/AuthContext';
 
-import {
-  fetchPublishedJobs,
-  fetchSavedJobs
-} from '../services/jobService';
+import { fetchPublishedJobs, fetchSavedJobs } from '../services/jobService';
 
-import {
-  fetchMyApplications
-} from '../services/applicationService';
+import { fetchMyApplications } from '../services/applicationService';
 
 import JobCard from './JobCard';
 import BookmarkButton from './BookmarkButton';
@@ -35,27 +25,22 @@ export default function JobListings() {
   const { token, user } = useAuth();
 
   const [jobs, setJobs] = useState([]);
-  const [allLocations, setAllLocations] =
-    useState(DEFAULT_LOCATIONS);
+  const [allLocations, setAllLocations] = useState(DEFAULT_LOCATIONS);
 
-  const [savedIds, setSavedIds] =
-    useState(new Set());
+  const [savedIds, setSavedIds] = useState(new Set());
 
-  const [appliedIds, setAppliedIds] =
-    useState(new Set());
+  const [appliedIds, setAppliedIds] = useState(new Set());
 
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
-  const [filterLoading, setFilterLoading] =
-    useState(false);
+  const [filterLoading, setFilterLoading] = useState(false);
 
   const [keyword, setKeyword] = useState('');
   const [location, setLocation] = useState('');
   const [jobType, setJobType] = useState('');
   const [workMode, setWorkMode] = useState('');
 
-  const debouncedKeyword =
-    useDebounce(keyword, 350);
+  const debouncedKeyword = useDebounce(keyword, 350);
 
   // Load applications for Job Seekers.
 
@@ -70,16 +55,11 @@ export default function JobListings() {
 
         setAppliedIds(
           new Set(
-            (res.applications || []).map(
-              application => application.jobId
-            )
+            (res.applications || []).map((application) => application.jobId)
           )
         );
       } catch (err) {
-        console.error(
-          'Failed to load applications:',
-          err
-        );
+        console.error('Failed to load applications:', err);
       }
     }
 
@@ -95,16 +75,9 @@ export default function JobListings() {
       try {
         const saved = await fetchSavedJobs(token);
 
-        setSavedIds(
-          new Set(
-            (saved.jobs || []).map(job => job.id)
-          )
-        );
+        setSavedIds(new Set((saved.jobs || []).map((job) => job.id)));
       } catch (err) {
-        console.error(
-          'Failed to load saved jobs:',
-          err
-        );
+        console.error('Failed to load saved jobs:', err);
       }
     }
 
@@ -137,22 +110,16 @@ export default function JobListings() {
         setError('');
 
         if (fetchedJobs.length > 0) {
-          setAllLocations(prev => {
+          setAllLocations((prev) => {
             const discovered = fetchedJobs
-              .map(job => job.location)
+              .map((job) => job.location)
               .filter(Boolean);
 
-            return Array.from(
-              new Set([...prev, ...discovered])
-            ).sort();
+            return Array.from(new Set([...prev, ...discovered])).sort();
           });
         }
       } catch (err) {
-        setError(
-          err.error ||
-          err.message ||
-          'Failed to load job listings.'
-        );
+        setError(err.error || err.message || 'Failed to load job listings.');
       } finally {
         if (isInitial) {
           setLoading(false);
@@ -161,13 +128,7 @@ export default function JobListings() {
         }
       }
     },
-    [
-      token,
-      debouncedKeyword,
-      location,
-      jobType,
-      workMode
-    ]
+    [token, debouncedKeyword, location, jobType, workMode]
   );
 
   useEffect(() => {
@@ -182,7 +143,7 @@ export default function JobListings() {
   }
 
   function handleApplied(id) {
-    setAppliedIds(prev => {
+    setAppliedIds((prev) => {
       const updated = new Set(prev);
       updated.add(id);
       return updated;
@@ -190,7 +151,7 @@ export default function JobListings() {
   }
 
   function handleWithdrawn(id) {
-    setAppliedIds(prev => {
+    setAppliedIds((prev) => {
       const updated = new Set(prev);
       updated.delete(id);
       return updated;
@@ -198,29 +159,20 @@ export default function JobListings() {
   }
 
   const hasActiveFilters = Boolean(
-    keyword.trim() ||
-    location ||
-    jobType ||
-    workMode
+    keyword.trim() || location || jobType || workMode
   );
 
   return (
     <main className="cc-page cc-jobs-page">
-
       {/* Page header */}
 
       <header className="cc-jobs-header">
-
-        <h1 className="cc-page-title">
-          Explore Job Opportunities
-        </h1>
+        <h1 className="cc-page-title">Explore Job Opportunities</h1>
 
         <p className="cc-muted">
-          Search by keywords and filter by location
-          or employment type to find your next
-          career move.
+          Search by keywords and filter by location or employment type to find
+          your next career move.
         </p>
-
       </header>
 
       {/* Search and filters */}
@@ -248,10 +200,7 @@ export default function JobListings() {
       {/* Error */}
 
       {error && (
-        <div
-          role="alert"
-          className="cc-alert cc-alert-error"
-        >
+        <div role="alert" className="cc-alert cc-alert-error">
           {error}
         </div>
       )}
@@ -259,18 +208,13 @@ export default function JobListings() {
       {/* Loading */}
 
       {loading ? (
-        <div
-          className="cc-jobs-state"
-          role="status"
-        >
+        <div className="cc-jobs-state" role="status">
           <p>Loading job listings...</p>
         </div>
       ) : jobs.length === 0 ? (
-
         /* Empty state */
 
         <section className="cc-jobs-empty">
-
           <h2>
             {hasActiveFilters
               ? 'No jobs match your search criteria.'
@@ -280,9 +224,8 @@ export default function JobListings() {
           {hasActiveFilters && (
             <>
               <p>
-                Try adjusting your keywords,
-                selecting a different location,
-                or resetting the filters.
+                Try adjusting your keywords, selecting a different location, or
+                resetting the filters.
               </p>
 
               <button
@@ -294,10 +237,8 @@ export default function JobListings() {
               </button>
             </>
           )}
-
         </section>
       ) : (
-
         /* Job cards */
 
         <section
@@ -305,8 +246,7 @@ export default function JobListings() {
           aria-label="Available job opportunities"
           aria-busy={filterLoading}
         >
-
-          {jobs.map(job => (
+          {jobs.map((job) => (
             <JobCard
               key={job.id}
               job={job}
@@ -314,27 +254,21 @@ export default function JobListings() {
                 <>
                   <ApplyButton
                     jobId={job.id}
-                    initiallyApplied={
-                      appliedIds.has(job.id)
-                    }
+                    initiallyApplied={appliedIds.has(job.id)}
                     onApplied={handleApplied}
                     onWithdrawn={handleWithdrawn}
                   />
 
                   <BookmarkButton
                     jobId={job.id}
-                    initiallySaved={
-                      savedIds.has(job.id)
-                    }
+                    initiallySaved={savedIds.has(job.id)}
                   />
                 </>
               }
             />
           ))}
-
         </section>
       )}
-
     </main>
   );
 }

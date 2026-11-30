@@ -39,17 +39,27 @@ function createFakeFirestore() {
       const writes = [];
       await callback({
         get: (doc) => doc.get(),
-        set: (doc, data) => { writes.push(() => doc.set(data)); },
-        update: (doc, data) => { writes.push(() => doc.update(data)); },
-        delete: (doc) => { writes.push(() => doc.delete()); }
+        set: (doc, data) => {
+          writes.push(() => doc.set(data));
+        },
+        update: (doc, data) => {
+          writes.push(() => doc.update(data));
+        },
+        delete: (doc) => {
+          writes.push(() => doc.delete());
+        }
       });
       await Promise.all(writes.map((write) => write()));
     },
     batch() {
       const writes = [];
       return {
-        update: (doc, data) => { writes.push(() => doc.update(data)); },
-        delete: (doc) => { writes.push(() => doc.delete()); },
+        update: (doc, data) => {
+          writes.push(() => doc.update(data));
+        },
+        delete: (doc) => {
+          writes.push(() => doc.delete());
+        },
         commit: () => Promise.all(writes.map((write) => write()))
       };
     },
@@ -229,7 +239,10 @@ test('ApplicationModel.updateStatus transitions status across pipeline', async (
       }
     };
 
-    const updated = await ApplicationModel.updateStatus('user1_job1', 'Interview');
+    const updated = await ApplicationModel.updateStatus(
+      'user1_job1',
+      'Interview'
+    );
     assert.strictEqual(updated.status, 'Interview');
     assert.ok(updated.updated_at);
   } finally {
@@ -266,14 +279,17 @@ test('ApplicationController.submit notifies the owner and confirms each submissi
   db.getFirestore = () => fakeDb;
 
   const nearDeadline = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
-  const laterDeadline = new Date(Date.now() + 49 * 60 * 60 * 1000).toISOString();
+  const laterDeadline = new Date(
+    Date.now() + 49 * 60 * 60 * 1000
+  ).toISOString();
   JobPostingModel.findById = async (id) => ({
     id,
     title: 'Senior Developer',
     companyName: 'Acme Corp',
     companyId: 'acme1',
     recruiterId: 'recruiter1',
-    deadline: id === 'job100' ? nearDeadline : id === 'job101' ? laterDeadline : null,
+    deadline:
+      id === 'job100' ? nearDeadline : id === 'job101' ? laterDeadline : null,
     status: JobPostingModel.STATUS_PUBLISHED
   });
 
@@ -301,7 +317,10 @@ test('ApplicationController.submit notifies the owner and confirms each submissi
     assert.strictEqual(res.statusCode, 201);
     assert.strictEqual(res.data.application.status, 'Applied');
     assert.strictEqual(res.data.application.applicantName, 'John Doe');
-    assert.strictEqual(res.data.application.resumeUrl, 'https://cloud.com/resume.pdf');
+    assert.strictEqual(
+      res.data.application.resumeUrl,
+      'https://cloud.com/resume.pdf'
+    );
 
     const duplicate = createMockRes();
     await ApplicationController.submit(req, duplicate);
@@ -317,25 +336,39 @@ test('ApplicationController.submit notifies the owner and confirms each submissi
     assert.strictEqual(alerts[0].read, false);
 
     await NotificationModel.markAllAsRead('another-recruiter');
-    assert.strictEqual((await NotificationModel.findByUser('recruiter1'))[0].read, false);
+    assert.strictEqual(
+      (await NotificationModel.findByUser('recruiter1'))[0].read,
+      false
+    );
     await NotificationModel.markAllAsRead('recruiter1');
-    assert.strictEqual((await NotificationModel.findByUser('recruiter1'))[0].read, true);
+    assert.strictEqual(
+      (await NotificationModel.findByUser('recruiter1'))[0].read,
+      true
+    );
 
     for (const jobId of ['job101', 'job102']) {
       const otherSubmission = createMockRes();
-      await ApplicationController.submit({ ...req, body: { jobId } }, otherSubmission);
+      await ApplicationController.submit(
+        { ...req, body: { jobId } },
+        otherSubmission
+      );
       assert.strictEqual(otherSubmission.statusCode, 201);
     }
 
     const seekerAlerts = await NotificationModel.findByUser('seeker1');
     assert.strictEqual(seekerAlerts.length, 3);
     assert.deepStrictEqual(
-      Object.fromEntries(seekerAlerts.map(alert => [alert.jobId, alert.expiresAt])),
+      Object.fromEntries(
+        seekerAlerts.map((alert) => [alert.jobId, alert.expiresAt])
+      ),
       { job100: nearDeadline, job101: null, job102: null }
     );
     for (const alert of seekerAlerts) {
       assert.strictEqual(alert.type, 'application_confirmation');
-      assert.strictEqual(alert.applicationId, ApplicationModel.docId('seeker1', alert.jobId));
+      assert.strictEqual(
+        alert.applicationId,
+        ApplicationModel.docId('seeker1', alert.jobId)
+      );
       assert.strictEqual(alert.read, false);
       assert.match(alert.message, /Senior Developer.*submitted successfully/);
     }
@@ -568,7 +601,10 @@ test('ApplicationModel.withdraw deletes application in a transaction, decrements
       applicantEmail: 'alice@example.com'
     });
 
-    const jobAfterApply = await fakeDb.collection('jobPostings').doc('job1').get();
+    const jobAfterApply = await fakeDb
+      .collection('jobPostings')
+      .doc('job1')
+      .get();
     assert.strictEqual(jobAfterApply.data().applicantCount, 1);
 
     await ApplicationNoteModel.create({
@@ -578,7 +614,10 @@ test('ApplicationModel.withdraw deletes application in a transaction, decrements
       authorName: 'rec@acme.com',
       text: 'Initial screening note'
     });
-    assert.strictEqual((await ApplicationNoteModel.findByApplication(created.id)).length, 1);
+    assert.strictEqual(
+      (await ApplicationNoteModel.findByApplication(created.id)).length,
+      1
+    );
 
     const removed = await ApplicationModel.withdraw({
       applicationId: created.id,
@@ -587,11 +626,20 @@ test('ApplicationModel.withdraw deletes application in a transaction, decrements
 
     assert.strictEqual(removed.id, created.id);
     assert.strictEqual(await ApplicationModel.findById(created.id), null);
-    assert.strictEqual(await ApplicationModel.hasUserApplied('seeker1', 'job1'), false);
+    assert.strictEqual(
+      await ApplicationModel.hasUserApplied('seeker1', 'job1'),
+      false
+    );
 
-    const jobAfterWithdraw = await fakeDb.collection('jobPostings').doc('job1').get();
+    const jobAfterWithdraw = await fakeDb
+      .collection('jobPostings')
+      .doc('job1')
+      .get();
     assert.strictEqual(jobAfterWithdraw.data().applicantCount, 0);
-    assert.strictEqual((await ApplicationNoteModel.findByApplication(created.id)).length, 0);
+    assert.strictEqual(
+      (await ApplicationNoteModel.findByApplication(created.id)).length,
+      0
+    );
   } finally {
     db.getFirestore = origGet;
   }
@@ -610,12 +658,20 @@ test('ApplicationModel.withdraw rejects missing applications and unauthorized us
     });
 
     await assert.rejects(
-      () => ApplicationModel.withdraw({ applicationId: 'nonexistent', userId: 'seeker1' }),
+      () =>
+        ApplicationModel.withdraw({
+          applicationId: 'nonexistent',
+          userId: 'seeker1'
+        }),
       (err) => err.code === 'NOT_FOUND'
     );
 
     await assert.rejects(
-      () => ApplicationModel.withdraw({ applicationId: 'seeker1_job1', userId: 'other_seeker' }),
+      () =>
+        ApplicationModel.withdraw({
+          applicationId: 'seeker1_job1',
+          userId: 'other_seeker'
+        }),
       (err) => err.code === 'FORBIDDEN'
     );
 
@@ -647,7 +703,10 @@ test('ApplicationController.withdraw supports canceling by application ID or job
 
     // Missing params -> 400
     const badRes = createMockRes();
-    await ApplicationController.withdraw({ user: { id: 'seeker1' }, params: {} }, badRes);
+    await ApplicationController.withdraw(
+      { user: { id: 'seeker1' }, params: {} },
+      badRes
+    );
     assert.strictEqual(badRes.statusCode, 400);
 
     // Unauthorized user -> 403
@@ -723,7 +782,11 @@ test('Canceled application immediately disappears from recruiter pipeline, scree
       const submitRes = createMockRes();
       await ApplicationController.submit(
         {
-          user: { id: seekerId, email: `${seekerId}@example.com`, role: 'Job Seeker' },
+          user: {
+            id: seekerId,
+            email: `${seekerId}@example.com`,
+            role: 'Job Seeker'
+          },
           body: { jobId: 'job500' }
         },
         submitRes
@@ -734,7 +797,11 @@ test('Canceled application immediately disappears from recruiter pipeline, scree
     // Recruiter sees both candidates in applicant pipeline
     const beforeListRes = createMockRes();
     await ApplicationController.listByJob(
-      { user: { id: 'recruiter1', role: 'Recruiter' }, params: { id: 'job500' }, query: {} },
+      {
+        user: { id: 'recruiter1', role: 'Recruiter' },
+        params: { id: 'job500' },
+        query: {}
+      },
       beforeListRes
     );
     assert.strictEqual(beforeListRes.statusCode, 200);
@@ -743,14 +810,20 @@ test('Canceled application immediately disappears from recruiter pipeline, scree
     // Seeker1 withdraws their application
     const withdrawRes = createMockRes();
     await ApplicationController.withdraw(
-      { user: { id: 'seeker1', role: 'Job Seeker' }, params: { jobId: 'job500' } },
+      {
+        user: { id: 'seeker1', role: 'Job Seeker' },
+        params: { jobId: 'job500' }
+      },
       withdrawRes
     );
     assert.strictEqual(withdrawRes.statusCode, 200);
 
     // Seeker1 active applications list and stats are now empty
     const mineRes = createMockRes();
-    await ApplicationController.listMine({ user: { id: 'seeker1', role: 'Job Seeker' } }, mineRes);
+    await ApplicationController.listMine(
+      { user: { id: 'seeker1', role: 'Job Seeker' } },
+      mineRes
+    );
     assert.strictEqual(mineRes.statusCode, 200);
     assert.strictEqual(mineRes.data.applications.length, 0);
 
@@ -764,7 +837,11 @@ test('Canceled application immediately disappears from recruiter pipeline, scree
     // Recruiter dashboard pipeline immediately excludes seeker1
     const afterListRes = createMockRes();
     await ApplicationController.listByJob(
-      { user: { id: 'recruiter1', role: 'Recruiter' }, params: { id: 'job500' }, query: {} },
+      {
+        user: { id: 'recruiter1', role: 'Recruiter' },
+        params: { id: 'job500' },
+        query: {}
+      },
       afterListRes
     );
     assert.strictEqual(afterListRes.statusCode, 200);
@@ -775,21 +852,31 @@ test('Canceled application immediately disappears from recruiter pipeline, scree
     const canceledId = ApplicationModel.docId('seeker1', 'job500');
     const viewRes = createMockRes();
     await ApplicationController.viewApplicant(
-      { user: { id: 'recruiter1', role: 'Recruiter' }, params: { id: canceledId } },
+      {
+        user: { id: 'recruiter1', role: 'Recruiter' },
+        params: { id: canceledId }
+      },
       viewRes
     );
     assert.strictEqual(viewRes.statusCode, 404);
 
     const notesRes = createMockRes();
     await ApplicationController.listNotes(
-      { user: { id: 'recruiter1', role: 'Recruiter' }, params: { id: canceledId } },
+      {
+        user: { id: 'recruiter1', role: 'Recruiter' },
+        params: { id: canceledId }
+      },
       notesRes
     );
     assert.strictEqual(notesRes.statusCode, 404);
 
     const statusRes = createMockRes();
     await ApplicationController.updateStatus(
-      { user: { id: 'recruiter1', role: 'Recruiter' }, params: { id: canceledId }, body: { status: 'Interview' } },
+      {
+        user: { id: 'recruiter1', role: 'Recruiter' },
+        params: { id: canceledId },
+        body: { status: 'Interview' }
+      },
       statusRes
     );
     assert.strictEqual(statusRes.statusCode, 404);
@@ -798,7 +885,11 @@ test('Canceled application immediately disappears from recruiter pipeline, scree
     const reapplyRes = createMockRes();
     await ApplicationController.submit(
       {
-        user: { id: 'seeker1', email: 'seeker1@example.com', role: 'Job Seeker' },
+        user: {
+          id: 'seeker1',
+          email: 'seeker1@example.com',
+          role: 'Job Seeker'
+        },
         body: { jobId: 'job500' }
       },
       reapplyRes
@@ -809,4 +900,3 @@ test('Canceled application immediately disappears from recruiter pipeline, scree
     JobSeekerModel.findById = origFindSeeker;
   }
 });
-

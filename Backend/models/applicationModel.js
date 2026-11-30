@@ -29,18 +29,21 @@ class ApplicationModel {
   }
 
   // Create a new application
-  static async create({
-    userId,
-    jobId,
-    resumeUrl = null,
-    companyId = null,
-    jobTitle = '',
-    companyName = '',
-    applicantName = '',
-    applicantEmail = '',
-    coverLetter = '',
-    coverLetterSource = null
-  }, { recruiterId, deadline } = {}) {
+  static async create(
+    {
+      userId,
+      jobId,
+      resumeUrl = null,
+      companyId = null,
+      jobTitle = '',
+      companyName = '',
+      applicantName = '',
+      applicantEmail = '',
+      coverLetter = '',
+      coverLetterSource = null
+    },
+    { recruiterId, deadline } = {}
+  ) {
     const firestore = db.getFirestore();
     if (!firestore) throw new Error('Firestore database is not initialized');
 
@@ -87,26 +90,36 @@ class ApplicationModel {
         });
       }
       if (recruiterId) {
-        await NotificationModel.create({
-          userId: recruiterId,
+        await NotificationModel.create(
+          {
+            userId: recruiterId,
+            jobId: data.jobId,
+            jobTitle: notificationJobTitle,
+            message: `${data.applicantName || 'A candidate'} applied for "${notificationJobTitle}".`,
+            type: 'application_submitted',
+            applicationId: id,
+            createdAt: data.created_at
+          },
+          transaction
+        );
+      }
+      await NotificationModel.create(
+        {
+          userId: data.userId,
           jobId: data.jobId,
           jobTitle: notificationJobTitle,
-          message: `${data.applicantName || 'A candidate'} applied for "${notificationJobTitle}".`,
-          type: 'application_submitted',
+          message: `Your application for "${notificationJobTitle}" was submitted successfully.`,
+          type: 'application_confirmation',
+          expiresAt:
+            timeUntilDeadline >= 0 &&
+            timeUntilDeadline <= DEADLINE_ALERT_WINDOW_MS
+              ? deadline
+              : null,
           applicationId: id,
-          createdAt: data.created_at
-        }, transaction);
-      }
-      await NotificationModel.create({
-        userId: data.userId,
-        jobId: data.jobId,
-        jobTitle: notificationJobTitle,
-        message: `Your application for "${notificationJobTitle}" was submitted successfully.`,
-        type: 'application_confirmation',
-        expiresAt: timeUntilDeadline >= 0 && timeUntilDeadline <= DEADLINE_ALERT_WINDOW_MS ? deadline : null,
-        applicationId: id,
-        createdAt: now
-      }, transaction);
+          createdAt: now
+        },
+        transaction
+      );
     });
     return data;
   }
@@ -142,7 +155,9 @@ class ApplicationModel {
 
       const appData = { id: existing.id, ...existing.data() };
       if (String(appData.userId) !== String(userId)) {
-        const error = new Error('Forbidden: You can only cancel your own applications.');
+        const error = new Error(
+          'Forbidden: You can only cancel your own applications.'
+        );
         error.code = 'FORBIDDEN';
         throw error;
       }
@@ -156,9 +171,10 @@ class ApplicationModel {
 
       if (jobDoc && jobDoc.exists && typeof transaction.update === 'function') {
         const jobData = jobDoc.data() || {};
-        const currentCount = typeof jobData.applicantCount === 'number'
-          ? jobData.applicantCount
-          : null;
+        const currentCount =
+          typeof jobData.applicantCount === 'number'
+            ? jobData.applicantCount
+            : null;
         if (currentCount !== null) {
           transaction.update(jobRef, {
             applicantCount: Math.max(0, currentCount - 1),
@@ -185,7 +201,10 @@ class ApplicationModel {
     const firestore = db.getFirestore();
     if (!firestore) return null;
 
-    const doc = await firestore.collection(this.COLLECTION).doc(String(id)).get();
+    const doc = await firestore
+      .collection(this.COLLECTION)
+      .doc(String(id))
+      .get();
     if (!doc.exists) return null;
     return { id: doc.id, ...doc.data() };
   }
@@ -231,11 +250,16 @@ class ApplicationModel {
     if (typeof profile?.yearsOfExperience === 'number') {
       return profile.yearsOfExperience;
     }
-    if (profile?.yearsOfExperience && !isNaN(Number(profile.yearsOfExperience))) {
+    if (
+      profile?.yearsOfExperience &&
+      !isNaN(Number(profile.yearsOfExperience))
+    ) {
       return Number(profile.yearsOfExperience);
     }
 
-    const exps = Array.isArray(profile?.workExperience) ? profile.workExperience : [];
+    const exps = Array.isArray(profile?.workExperience)
+      ? profile.workExperience
+      : [];
     if (exps.length === 0) return 0;
 
     let total = 0;
@@ -247,12 +271,16 @@ class ApplicationModel {
         continue;
       }
       const text = exp.dates || exp.duration || exp.date || '';
-      const match = text.match(/(\d{4})\s*[-–—]\s*(Present|Current|Ongoing|\d{4})/i);
+      const match = text.match(
+        /(\d{4})\s*[-–—]\s*(Present|Current|Ongoing|\d{4})/i
+      );
       if (match) {
         const start = parseInt(match[1], 10);
-        const end = /present|current|ongoing/i.test(match[2]) ? currentYear : parseInt(match[2], 10);
+        const end = /present|current|ongoing/i.test(match[2])
+          ? currentYear
+          : parseInt(match[2], 10);
         if (end >= start) {
-          total += (end - start) || 1;
+          total += end - start || 1;
           continue;
         }
       }
@@ -280,15 +308,19 @@ class ApplicationModel {
           // ignore error if profile fetch fails
         }
         const profile = seeker?.profile || {};
-        const skills = Array.isArray(profile.skills) && profile.skills.length > 0
-          ? profile.skills
-          : (profile.resumeJson?.skills?.all || []);
+        const skills =
+          Array.isArray(profile.skills) && profile.skills.length > 0
+            ? profile.skills
+            : profile.resumeJson?.skills?.all || [];
         const experienceYears = this.estimateExperienceYears(profile);
         const location = profile.location || profile.city || '';
 
         return {
           ...app,
-          applicantName: app.applicantName || [profile.firstName, profile.lastName].filter(Boolean).join(' ') || 'Applicant',
+          applicantName:
+            app.applicantName ||
+            [profile.firstName, profile.lastName].filter(Boolean).join(' ') ||
+            'Applicant',
           applicantEmail: app.applicantEmail || seeker?.email || '',
           skills,
           experienceYears,
@@ -304,13 +336,19 @@ class ApplicationModel {
 
     // Filter by technical skills
     if (filters.skill) {
-      const skillsArray = (Array.isArray(filters.skill) ? filters.skill : String(filters.skill).split(','))
+      const skillsArray = (
+        Array.isArray(filters.skill)
+          ? filters.skill
+          : String(filters.skill).split(',')
+      )
         .map((s) => s.trim().toLowerCase())
         .filter(Boolean);
 
       if (skillsArray.length > 0) {
         results = results.filter((app) => {
-          const candidateSkills = (app.skills || []).map((s) => s.toLowerCase());
+          const candidateSkills = (app.skills || []).map((s) =>
+            s.toLowerCase()
+          );
           return skillsArray.every((reqSkill) =>
             candidateSkills.some((candSkill) => candSkill.includes(reqSkill))
           );
@@ -319,7 +357,11 @@ class ApplicationModel {
     }
 
     // Filter by minimum years of experience
-    if (filters.experience !== undefined && filters.experience !== '' && !isNaN(Number(filters.experience))) {
+    if (
+      filters.experience !== undefined &&
+      filters.experience !== '' &&
+      !isNaN(Number(filters.experience))
+    ) {
       const minExp = Number(filters.experience);
       results = results.filter((app) => (app.experienceYears || 0) >= minExp);
     }
@@ -327,7 +369,9 @@ class ApplicationModel {
     // Filter by location
     if (filters.location && filters.location.trim()) {
       const loc = filters.location.trim().toLowerCase();
-      results = results.filter((app) => (app.location || '').toLowerCase().includes(loc));
+      results = results.filter((app) =>
+        (app.location || '').toLowerCase().includes(loc)
+      );
     }
 
     // Keyword search matching name, email, headline, bio, or skills
@@ -342,7 +386,10 @@ class ApplicationModel {
           app.notes,
           app.location,
           (app.skills || []).join(' ')
-        ].filter(Boolean).join(' ').toLowerCase();
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
 
         return text.includes(kw);
       });
@@ -355,7 +402,10 @@ class ApplicationModel {
 
     results.sort((a, b) => {
       if (sortBy === 'name') {
-        return modifier * (a.applicantName || '').localeCompare(b.applicantName || '');
+        return (
+          modifier *
+          (a.applicantName || '').localeCompare(b.applicantName || '')
+        );
       }
       if (sortBy === 'experience') {
         return modifier * ((a.experienceYears || 0) - (b.experienceYears || 0));
@@ -369,7 +419,9 @@ class ApplicationModel {
   // Update pipeline status
   static async updateStatus(id, status) {
     if (!this.VALID_STATUSES.includes(status)) {
-      const error = new Error(`Invalid status "${status}". Allowed values: ${this.VALID_STATUSES.join(', ')}`);
+      const error = new Error(
+        `Invalid status "${status}". Allowed values: ${this.VALID_STATUSES.join(', ')}`
+      );
       error.code = 'INVALID_STATUS';
       throw error;
     }
@@ -393,28 +445,31 @@ class ApplicationModel {
     await docRef.update(updates);
     return { ...doc.data(), ...updates, id: doc.id };
   }
-  
-  // Bulk status update (Task 20.2). Firestore batches are limited to 500 writes.
-static async bulkUpdateStatus(ids, status) {
-  if (!this.VALID_STATUSES.includes(status)) {
-    const error = new Error(`Invalid status "${status}".`);
-    error.code = 'INVALID_STATUS';
-    throw error;
-  }
-  const firestore = db.getFirestore();
-  if (!firestore) throw new Error('Firestore database is not initialized');
 
-  const now = new Date().toISOString();
-  for (let i = 0; i < ids.length; i += 400) {
-    const batch = firestore.batch();
-    ids.slice(i, i + 400).forEach((id) => {
-      batch.update(firestore.collection(this.COLLECTION).doc(String(id)), { status, updated_at: now });
-    });
-    await batch.commit();
+  // Bulk status update (Task 20.2). Firestore batches are limited to 500 writes.
+  static async bulkUpdateStatus(ids, status) {
+    if (!this.VALID_STATUSES.includes(status)) {
+      const error = new Error(`Invalid status "${status}".`);
+      error.code = 'INVALID_STATUS';
+      throw error;
+    }
+    const firestore = db.getFirestore();
+    if (!firestore) throw new Error('Firestore database is not initialized');
+
+    const now = new Date().toISOString();
+    for (let i = 0; i < ids.length; i += 400) {
+      const batch = firestore.batch();
+      ids.slice(i, i + 400).forEach((id) => {
+        batch.update(firestore.collection(this.COLLECTION).doc(String(id)), {
+          status,
+          updated_at: now
+        });
+      });
+      await batch.commit();
+    }
   }
-}
-   // Aggregate application analytics for a Job Seeker
-   // Supports optional ISO date range filtering (startDate, endDate)
+  // Aggregate application analytics for a Job Seeker
+  // Supports optional ISO date range filtering (startDate, endDate)
   static async getStatsByUser(userId, { startDate, endDate } = {}) {
     let applications = await this.findByUser(userId);
 
@@ -423,13 +478,17 @@ static async bulkUpdateStatus(ids, status) {
       const start = startDate.includes('T')
         ? new Date(startDate).toISOString()
         : new Date(`${startDate}T00:00:00.000Z`).toISOString();
-      applications = applications.filter((app) => (app.created_at || '') >= start);
+      applications = applications.filter(
+        (app) => (app.created_at || '') >= start
+      );
     }
     if (endDate) {
       const end = endDate.includes('T')
         ? new Date(endDate).toISOString()
         : new Date(`${endDate}T23:59:59.999Z`).toISOString();
-      applications = applications.filter((app) => (app.created_at || '') <= end);
+      applications = applications.filter(
+        (app) => (app.created_at || '') <= end
+      );
     }
 
     // Initialize counts grouped by status
@@ -443,7 +502,9 @@ static async bulkUpdateStatus(ids, status) {
     const monthlyMap = {};
 
     applications.forEach((app) => {
-      const status = this.VALID_STATUSES.includes(app.status) ? app.status : 'Applied';
+      const status = this.VALID_STATUSES.includes(app.status)
+        ? app.status
+        : 'Applied';
       statusCounts[status] += 1;
 
       // Group by YYYY-MM for monthly timeline chart
@@ -466,7 +527,8 @@ static async bulkUpdateStatus(ids, status) {
 
     const total = applications.length;
     // Responses = any application that moved past initial 'Applied' state
-    const respondedCount = statusCounts.Interview + statusCounts.Offered + statusCounts.Rejected;
+    const respondedCount =
+      statusCounts.Interview + statusCounts.Offered + statusCounts.Rejected;
     const interviewStageCount = statusCounts.Interview + statusCounts.Offered;
 
     const metrics = {
@@ -475,11 +537,18 @@ static async bulkUpdateStatus(ids, status) {
       interviewInvites: statusCounts.Interview,
       offers: statusCounts.Offered,
       rejections: statusCounts.Rejected,
-      responseRate: total > 0 ? Number(((respondedCount / total) * 100).toFixed(1)) : 0,
-      interviewRate: total > 0 ? Number(((interviewStageCount / total) * 100).toFixed(1)) : 0,
-      offerConversionRate: interviewStageCount > 0
-        ? Number(((statusCounts.Offered / interviewStageCount) * 100).toFixed(1))
-        : 0
+      responseRate:
+        total > 0 ? Number(((respondedCount / total) * 100).toFixed(1)) : 0,
+      interviewRate:
+        total > 0
+          ? Number(((interviewStageCount / total) * 100).toFixed(1))
+          : 0,
+      offerConversionRate:
+        interviewStageCount > 0
+          ? Number(
+              ((statusCounts.Offered / interviewStageCount) * 100).toFixed(1)
+            )
+          : 0
     };
 
     const monthlyActivity = Object.values(monthlyMap).sort((a, b) =>

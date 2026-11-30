@@ -14,7 +14,11 @@ function getAuthHeaders(token) {
 }
 
 // Submit application for a job. coverLetterSource: 'manual' | 'ai-enhanced' | 'ai-generated'
-export async function submitApplication(token, jobId, { coverLetter = '', coverLetterSource = 'manual' } = {}) {
+export async function submitApplication(
+  token,
+  jobId,
+  { coverLetter = '', coverLetterSource = 'manual' } = {}
+) {
   const response = await fetch(`${API_BASE_URL}/applications`, {
     method: 'POST',
     headers: getAuthHeaders(token),
@@ -23,7 +27,9 @@ export async function submitApplication(token, jobId, { coverLetter = '', coverL
 
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.error || data.message || 'Failed to submit application.');
+    throw new Error(
+      data.error || data.message || 'Failed to submit application.'
+    );
   }
 
   return data;
@@ -38,7 +44,9 @@ export async function fetchMyApplications(token) {
 
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.error || data.message || 'Failed to fetch your applications.');
+    throw new Error(
+      data.error || data.message || 'Failed to fetch your applications.'
+    );
   }
 
   return data;
@@ -46,14 +54,19 @@ export async function fetchMyApplications(token) {
 
 // Cancel / withdraw an application by application ID
 export async function cancelApplication(token, applicationId) {
-  const response = await fetch(`${API_BASE_URL}/applications/${applicationId}`, {
-    method: 'DELETE',
-    headers: getAuthHeaders(token)
-  });
+  const response = await fetch(
+    `${API_BASE_URL}/applications/${applicationId}`,
+    {
+      method: 'DELETE',
+      headers: getAuthHeaders(token)
+    }
+  );
 
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.error || data.message || 'Failed to cancel application.');
+    throw new Error(
+      data.error || data.message || 'Failed to cancel application.'
+    );
   }
 
   return data;
@@ -68,23 +81,38 @@ export async function cancelApplicationByJob(token, jobId) {
 
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.error || data.message || 'Failed to cancel application.');
+    throw new Error(
+      data.error || data.message || 'Failed to cancel application.'
+    );
   }
 
   return data;
 }
 
 // Update applicant status. `notification` = { send, subject, message, sendEmail } (optional)
-export async function updateApplicationStatus(token, applicationId, status, notification) {
-  const response = await fetch(`${API_BASE_URL}/applications/${applicationId}/status`, {
-    method: 'PATCH',
-    headers: getAuthHeaders(token),
-    body: JSON.stringify({ status, ...(notification ? { notification } : {}) })
-  });
+export async function updateApplicationStatus(
+  token,
+  applicationId,
+  status,
+  notification
+) {
+  const response = await fetch(
+    `${API_BASE_URL}/applications/${applicationId}/status`,
+    {
+      method: 'PATCH',
+      headers: getAuthHeaders(token),
+      body: JSON.stringify({
+        status,
+        ...(notification ? { notification } : {})
+      })
+    }
+  );
 
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.error || data.message || 'Failed to update application status.');
+    throw new Error(
+      data.error || data.message || 'Failed to update application status.'
+    );
   }
 
   return data;
@@ -92,10 +120,13 @@ export async function updateApplicationStatus(token, applicationId, status, noti
 
 // Load the default notification templates (rejected / positionFilled)
 export async function fetchNotificationTemplates(token) {
-  const response = await fetch(`${API_BASE_URL}/applications/notification-templates`, {
-    method: 'GET',
-    headers: getAuthHeaders(token)
-  });
+  const response = await fetch(
+    `${API_BASE_URL}/applications/notification-templates`,
+    {
+      method: 'GET',
+      headers: getAuthHeaders(token)
+    }
+  );
 
   const data = await response.json();
   if (!response.ok) {
@@ -107,15 +138,20 @@ export async function fetchNotificationTemplates(token) {
 
 // Close a posting, optionally rejecting + notifying all active candidates
 export async function closeJobPosting(token, jobId, options = {}) {
-  const response = await fetch(`${API_BASE_URL}/applications/job/${jobId}/close`, {
-    method: 'POST',
-    headers: getAuthHeaders(token),
-    body: JSON.stringify(options)
-  });
+  const response = await fetch(
+    `${API_BASE_URL}/applications/job/${jobId}/close`,
+    {
+      method: 'POST',
+      headers: getAuthHeaders(token),
+      body: JSON.stringify(options)
+    }
+  );
 
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.error || data.message || 'Failed to close job posting.');
+    throw new Error(
+      data.error || data.message || 'Failed to close job posting.'
+    );
   }
 
   return data;
@@ -124,44 +160,63 @@ export async function closeJobPosting(token, jobId, options = {}) {
 // Get applicants for a job posting
 export async function fetchJobApplicants(token, jobId, filters = {}) {
   const params = new URLSearchParams();
-  if (filters.skill) params.set("skill", Array.isArray(filters.skill) ? filters.skill.join(",") : filters.skill);
-  if (filters.experience) params.set("experience", filters.experience);
-  if (filters.location) params.set("location", filters.location);
-  if (filters.keyword) params.set("keyword", filters.keyword);
-  if (filters.sortBy) params.set("sortBy", filters.sortBy);
-  if (filters.order) params.set("order", filters.order);
+  if (filters.skill)
+    params.set(
+      'skill',
+      Array.isArray(filters.skill) ? filters.skill.join(',') : filters.skill
+    );
+  if (filters.experience) params.set('experience', filters.experience);
+  if (filters.location) params.set('location', filters.location);
+  if (filters.keyword) params.set('keyword', filters.keyword);
+  if (filters.sortBy) params.set('sortBy', filters.sortBy);
+  if (filters.order) params.set('order', filters.order);
 
   const query = params.toString();
-  const url = API_BASE_URL + "/jobs/" + jobId + "/applicants" + (query ? "?" + query : "");
+  const url =
+    API_BASE_URL +
+    '/jobs/' +
+    jobId +
+    '/applicants' +
+    (query ? '?' + query : '');
 
   const response = await fetch(url, {
-    method: "GET",
-    headers: getAuthHeaders(token)
-  });
-
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || data.message || "Failed to fetch applicants.");
-  }
-
-  return data;
-}
-
-// Get application analytics & conversion metrics (Task 13.1)
-export async function fetchApplicationStats(token, { startDate = '', endDate = '' } = {}) {
-  const params = new URLSearchParams();
-  if (startDate) params.append('startDate', startDate);
-  if (endDate) params.append('endDate', endDate);
-
-  const queryString = params.toString() ? `?${params.toString()}` : '';
-  const response = await fetch(`${API_BASE_URL}/applications/stats${queryString}`, {
     method: 'GET',
     headers: getAuthHeaders(token)
   });
 
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.error || data.message || 'Failed to fetch application analytics.');
+    throw new Error(
+      data.error || data.message || 'Failed to fetch applicants.'
+    );
+  }
+
+  return data;
+}
+
+// Get application analytics & conversion metrics (Task 13.1)
+export async function fetchApplicationStats(
+  token,
+  { startDate = '', endDate = '' } = {}
+) {
+  const params = new URLSearchParams();
+  if (startDate) params.append('startDate', startDate);
+  if (endDate) params.append('endDate', endDate);
+
+  const queryString = params.toString() ? `?${params.toString()}` : '';
+  const response = await fetch(
+    `${API_BASE_URL}/applications/stats${queryString}`,
+    {
+      method: 'GET',
+      headers: getAuthHeaders(token)
+    }
+  );
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(
+      data.error || data.message || 'Failed to fetch application analytics.'
+    );
   }
 
   return data;
@@ -169,14 +224,19 @@ export async function fetchApplicationStats(token, { startDate = '', endDate = '
 
 // Get archived job posting details for a past application
 export async function fetchArchivedJobDetails(applicationId, token) {
-  const response = await fetch(`${API_BASE_URL}/applications/${applicationId}/job-details`, {
-    method: 'GET',
-    headers: getAuthHeaders(token)
-  });
+  const response = await fetch(
+    `${API_BASE_URL}/applications/${applicationId}/job-details`,
+    {
+      method: 'GET',
+      headers: getAuthHeaders(token)
+    }
+  );
 
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.error || data.message || 'Failed to fetch posting details.');
+    throw new Error(
+      data.error || data.message || 'Failed to fetch posting details.'
+    );
   }
 
   return data;
@@ -184,20 +244,26 @@ export async function fetchArchivedJobDetails(applicationId, token) {
 
 // Private team notes on an application (recruiter only)
 export async function fetchApplicationNotes(token, applicationId) {
-  const response = await fetch(`${API_BASE_URL}/applications/${applicationId}/notes`, {
-    headers: getAuthHeaders(token)
-  });
+  const response = await fetch(
+    `${API_BASE_URL}/applications/${applicationId}/notes`,
+    {
+      headers: getAuthHeaders(token)
+    }
+  );
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || 'Failed to fetch notes.');
   return data.notes;
 }
 
 export async function addApplicationNote(token, applicationId, text) {
-  const response = await fetch(`${API_BASE_URL}/applications/${applicationId}/notes`, {
-    method: 'POST',
-    headers: getAuthHeaders(token),
-    body: JSON.stringify({ text })
-  });
+  const response = await fetch(
+    `${API_BASE_URL}/applications/${applicationId}/notes`,
+    {
+      method: 'POST',
+      headers: getAuthHeaders(token),
+      body: JSON.stringify({ text })
+    }
+  );
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || 'Failed to save note.');
   return data.note;
@@ -205,10 +271,14 @@ export async function addApplicationNote(token, applicationId, text) {
 
 // Applicant profile + resume details for the review panel
 export async function fetchApplicantDetails(token, applicationId) {
-  const response = await fetch(`${API_BASE_URL}/applications/${applicationId}/applicant`, {
-    headers: getAuthHeaders(token)
-  });
+  const response = await fetch(
+    `${API_BASE_URL}/applications/${applicationId}/applicant`,
+    {
+      headers: getAuthHeaders(token)
+    }
+  );
   const data = await response.json();
-  if (!response.ok) throw new Error(data.error || 'Failed to load applicant details.');
+  if (!response.ok)
+    throw new Error(data.error || 'Failed to load applicant details.');
   return data;
 }
