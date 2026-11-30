@@ -65,19 +65,20 @@ Verified via `Backend/tests/resumeFeedback.test.js` and manual role-based testin
 
 ---
 
-## Feature 2: AI Job Compatibility & Skill-Gap Analyzer
+## Feature 2: AI Job Compatibility, Recommendations & Skill-Gap Analyzer
 
 ### 2.1 Purpose
-Evaluates candidate-to-job fit for any published job posting, outputting a 0–100% compatibility score, matched skills, missing skills, and a 2–3 bullet skill-gap summary.
+Evaluates candidate-to-job fit across open job postings, outputting a 0–100% compatibility score, matched skills, missing skills, and a 2–3 bullet skill-gap summary, and ranks all matching opportunities from **100% down to 0%** (`GET /api/jobs/recommendations`) to surface personalized job recommendations on `/jobs` and the Job Seeker Dashboard.
 
 ### 2.2 Inputs
 * `resumeProfile` *(object)*, `resumeText` *(string)*, and/or `candidateSkills` *(string[])* — candidate text capped at 15,000 characters.
-* `job` *(object, required)*: `{ id, title, companyName, department, jobType, workMode, description, requirements }`.
-* `useLlm` *(boolean, default `true`)*: Allows instant deterministic scoring when rendering lists.
+* `job` *(object, required for single-job match)* or open published `jobs` *(filtered by optional `keyword`, `location`, `type`, `workMode`, and `limit` for ranked recommendations)*: `{ id, title, companyName, department, jobType, workMode, description, requirements }`.
+* `useLlm` *(boolean, default `true`)*: Allows instant deterministic scoring (`mode=local`) when rendering lists or running offline.
 
 ### 2.3 Prompt & Model Configuration
-* **Primary Model**: `process.env.GEMINI_MODEL || 'gemini-flash-lite-latest'`, `responseMimeType: 'application/json'`, `temperature: 0.2`.
+* **Primary Model**: `process.env.GEMINI_MODEL || 'gemini-flash-lite-latest'`, `responseMimeType: 'application/json'`, `temperature: 0.2`, `8s` `AbortController` timeout per request.
 * **Prompt Builder (`MatchPromptBuilder.buildCompatibilityPrompt`)**: Supplies structured Job Posting metadata + Candidate Listed Skills + Full Profile/Resume and requests strict JSON `{ matchScore, matchedSkills, missingSkills, summaryBullets }`.
+* **Batch Ranking Pipeline (`CompatibilityService.rankJobsForCandidate`)**: Scores all open jobs matching active filters with bounded concurrency (`5` workers), attaches full `match` payloads, and sorts strictly descending from `100` down to `0` (tie-breaking by `publishedAt` descending, then `title` ascending).
 * **Fallback Model (`LocalCompatibilityAnalyzer`, `provider: 'heuristic-analyzer'`)**:
   * Maintains a **70+ skill catalog** spanning languages, frontend/mobile, backend/APIs, databases/data, cloud/DevOps/security, and testing/process, plus **19 alias groups** (e.g., `k8s` ↔ `kubernetes`, `ts` ↔ `typescript`, `postgres` ↔ `postgresql`, `a11y` ↔ `accessibility`).
   * Uses word-boundary-safe regex (`textContainsSkill`) so short tokens (`C`, `R`, `Go`, `JS`) do not false-match inside unrelated words.
@@ -96,15 +97,26 @@ Evaluates candidate-to-job fit for any published job posting, outputting a 0–1
   "summaryBullets": ["Matched qualifications...", "Skill gaps to address...", "Strong overall alignment..."]
 }
 ```
+And for `GET /api/jobs/recommendations`:
+```json
+{
+  "success": true,
+  "ranked": true,
+  "missingProfile": false,
+  "total": 12,
+  "jobs": [{ "id": "job-123", "title": "Full-Stack Developer", "matchScore": 95, "match": { "..." } }]
+}
+```
 
 ### 2.5 Validation Strategy & Test Results
-Verified via `Backend/tests/jobMatch.test.js`:
-* **Representative input**: Candidate with React/Node.js/SQL matched against a full-stack posting produces accurate matched vs. missing lists and a proportional score.
+Verified via `Backend/tests/jobMatch.test.js` and `Frontend/src/components/JobListings.test.js`:
+* **Representative input**: Candidate with React/Node.js/SQL matched against multiple open postings produces accurate matched vs. missing lists, proportional scores, and strictly descending ranking from `100` down to `0`.
 * **Edge cases tested**:
-  * Missing candidate resume/skills → rejected with `400 Bad Request`.
+  * Missing candidate resume/skills → rejected with `400 Bad Request` on `/api/jobs/:id/match`, and handled gracefully with `ranked: false, missingProfile: true` on `/api/jobs/recommendations` so job listings remain browsable alongside an upload prompt.
   * Missing job title/description/requirements → rejected with `400 Bad Request`.
   * Out-of-range LLM scores (e.g., `-15` or `135`) → clamped to `0–100` by `MatchPromptBuilder.normalizeMatchPayload`.
   * Fewer than 2 summary bullets or non-numeric score from LLM → rejected, falling back to `LocalCompatibilityAnalyzer`.
+  * `limit` query parameter on `/api/jobs/recommendations` → slices strictly after full `100 → 0` ranking so the Dashboard displays the true top 3 recommendations.
   * Repeated calls for identical job + candidate profile → served from `matchCache` to reduce latency and external API usage.
 
 ### 2.6 Limitations, Privacy & Failure Handling

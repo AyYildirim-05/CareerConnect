@@ -1,6 +1,8 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { fetchRecommendedJobs } from '../services/jobMatchService';
+import './JobRecommendations.css';
 
 function formatNameParts(firstName, lastName) {
   return [firstName, lastName]
@@ -39,6 +41,12 @@ function getDisplayName(user) {
   return user.email;
 }
 
+function getScoreBadgeClass(score) {
+  if (score >= 75) return 'cc-dash-rec-score cc-dash-rec-score-high';
+  if (score >= 45) return 'cc-dash-rec-score cc-dash-rec-score-mid';
+  return 'cc-dash-rec-score cc-dash-rec-score-low';
+}
+
 const seekerTools = [
   {
     title: 'Browse Job Listings',
@@ -70,7 +78,6 @@ const seekerTools = [
     description: 'Track and manage your job applications.',
     path: '/application-tracking'
   },
-
   {
     title: 'AI Cover Letter Generator',
     description: 'Draft a tailored cover letter for a job.',
@@ -84,21 +91,51 @@ const seekerTools = [
 ];
 
 export default function Dashboard() {
-  const { user, company, refreshUser } = useAuth();
+  const { user, token, company, refreshUser } = useAuth();
+  const [recommendations, setRecommendations] = useState([]);
+  const [recsRanked, setRecsRanked] = useState(false);
+  const [recsMissingProfile, setRecsMissingProfile] = useState(false);
+  const [recsLoading, setRecsLoading] = useState(false);
+
+  const isSeeker = user?.role === 'Job Seeker';
 
   useEffect(() => {
     refreshUser();
   }, [refreshUser]);
 
+  useEffect(() => {
+    if (!token || !isSeeker) return;
+
+    let active = true;
+    setRecsLoading(true);
+
+    fetchRecommendedJobs(token, { limit: 3 })
+      .then((res) => {
+        if (!active) return;
+        setRecommendations(res.jobs || []);
+        setRecsRanked(Boolean(res.ranked));
+        setRecsMissingProfile(Boolean(res.missingProfile));
+      })
+      .catch(() => {
+        if (!active) return;
+        setRecommendations([]);
+      })
+      .finally(() => {
+        if (active) setRecsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [token, isSeeker]);
+
   if (!user) return null;
 
-  const isSeeker = user.role === 'Job Seeker';
   const displayName = getDisplayName(user);
 
   return (
     <div className="cc-container cc-dashboard">
       {/* Dashboard header */}
-
       <header className="cc-dashboard-header">
         <div>
           <h1>Welcome, {displayName}</h1>
@@ -110,7 +147,6 @@ export default function Dashboard() {
       </header>
 
       {/* Dashboard tools */}
-
       <section aria-labelledby="dashboard-tools-heading">
         <h2 id="dashboard-tools-heading">
           {isSeeker ? 'Job Seeker Tools' : 'Recruiter Tools'}
@@ -166,6 +202,108 @@ export default function Dashboard() {
           </div>
         )}
       </section>
+
+      {/* AI Recommended Jobs Preview for Job Seekers */}
+      {isSeeker && (
+        <section
+          className="cc-dash-recs"
+          aria-labelledby="dashboard-ai-recs-heading"
+        >
+          <div className="cc-dash-recs-header">
+            <div>
+              <h2 id="dashboard-ai-recs-heading">Top AI Recommended Jobs</h2>
+              <p className="cc-muted">
+                Highest-matching open roles ranked from 100% down to 0% based on
+                your resume and profile.
+              </p>
+            </div>
+
+            <Link to="/jobs" className="cc-button cc-button-secondary">
+              View All Ranked Jobs →
+            </Link>
+          </div>
+
+          {recsLoading ? (
+            <p className="cc-muted" role="status">
+              Analyzing your profile for top job matches...
+            </p>
+          ) : recsMissingProfile ? (
+            <div className="cc-dash-rec-cta">
+              <div>
+                <strong>Unlock personalized AI job recommendations</strong>
+                <p className="cc-muted">
+                  Upload your resume or add skills to rank every open role from
+                  100% to 0%.
+                </p>
+              </div>
+              <Link
+                to="/resume-management"
+                className="cc-button cc-button-primary"
+              >
+                Upload Resume
+              </Link>
+            </div>
+          ) : recommendations.length === 0 ? (
+            <p className="cc-muted">
+              No open job postings are available right now. Check back soon!
+            </p>
+          ) : (
+            <div className="cc-dash-recs-grid">
+              {recommendations.map((job, idx) => {
+                const score =
+                  typeof job.matchScore === 'number'
+                    ? Math.round(job.matchScore)
+                    : typeof job.match?.matchScore === 'number'
+                      ? Math.round(job.match.matchScore)
+                      : null;
+                const matchedSkills = Array.isArray(job.match?.matchedSkills)
+                  ? job.match.matchedSkills.slice(0, 4)
+                  : [];
+
+                return (
+                  <article key={job.id} className="cc-dash-rec-card">
+                    <div>
+                      <div className="cc-dash-rec-top">
+                        <span className="cc-dash-rec-rank">
+                          #{idx + 1} Recommended
+                        </span>
+                        {recsRanked && score !== null && (
+                          <span className={getScoreBadgeClass(score)}>
+                            {score}% Match
+                          </span>
+                        )}
+                      </div>
+
+                      <h3 className="cc-dash-rec-title">{job.title}</h3>
+                      <p className="cc-dash-rec-meta">
+                        {job.companyName || 'Company'}
+                        {job.location ? ` · ${job.location}` : ''}
+                      </p>
+                    </div>
+
+                    {matchedSkills.length > 0 && (
+                      <div
+                        className="cc-dash-rec-skills"
+                        aria-label="Matched skills"
+                      >
+                        {matchedSkills.map((skill) => (
+                          <span key={skill} className="cc-dash-rec-skill">
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    <Link to="/jobs" className="cc-button cc-button-secondary">
+                      View Details &amp; Apply
+                    </Link>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }
