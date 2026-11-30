@@ -69,3 +69,10 @@ test('without an API key, enhance returns the draft unchanged', async (t) => {
   assert.deepStrictEqual(out.paragraphs, ['First.', 'Second.']);
   assert.strictEqual(out.source, 'template');
 });
+
+test('apply modal tone reaches the prompt; unknown tone falls back to professional', () => {
+  const { value } = sanitizeCoverLetterInput({ tone: 'Enthusiastic', draft: 'My draft' });
+  assert.strictEqual(value.tone, 'enthusiastic');
+  assert.notStrictEqual(buildUserPrompt(value), buildUserPrompt({ ...value, tone: 'professional' }));
+  assert.strictEqual(sanitizeCoverLetterInput({ tone: 'angry' }).value.tone, 'professional');
+});

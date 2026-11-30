@@ -15,6 +15,7 @@ export default function ApplyButton({ jobId, initiallyApplied = false, onApplied
   const [source, setSource] = useState('manual'); // manual | ai-enhanced | ai-generated
   const [aiBusy, setAiBusy] = useState('');       // '' | 'generate' | 'enhance'
   const [notice, setNotice] = useState('');
+  const [tone, setTone] = useState('professional');
 
   const { user, token } = useAuth();
 
@@ -59,6 +60,7 @@ export default function ApplyButton({ jobId, initiallyApplied = false, onApplied
       ]);
       const res = await generateCoverLetter({
         resumeProfile,
+        tone,
         job: { title: job.title, company: job.companyName, description: job.description, requirements: job.requirements },
         ...(mode === 'enhance' ? { draft: coverLetter } : {})
       }, token);
@@ -152,7 +154,13 @@ export default function ApplyButton({ jobId, initiallyApplied = false, onApplied
             style={{ width: '100%', boxSizing: 'border-box', marginTop: '0.25rem' }}
           />
 
-          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', margin: '0.5rem 0' }}>
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center', margin: '0.5rem 0' }}>
+            <label htmlFor={`tone-${jobId}`}>Tone</label>
+            <select id={`tone-${jobId}`} value={tone} onChange={(e) => setTone(e.target.value)} disabled={Boolean(aiBusy) || busy}>
+              <option value="professional">Professional</option>
+              <option value="enthusiastic">Enthusiastic</option>
+              <option value="concise">Concise</option>
+            </select>
             <button type="button" onClick={() => handleAi('generate')} disabled={Boolean(aiBusy) || busy}>
               {aiBusy === 'generate' ? 'Generating...' : 'Generate with AI'}
             </button>
