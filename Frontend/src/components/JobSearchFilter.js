@@ -33,6 +33,12 @@ function FilterIcon({ name, size = 16 }) {
         <path d="M8 7h2M8 11h2M8 15h2M12 7h1M12 11h1M12 15h1" />
       </>
     ),
+    tag: (
+      <>
+        <path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.41 0l6.59-6.59a1 1 0 0 0 0-1.41L12 2Z" />
+        <circle cx="7" cy="7" r="1.5" />
+      </>
+    ),
     chevronDown: <path d="m6 9 6 6 6-6" />,
     close: (
       <>
@@ -75,18 +81,21 @@ export default function JobSearchFilter({
   onKeywordChange,
   location,
   onLocationChange,
+  category = '',
+  onCategoryChange = () => {},
   jobType,
   onJobTypeChange,
   workMode,
   onWorkModeChange,
   availableLocations = [],
+  availableCategories = [],
   onReset,
   totalResults = 0,
   loading = false
 }) {
   const trimmedKeyword = keyword.trim();
   const hasActiveFilters = Boolean(
-    trimmedKeyword || location || jobType || workMode
+    trimmedKeyword || location || category || jobType || workMode
   );
 
   return (
@@ -143,6 +152,32 @@ export default function JobSearchFilter({
               {availableLocations.map((loc) => (
                 <option key={loc} value={loc}>
                   {loc}
+                </option>
+              ))}
+            </select>
+            <span className="cc-jsf-select-chevron" aria-hidden="true">
+              <FilterIcon name="chevronDown" size={16} />
+            </span>
+          </div>
+        </div>
+
+        {/* Category / Department Dropdown */}
+        <div className="cc-jsf-field">
+          <label htmlFor="category-filter-select" className="cc-jsf-label">
+            <FilterIcon name="tag" size={15} />
+            Category
+          </label>
+          <div className="cc-jsf-select-wrap">
+            <select
+              id="category-filter-select"
+              value={category}
+              onChange={(e) => onCategoryChange(e.target.value)}
+              className={`cc-jsf-select${category ? ' is-active' : ''}`}
+            >
+              <option value="">All Categories</option>
+              {availableCategories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
                 </option>
               ))}
             </select>
@@ -258,6 +293,19 @@ export default function JobSearchFilter({
                   type="button"
                   onClick={() => onLocationChange('')}
                   aria-label="Remove location filter"
+                  className="cc-jsf-pill-remove"
+                >
+                  <FilterIcon name="close" size={12} />
+                </button>
+              </span>
+            )}
+            {category && (
+              <span className="cc-jsf-pill">
+                <span>Category: {category}</span>
+                <button
+                  type="button"
+                  onClick={() => onCategoryChange('')}
+                  aria-label="Remove category filter"
                   className="cc-jsf-pill-remove"
                 >
                   <FilterIcon name="close" size={12} />

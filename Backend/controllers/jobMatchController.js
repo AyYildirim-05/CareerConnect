@@ -140,13 +140,22 @@ class JobMatchController {
    */
   static async getRecommendedJobs(req, res) {
     try {
-      const { keyword, location, type, workMode, limit, mode } =
-        req.query || {};
+      const {
+        keyword,
+        location,
+        type,
+        workMode,
+        category,
+        department,
+        limit,
+        mode
+      } = req.query || {};
       const publishedJobs = await JobPostingModel.findPublished({
         keyword,
         location,
         type,
-        workMode
+        workMode,
+        category: category || department
       });
 
       const parsedLimit =

@@ -31,7 +31,9 @@ class JobPostingModel {
     const now = new Date();
     const nowIso = now.toISOString();
 
-    const expiresAtDate = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
+    const expiresAtDate = new Date(
+      now.getTime() + 30 * 24 * 60 * 60 * 1000
+    ).toISOString();
 
     const jobData = {
       id: docRef.id,
@@ -62,7 +64,10 @@ class JobPostingModel {
     const firestore = db.getFirestore();
     if (!firestore) return null;
 
-    const doc = await firestore.collection(this.COLLECTION).doc(String(id)).get();
+    const doc = await firestore
+      .collection(this.COLLECTION)
+      .doc(String(id))
+      .get();
     if (!doc.exists) return null;
     return { id: doc.id, ...doc.data() };
   }
@@ -81,29 +86,47 @@ class JobPostingModel {
     if (!Array.isArray(jobs)) return [];
     let filtered = [...jobs];
     const { keyword, location, type, workMode } = filters;
+    const category = filters.category || filters.department;
 
     if (keyword && typeof keyword === 'string' && keyword.trim()) {
       const kw = keyword.trim().toLowerCase();
       const tokens = kw.split(/\s+/).filter(Boolean);
-      filtered = filtered.filter(job => {
-        const text = `${job.title || ''} ${job.companyName || ''} ${job.description || ''} ${job.department || ''} ${job.requirements || ''}`.toLowerCase();
-        return text.includes(kw) || (tokens.length > 1 && tokens.every(token => text.includes(token)));
+      filtered = filtered.filter((job) => {
+        const text =
+          `${job.title || ''} ${job.companyName || ''} ${job.description || ''} ${job.department || ''} ${job.requirements || ''}`.toLowerCase();
+        return (
+          text.includes(kw) ||
+          (tokens.length > 1 && tokens.every((token) => text.includes(token)))
+        );
       });
     }
 
     if (location && typeof location === 'string' && location.trim()) {
       const loc = location.trim().toLowerCase();
-      filtered = filtered.filter(job => job.location && job.location.toLowerCase().includes(loc));
+      filtered = filtered.filter(
+        (job) => job.location && job.location.toLowerCase().includes(loc)
+      );
+    }
+
+    if (category && typeof category === 'string' && category.trim()) {
+      const cat = category.trim().toLowerCase();
+      filtered = filtered.filter(
+        (job) => job.department && job.department.toLowerCase().includes(cat)
+      );
     }
 
     if (type && typeof type === 'string' && type.trim()) {
       const t = type.trim().toLowerCase();
-      filtered = filtered.filter(job => job.jobType && job.jobType.toLowerCase() === t);
+      filtered = filtered.filter(
+        (job) => job.jobType && job.jobType.toLowerCase() === t
+      );
     }
 
     if (workMode && typeof workMode === 'string' && workMode.trim()) {
       const wm = workMode.trim().toLowerCase();
-      filtered = filtered.filter(job => job.workMode && job.workMode.toLowerCase() === wm);
+      filtered = filtered.filter(
+        (job) => job.workMode && job.workMode.toLowerCase() === wm
+      );
     }
 
     return filtered;
@@ -133,8 +156,8 @@ class JobPostingModel {
 
     // Sorted in JS to avoid needing a Firestore composite index
     const jobs = snapshot.docs
-      .map(doc => ({ id: doc.id, ...doc.data() }))
-      .filter(job => this.isOpen(job))
+      .map((doc) => ({ id: doc.id, ...doc.data() }))
+      .filter((job) => this.isOpen(job))
       .sort((a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || ''));
 
     return this.filterJobs(jobs, filters);
@@ -155,7 +178,7 @@ class JobPostingModel {
       .get();
 
     return snapshot.docs
-      .map(doc => ({ id: doc.id, ...doc.data() }))
+      .map((doc) => ({ id: doc.id, ...doc.data() }))
       .sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
   }
 
@@ -174,8 +197,8 @@ class JobPostingModel {
       .get();
 
     return snapshot.docs
-      .map(doc => ({ id: doc.id, ...doc.data() }))
-      .filter(job => job.status === this.STATUS_PUBLISHED && this.isOpen(job))
+      .map((doc) => ({ id: doc.id, ...doc.data() }))
+      .filter((job) => job.status === this.STATUS_PUBLISHED && this.isOpen(job))
       .sort((a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || ''));
   }
 
@@ -196,7 +219,7 @@ class JobPostingModel {
     if (snapshot.empty) return;
 
     const batch = firestore.batch();
-    snapshot.docs.forEach(doc => batch.update(doc.ref, { companyName }));
+    snapshot.docs.forEach((doc) => batch.update(doc.ref, { companyName }));
     await batch.commit();
   }
 

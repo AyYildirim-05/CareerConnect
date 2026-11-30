@@ -18,6 +18,7 @@ describe('jobMatchService and jobService query building', () => {
     await fetchRecommendedJobs('tok-1', {
       keyword: '  React  ',
       location: 'Montreal, QC',
+      category: 'Engineering',
       type: 'Full-time',
       workMode: 'Remote',
       limit: 3,
@@ -25,7 +26,7 @@ describe('jobMatchService and jobService query building', () => {
     });
 
     expect(apiRequest).toHaveBeenCalledWith(
-      '/jobs/recommendations?keyword=React&location=Montreal%2C+QC&type=Full-time&workMode=Remote&limit=3&mode=local',
+      '/jobs/recommendations?keyword=React&location=Montreal%2C+QC&category=Engineering&type=Full-time&workMode=Remote&limit=3&mode=local',
       'tok-1',
       { method: 'GET' }
     );
