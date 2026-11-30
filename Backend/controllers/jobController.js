@@ -178,12 +178,10 @@ class JobController {
       }
 
       if (!job.companyId) {
-        return res
-          .status(400)
-          .json({
-            error:
-              'Edit and save this posting to link it to your company before publishing.'
-          });
+        return res.status(400).json({
+          error:
+            'Edit and save this posting to link it to your company before publishing.'
+        });
       }
 
       const publishedJob = await JobPostingModel.publish(job.id);
