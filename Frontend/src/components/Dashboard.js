@@ -194,11 +194,6 @@ export default function Dashboard() {
               <h3>View Active Job Listings</h3>
               <p>Browse currently available jobs.</p>
             </Link>
-
-            <div className="cc-tool-card">
-              <h3>Screening Question Library</h3>
-              <p>Manage screening questions.</p>
-            </div>
           </div>
         )}
       </section>
