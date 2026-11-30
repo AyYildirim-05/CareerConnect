@@ -92,6 +92,14 @@ export default function SavedJobs() {
     });
   }
 
+  function handleWithdrawn(id) {
+    setAppliedIds(prev => {
+      const updated = new Set(prev);
+      updated.delete(id);
+      return updated;
+    });
+  }
+
   return (
     <main className="cc-saved-page">
 
@@ -285,6 +293,7 @@ export default function SavedJobs() {
                         appliedIds.has(job.id)
                       }
                       onApplied={handleApplied}
+                      onWithdrawn={handleWithdrawn}
                     />
                   </div>
 

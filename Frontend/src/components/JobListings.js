@@ -189,6 +189,14 @@ export default function JobListings() {
     });
   }
 
+  function handleWithdrawn(id) {
+    setAppliedIds(prev => {
+      const updated = new Set(prev);
+      updated.delete(id);
+      return updated;
+    });
+  }
+
   const hasActiveFilters = Boolean(
     keyword.trim() ||
     location ||
@@ -310,6 +318,7 @@ export default function JobListings() {
                       appliedIds.has(job.id)
                     }
                     onApplied={handleApplied}
+                    onWithdrawn={handleWithdrawn}
                   />
 
                   <BookmarkButton

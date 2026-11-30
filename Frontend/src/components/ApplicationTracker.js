@@ -5,9 +5,13 @@ import React, {
   useCallback
 } from 'react';
 
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { fetchMyApplications } from '../services/applicationService';
+import {
+  fetchMyApplications,
+  cancelApplication
+} from '../services/applicationService';
 
 import './ApplicationTracker.css';
 
@@ -165,6 +169,9 @@ export default function ApplicationTracker() {
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [cancelTarget, setCancelTarget] = useState(null);
+  const [canceling, setCanceling] = useState(false);
+  const [cancelError, setCancelError] = useState('');
 
   const loadApplications = useCallback(async () => {
     if (!token) return;
@@ -188,6 +195,49 @@ export default function ApplicationTracker() {
   useEffect(() => {
     loadApplications();
   }, [loadApplications]);
+
+  useEffect(() => {
+    if (!cancelTarget) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape' && !canceling) {
+        setCancelTarget(null);
+        setCancelError('');
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [cancelTarget, canceling]);
+
+  const openCancelDialog = (application) => {
+    setCancelError('');
+    setCancelTarget(application);
+  };
+
+  const closeCancelDialog = () => {
+    if (canceling) return;
+    setCancelTarget(null);
+    setCancelError('');
+  };
+
+  const handleConfirmCancel = async () => {
+    if (!cancelTarget || canceling) return;
+
+    setCanceling(true);
+    setCancelError('');
+    try {
+      await cancelApplication(token, cancelTarget.id);
+      setApplications(prev =>
+        prev.filter(item => item.id !== cancelTarget.id)
+      );
+      setCancelTarget(null);
+    } catch (err) {
+      setCancelError(
+        err.message || 'Failed to cancel application.'
+      );
+    } finally {
+      setCanceling(false);
+    }
+  };
 
   const stats = {
     total: applications.length,
@@ -413,6 +463,7 @@ export default function ApplicationTracker() {
                         <th scope="col">Company</th>
                         <th scope="col">Date Applied</th>
                         <th scope="col">Status</th>
+                        <th scope="col">Actions</th>
                       </tr>
                     </thead>
 
@@ -447,6 +498,18 @@ export default function ApplicationTracker() {
                             <StatusBadge
                               status={app.status}
                             />
+                          </td>
+
+                          <td>
+                            <button
+                              type="button"
+                              className="cc-tracker-cancel-btn"
+                              onClick={() =>
+                                openCancelDialog(app)
+                              }
+                            >
+                              Cancel Application
+                            </button>
                           </td>
                         </tr>
                       ))}
@@ -493,6 +556,18 @@ export default function ApplicationTracker() {
                           )}
                         </span>
                       </div>
+
+                      <div className="cc-tracker-mobile-actions">
+                        <button
+                          type="button"
+                          className="cc-tracker-cancel-btn"
+                          onClick={() =>
+                            openCancelDialog(app)
+                          }
+                        >
+                          Cancel Application
+                        </button>
+                      </div>
                     </article>
                   ))}
                 </div>
@@ -500,6 +575,72 @@ export default function ApplicationTracker() {
             )}
           </section>
         </>
+      )}
+
+      {cancelTarget && createPortal(
+        <div
+          className="cc-tracker-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="cc-tracker-cancel-title"
+          onClick={event => {
+            if (event.target === event.currentTarget) {
+              closeCancelDialog();
+            }
+          }}
+        >
+          <div className="cc-tracker-modal">
+            <h3 id="cc-tracker-cancel-title">
+              Cancel Application?
+            </h3>
+
+            <p>
+              Are you sure you want to withdraw your application for{' '}
+              <strong>
+                {cancelTarget.jobTitle || 'this position'}
+              </strong>
+              {cancelTarget.companyName ? (
+                <>
+                  {' '}at{' '}
+                  <strong>{cancelTarget.companyName}</strong>
+                </>
+              ) : null}
+              ? This will remove your submission from your active applications and from the recruiter&apos;s view.
+            </p>
+
+            {cancelError && (
+              <p
+                className="cc-tracker-modal-error"
+                role="alert"
+              >
+                {cancelError}
+              </p>
+            )}
+
+            <div className="cc-tracker-modal-actions">
+              <button
+                type="button"
+                className="cc-tracker-modal-keep"
+                onClick={closeCancelDialog}
+                disabled={canceling}
+              >
+                No, Keep Application
+              </button>
+
+              <button
+                type="button"
+                className="cc-tracker-modal-confirm"
+                onClick={handleConfirmCancel}
+                disabled={canceling}
+              >
+                {canceling
+                  ? 'Canceling...'
+                  : 'Yes, Cancel Application'}
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
       )}
     </div>
   );

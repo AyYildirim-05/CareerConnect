@@ -75,7 +75,17 @@ class ApplicationModel {
         throw error;
       }
 
+      const jobRef = firestore.collection('jobPostings').doc(String(jobId));
+      const jobDoc = await transaction.get(jobRef);
+
       transaction.set(docRef, data);
+      if (jobDoc.exists && typeof transaction.update === 'function') {
+        const currentCount = Number(jobDoc.data()?.applicantCount) || 0;
+        transaction.update(jobRef, {
+          applicantCount: currentCount + 1,
+          updated_at: now
+        });
+      }
       if (recruiterId) {
         await NotificationModel.create({
           userId: recruiterId,
@@ -99,6 +109,76 @@ class ApplicationModel {
       }, transaction);
     });
     return data;
+  }
+
+  // Withdraw / cancel an application owned by a job seeker in a Firestore transaction
+  static async withdraw({ applicationId = null, jobId = null, userId }) {
+    const firestore = db.getFirestore();
+    if (!firestore) throw new Error('Firestore database is not initialized');
+
+    const resolvedId = applicationId
+      ? String(applicationId)
+      : jobId && userId
+        ? this.docId(userId, jobId)
+        : null;
+
+    if (!resolvedId) {
+      const error = new Error('Application ID or Job ID is required.');
+      error.code = 'INVALID_ID';
+      throw error;
+    }
+
+    const docRef = firestore.collection(this.COLLECTION).doc(resolvedId);
+    const now = new Date().toISOString();
+    let removedApplication = null;
+
+    await firestore.runTransaction(async (transaction) => {
+      const existing = await transaction.get(docRef);
+      if (!existing.exists) {
+        const error = new Error('Application not found.');
+        error.code = 'NOT_FOUND';
+        throw error;
+      }
+
+      const appData = { id: existing.id, ...existing.data() };
+      if (String(appData.userId) !== String(userId)) {
+        const error = new Error('Forbidden: You can only cancel your own applications.');
+        error.code = 'FORBIDDEN';
+        throw error;
+      }
+
+      const jobRef = appData.jobId
+        ? firestore.collection('jobPostings').doc(String(appData.jobId))
+        : null;
+      const jobDoc = jobRef ? await transaction.get(jobRef) : null;
+
+      transaction.delete(docRef);
+
+      if (jobDoc && jobDoc.exists && typeof transaction.update === 'function') {
+        const jobData = jobDoc.data() || {};
+        const currentCount = typeof jobData.applicantCount === 'number'
+          ? jobData.applicantCount
+          : null;
+        if (currentCount !== null) {
+          transaction.update(jobRef, {
+            applicantCount: Math.max(0, currentCount - 1),
+            updated_at: now
+          });
+        }
+      }
+
+      removedApplication = appData;
+    });
+
+    // Clean up private screening notes so orphaned notes don't persist if the user re-applies later
+    try {
+      const ApplicationNoteModel = require('./applicationNoteModel');
+      await ApplicationNoteModel.deleteByApplication(resolvedId);
+    } catch (err) {
+      // Non-blocking cleanup
+    }
+
+    return removedApplication;
   }
 
   static async findById(id) {

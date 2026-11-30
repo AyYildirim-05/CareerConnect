@@ -1,16 +1,21 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
-import { submitApplication } from '../services/applicationService';
+import { submitApplication, cancelApplicationByJob } from '../services/applicationService';
 import { fetchJob } from '../services/jobService';
 import { generateCoverLetter } from '../services/aiService';
 import apiRequest from '../services/apiRequest';
 
-// Button for job seekers to apply: opens a pop-up with an editable cover letter and AI assistance
-export default function ApplyButton({ jobId, initiallyApplied = false, onApplied }) {
+// Button for job seekers to apply: opens a pop-up with an editable cover letter and AI assistance.
+// Once applied, shows a grey "Applied" button with a checkmark alongside a "Remove" button with confirmation.
+export default function ApplyButton({ jobId, initiallyApplied = false, onApplied, onWithdrawn }) {
   const [applied, setApplied] = useState(initiallyApplied);
   const [busy, setBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [open, setOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const [removeError, setRemoveError] = useState('');
   const [coverLetter, setCoverLetter] = useState('');
   const [source, setSource] = useState('manual'); // manual | ai-enhanced | ai-generated
   const [aiBusy, setAiBusy] = useState('');       // '' | 'generate' | 'enhance'
@@ -22,6 +27,18 @@ export default function ApplyButton({ jobId, initiallyApplied = false, onApplied
   useEffect(() => {
     setApplied(initiallyApplied);
   }, [initiallyApplied]);
+
+  useEffect(() => {
+    if (!confirmOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && !removing) {
+        setConfirmOpen(false);
+        setRemoveError('');
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [confirmOpen, removing]);
 
   // Only job seekers can apply
   if (!user || user.role !== 'Job Seeker') {
@@ -46,6 +63,31 @@ export default function ApplyButton({ jobId, initiallyApplied = false, onApplied
     } finally {
       setBusy(false);
     }
+  };
+
+  const handleRemoveConfirm = async () => {
+    if (removing) return;
+
+    setRemoving(true);
+    setRemoveError('');
+    try {
+      await cancelApplicationByJob(token, jobId);
+      setApplied(false);
+      setConfirmOpen(false);
+      if (onWithdrawn) {
+        onWithdrawn(jobId);
+      }
+    } catch (err) {
+      setRemoveError(err.message || 'Failed to remove application.');
+    } finally {
+      setRemoving(false);
+    }
+  };
+
+  const closeConfirmModal = () => {
+    if (removing) return;
+    setConfirmOpen(false);
+    setRemoveError('');
   };
 
   // mode: 'generate' writes a new letter; 'enhance' improves the current text
@@ -87,23 +129,153 @@ export default function ApplyButton({ jobId, initiallyApplied = false, onApplied
 
   if (applied) {
     return (
-      <button
-        type="button"
-        disabled
-        style={{
-          backgroundColor: '#e2e8f0',
-          color: '#475569',
-          border: '1px solid #cbd5e1',
-          borderRadius: '4px',
-          padding: '0.35rem 0.65rem',
-          fontSize: '0.85rem',
-          fontWeight: '500',
-          cursor: 'default'
-        }}
-        title="You have already applied for this position"
-      >
-        Applied ✓
-      </button>
+      <>
+        <button
+          type="button"
+          disabled
+          className="cc-apply-applied-btn"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '5px',
+            backgroundColor: '#e2e8f0',
+            color: '#475569',
+            border: '1px solid #cbd5e1',
+            borderRadius: '4px',
+            padding: '0.35rem 0.65rem',
+            fontSize: '0.85rem',
+            fontWeight: '500',
+            cursor: 'default'
+          }}
+          title="You have already applied for this position"
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+          Applied
+        </button>
+
+        <button
+          type="button"
+          className="cc-apply-remove-btn"
+          onClick={() => {
+            setRemoveError('');
+            setConfirmOpen(true);
+          }}
+          aria-label="Cancel application"
+          title="Remove your application for this position"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: '#fef2f2',
+            color: '#b91c1c',
+            border: '1px solid #fecaca',
+            borderRadius: '4px',
+            padding: '0.35rem 0.65rem',
+            fontSize: '0.85rem',
+            fontWeight: '500',
+            cursor: 'pointer'
+          }}
+        >
+          Remove
+        </button>
+
+        {confirmOpen && createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={`withdraw-title-${jobId}`}
+            onClick={(e) => { if (e.target === e.currentTarget) closeConfirmModal(); }}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(15, 23, 42, 0.55)',
+              zIndex: 1100,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '1rem'
+            }}
+          >
+            <div
+              style={{
+                background: '#ffffff',
+                borderRadius: 12,
+                width: '100%',
+                maxWidth: 420,
+                padding: '1.5rem',
+                boxShadow: '0 20px 25px -5px rgba(15, 23, 42, 0.2)'
+              }}
+            >
+              <h3
+                id={`withdraw-title-${jobId}`}
+                style={{ margin: '0 0 0.5rem', color: '#0f172a', fontSize: '1.125rem' }}
+              >
+                Cancel Application?
+              </h3>
+              <p style={{ margin: '0 0 1.25rem', color: '#475569', fontSize: '0.9rem', lineHeight: 1.5 }}>
+                Are you sure you want to remove your application for this position? This will withdraw your submission from the employer.
+              </p>
+
+              {removeError && (
+                <p role="alert" style={{ margin: '0 0 1rem', color: '#dc2626', fontSize: '0.875rem' }}>
+                  {removeError}
+                </p>
+              )}
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
+                <button
+                  type="button"
+                  onClick={closeConfirmModal}
+                  disabled={removing}
+                  style={{
+                    backgroundColor: '#f1f5f9',
+                    color: '#334155',
+                    border: '1px solid #cbd5e1',
+                    borderRadius: 6,
+                    padding: '0.5rem 0.9rem',
+                    fontSize: '0.875rem',
+                    fontWeight: 600,
+                    cursor: removing ? 'not-allowed' : 'pointer'
+                  }}
+                >
+                  No, Keep
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRemoveConfirm}
+                  disabled={removing}
+                  style={{
+                    backgroundColor: '#dc2626',
+                    color: '#ffffff',
+                    border: 'none',
+                    borderRadius: 6,
+                    padding: '0.5rem 0.9rem',
+                    fontSize: '0.875rem',
+                    fontWeight: 600,
+                    cursor: removing ? 'wait' : 'pointer'
+                  }}
+                >
+                  {removing ? 'Removing...' : 'Yes, Remove'}
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+      </>
     );
   }
 

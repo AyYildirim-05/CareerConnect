@@ -122,6 +122,36 @@ class ApplicationController {
     }
   }
 
+  // DELETE /api/applications/:id or DELETE /api/applications/job/:jobId - Job seeker cancels/withdraws application
+  static async withdraw(req, res) {
+    try {
+      const userId = req.user.id;
+      const { id, jobId } = req.params || {};
+
+      if (!id && !jobId) {
+        return res.status(400).json({ error: 'Application ID or Job ID is required.' });
+      }
+
+      const removed = await ApplicationModel.withdraw({
+        applicationId: id || null,
+        jobId: jobId || null,
+        userId
+      });
+
+      return res.status(200).json({
+        message: 'Application canceled successfully.',
+        applicationId: removed.id,
+        jobId: removed.jobId
+      });
+    } catch (err) {
+      if (err.code === 'INVALID_ID') return res.status(400).json({ error: err.message });
+      if (err.code === 'NOT_FOUND') return res.status(404).json({ error: err.message });
+      if (err.code === 'FORBIDDEN') return res.status(403).json({ error: err.message });
+      console.error('ApplicationController.withdraw error:', err);
+      return res.status(500).json({ error: 'Failed to cancel application.' });
+    }
+  }
+
   // PATCH /api/applications/:id/status - Recruiter updates applicant status
   static async updateStatus(req, res) {
   try {

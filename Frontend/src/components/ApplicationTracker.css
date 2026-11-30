@@ -278,19 +278,23 @@
 }
 
 .cc-tracker-table th:nth-child(1) {
-  width: 32%;
+  width: 26%;
 }
 
 .cc-tracker-table th:nth-child(2) {
-  width: 25%;
+  width: 20%;
 }
 
 .cc-tracker-table th:nth-child(3) {
-  width: 25%;
+  width: 19%;
 }
 
 .cc-tracker-table th:nth-child(4) {
-  width: 18%;
+  width: 15%;
+}
+
+.cc-tracker-table th:nth-child(5) {
+  width: 20%;
 }
 
 .cc-tracker-table td {
@@ -390,6 +394,137 @@
   background: #f1f5f9;
   color: #374151;
   border-color: #cbd5e1;
+}
+
+/* =========================================
+   Cancel Application button & modal
+   ========================================= */
+
+.cc-tracker-cancel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 12px;
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.cc-tracker-cancel-btn:hover:not(:disabled) {
+  background: #fee2e2;
+  border-color: #fca5a5;
+}
+
+.cc-tracker-cancel-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cc-tracker-mobile-actions {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.cc-tracker-mobile-actions .cc-tracker-cancel-btn {
+  width: 100%;
+  min-height: 40px;
+}
+
+.cc-tracker-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.cc-tracker-modal {
+  width: 100%;
+  max-width: 440px;
+  padding: 24px;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 12px;
+  box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.2);
+}
+
+.cc-tracker-modal h3 {
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.cc-tracker-modal p {
+  margin: 0 0 18px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: #475569;
+}
+
+.cc-tracker-modal-error {
+  margin: 0 0 14px !important;
+  color: #dc2626 !important;
+  font-size: 0.875rem !important;
+  font-weight: 500;
+}
+
+.cc-tracker-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cc-tracker-modal-keep {
+  padding: 9px 14px;
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cc-tracker-modal-keep:hover:not(:disabled) {
+  background: #e2e8f0;
+}
+
+.cc-tracker-modal-confirm {
+  padding: 9px 14px;
+  background: #dc2626;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cc-tracker-modal-confirm:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+.cc-tracker-modal-keep:disabled,
+.cc-tracker-modal-confirm:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 /* =========================================

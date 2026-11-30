@@ -620,10 +620,7 @@ export default function MyJobPostings() {
     }
 
     setActiveJobId(jobId);
-
-    if (!jobApplicants[jobId]) {
-      loadApplicants(jobId);
-    }
+    loadApplicants(jobId);
   }
 
   // Update a candidate's application status.

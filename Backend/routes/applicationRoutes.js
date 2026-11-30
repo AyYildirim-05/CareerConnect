@@ -11,10 +11,9 @@ router.post('/', authorizeRoles('Job Seeker'), ApplicationController.submit);
 router.get('/mine', authorizeRoles('Job Seeker'), ApplicationController.listMine);
 router.get('/stats', authorizeRoles('Job Seeker'), ApplicationController.getStats);
 router.get('/:id/job-details', authorizeRoles('Job Seeker'), ApplicationController.getArchivedJobDetails);
+router.delete('/job/:jobId', authorizeRoles('Job Seeker'), ApplicationController.withdraw);
+router.delete('/:id', authorizeRoles('Job Seeker'), ApplicationController.withdraw);
 
-// Recruiter pipeline endpoints
-router.patch('/:id/status', authorizeRoles('Recruiter'), ApplicationController.updateStatus);
-router.get('/job/:jobId', authorizeRoles('Recruiter'), ApplicationController.listByJob);
 // Recruiter pipeline endpoints
 router.get('/notification-templates', authorizeRoles('Recruiter'), ApplicationController.getNotificationTemplates);
 router.patch('/:id/status', authorizeRoles('Recruiter'), ApplicationController.updateStatus);

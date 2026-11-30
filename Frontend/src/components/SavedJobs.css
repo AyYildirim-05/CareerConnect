@@ -224,6 +224,7 @@
 .cc-saved-bookmark-action {
   display: flex;
   align-items: center;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -247,15 +248,26 @@
               border-color 0.2s;
 }
 
-.cc-saved-apply-action button:not(:disabled) {
+.cc-saved-apply-action button:not(:disabled):not(.cc-apply-remove-btn) {
   background: #2563eb !important;
   border: 1px solid #2563eb !important;
   color: #ffffff !important;
 }
 
-.cc-saved-apply-action button:not(:disabled):hover {
+.cc-saved-apply-action button:not(:disabled):not(.cc-apply-remove-btn):hover {
   background: #1d4ed8 !important;
   border-color: #1d4ed8 !important;
+}
+
+.cc-saved-apply-action button.cc-apply-remove-btn:not(:disabled) {
+  background: #fef2f2 !important;
+  border: 1px solid #fecaca !important;
+  color: #b91c1c !important;
+}
+
+.cc-saved-apply-action button.cc-apply-remove-btn:not(:disabled):hover {
+  background: #fee2e2 !important;
+  border-color: #fca5a5 !important;
 }
 
 .cc-saved-bookmark-action button:not(:disabled) {
@@ -529,7 +541,12 @@
     width: 100%;
   }
 
-  .cc-saved-apply-action,
+  .cc-saved-apply-action {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+  }
+
   .cc-saved-bookmark-action {
     display: block;
     width: 100%;

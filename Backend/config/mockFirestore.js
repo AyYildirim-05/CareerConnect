@@ -187,6 +187,32 @@ function createMockFirestore() {
     collection(name) {
       return createCollectionRef(name);
     },
+    async runTransaction(callback) {
+      const operations = [];
+      const transaction = {
+        async get(refOrQuery) {
+          return refOrQuery.get();
+        },
+        set(ref, data) {
+          operations.push(() => ref.set(data));
+          return transaction;
+        },
+        update(ref, data) {
+          operations.push(() => ref.update(data));
+          return transaction;
+        },
+        delete(ref) {
+          operations.push(() => ref.delete());
+          return transaction;
+        }
+      };
+
+      const result = await callback(transaction);
+      for (const op of operations) {
+        await op();
+      }
+      return result;
+    },
     batch() {
       const operations = [];
       return {

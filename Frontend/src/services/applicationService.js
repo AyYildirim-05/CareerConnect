@@ -44,6 +44,36 @@ export async function fetchMyApplications(token) {
   return data;
 }
 
+// Cancel / withdraw an application by application ID
+export async function cancelApplication(token, applicationId) {
+  const response = await fetch(`${API_BASE_URL}/applications/${applicationId}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(token)
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || data.message || 'Failed to cancel application.');
+  }
+
+  return data;
+}
+
+// Cancel / withdraw an application by job ID
+export async function cancelApplicationByJob(token, jobId) {
+  const response = await fetch(`${API_BASE_URL}/applications/job/${jobId}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(token)
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || data.message || 'Failed to cancel application.');
+  }
+
+  return data;
+}
+
 // Update applicant status. `notification` = { send, subject, message, sendEmail } (optional)
 export async function updateApplicationStatus(token, applicationId, status, notification) {
   const response = await fetch(`${API_BASE_URL}/applications/${applicationId}/status`, {

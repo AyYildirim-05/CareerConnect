@@ -42,6 +42,33 @@ class ApplicationNoteModel {
       .map((doc) => ({ id: doc.id, ...doc.data() }))
       .sort((a, b) => (a.created_at || '').localeCompare(b.created_at || ''));
   }
+
+  static async deleteByApplication(applicationId) {
+    const firestore = db.getFirestore();
+    if (!firestore) return 0;
+
+    const snapshot = await firestore
+      .collection(this.COLLECTION)
+      .where('applicationId', '==', String(applicationId))
+      .get();
+
+    if (snapshot.empty) return 0;
+
+    let deleted = 0;
+    for (let i = 0; i < snapshot.docs.length; i += 400) {
+      const chunk = snapshot.docs.slice(i, i + 400);
+      const batch = firestore.batch();
+      chunk.forEach((doc) => {
+        if (typeof batch.delete === 'function') {
+          batch.delete(doc.ref);
+        }
+      });
+      await batch.commit();
+      deleted += chunk.length;
+    }
+
+    return deleted;
+  }
 }
 
 module.exports = ApplicationNoteModel;
