@@ -92,6 +92,7 @@ describe('ApplyButton', () => {
       source: 'ai'
     });
     mockSubmitApplication.mockResolvedValue({
+      message: 'Application submitted successfully!',
       application: { id: 's1_job-1' }
     });
     mockCancelByJob.mockResolvedValue({ jobId: 'job-1' });
@@ -145,6 +146,18 @@ describe('ApplyButton', () => {
     expect(onApplied).toHaveBeenCalledWith('job-1');
     expect(container.textContent).toContain('Applied');
     expect(container.textContent).toContain('Remove');
+
+    // Immediate submission confirmation toast is visible and dismissible
+    const toast = document.body.querySelector('.cc-apply-toast');
+    expect(toast).toBeTruthy();
+    expect(toast.textContent).toContain('Application submitted successfully!');
+    const dismissToastBtn = toast.querySelector(
+      'button[aria-label="Dismiss confirmation"]'
+    );
+    await act(async () => {
+      dismissToastBtn.click();
+    });
+    expect(document.body.querySelector('.cc-apply-toast')).toBeNull();
 
     // Withdraw application via confirmation dialog
     const removeBtn = container.querySelector('.cc-apply-remove-btn');
