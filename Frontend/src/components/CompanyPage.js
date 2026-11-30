@@ -3,10 +3,14 @@ import React, { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { fetchCompany } from '../services/companyService';
+
 import JobCard from './JobCard';
+import InterviewReviewHub from './InterviewReviewHub';
 
 /**
- * Public company page with collapsible open jobs.
+ * Public company page with collapsible open jobs
+ * and anonymous interview reviews.
+ *
  * Used at /companies/:id.
  */
 export default function CompanyPage() {
@@ -85,7 +89,8 @@ export default function CompanyPage() {
   }
 
   const isOwner =
-    user && String(user.id) === String(company.ownerId);
+    user &&
+    String(user.id) === String(company.ownerId);
 
   const details = [
     company.industry,
@@ -218,7 +223,9 @@ export default function CompanyPage() {
             <button
               type="button"
               className={`cc-company-jobs-toggle${
-                showJobs ? ' cc-company-jobs-toggle-active' : ''
+                showJobs
+                  ? ' cc-company-jobs-toggle-active'
+                  : ''
               }`}
               onClick={() => setShowJobs(prev => !prev)}
               aria-expanded={showJobs}
@@ -247,6 +254,7 @@ export default function CompanyPage() {
                       height="14"
                       rx="2"
                     />
+
                     <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
                     <path d="M3 13h18" />
                     <path d="M10 13v2h4v-2" />
@@ -281,7 +289,9 @@ export default function CompanyPage() {
 
                 <svg
                   className={`cc-company-jobs-chevron${
-                    showJobs ? ' cc-company-jobs-chevron-open' : ''
+                    showJobs
+                      ? ' cc-company-jobs-chevron-open'
+                      : ''
                   }`}
                   width="20"
                   height="20"
@@ -308,6 +318,7 @@ export default function CompanyPage() {
               jobs.length === 0 ? (
                 <div className="cc-company-profile-empty">
                   <h3>No open roles right now</h3>
+
                   <p>
                     This company has no published job
                     opportunities at the moment.
@@ -328,6 +339,12 @@ export default function CompanyPage() {
             )}
           </div>
         </section>
+
+        {/* US-19: Anonymous Interview Review Hub */}
+        <InterviewReviewHub
+          key={company.id || id}
+          companyId={company.id || id}
+        />
 
       </div>
     </main>
