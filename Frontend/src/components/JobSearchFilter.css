@@ -138,7 +138,7 @@
 
 .cc-jsf-filters {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
   gap: 14px;
   align-items: end;
 }
@@ -336,7 +336,9 @@
   background: transparent;
   color: var(--color-primary, #1d4ed8);
   cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
 
 .cc-jsf-pill-remove:hover {

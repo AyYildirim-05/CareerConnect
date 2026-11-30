@@ -11,7 +11,8 @@ const mockJobs = [
     location: 'Montreal, QC',
     jobType: 'Full-time',
     workMode: 'Hybrid',
-    description: 'Looking for a skilled developer with Node.js and React expertise.',
+    description:
+      'Looking for a skilled developer with Node.js and React expertise.',
     requirements: '3+ years experience with modern JavaScript.'
   },
   {
@@ -55,26 +56,34 @@ test('JobPostingModel.filterJobs returns all jobs when no filters are passed', (
 });
 
 test('JobPostingModel.filterJobs searches by job title keyword (case-insensitive)', () => {
-  const result = JobPostingModel.filterJobs(mockJobs, { keyword: 'full stack' });
+  const result = JobPostingModel.filterJobs(mockJobs, {
+    keyword: 'full stack'
+  });
   assert.strictEqual(result.length, 1);
   assert.strictEqual(result[0].id, 'job-1');
 });
 
 test('JobPostingModel.filterJobs searches by company name keyword (case-insensitive)', () => {
-  const result = JobPostingModel.filterJobs(mockJobs, { keyword: 'finmetrics' });
+  const result = JobPostingModel.filterJobs(mockJobs, {
+    keyword: 'finmetrics'
+  });
   assert.strictEqual(result.length, 1);
   assert.strictEqual(result[0].id, 'job-3');
 });
 
 test('JobPostingModel.filterJobs searches by description keywords', () => {
-  const result = JobPostingModel.filterJobs(mockJobs, { keyword: 'kubernetes' });
+  const result = JobPostingModel.filterJobs(mockJobs, {
+    keyword: 'kubernetes'
+  });
   assert.strictEqual(result.length, 1);
   assert.strictEqual(result[0].id, 'job-4');
 });
 
 test('JobPostingModel.filterJobs matches multi-word tokens across fields', () => {
   // Matches title "Developer" and description "Node.js"
-  const result = JobPostingModel.filterJobs(mockJobs, { keyword: 'developer node.js' });
+  const result = JobPostingModel.filterJobs(mockJobs, {
+    keyword: 'developer node.js'
+  });
   assert.strictEqual(result.length, 1);
   assert.strictEqual(result[0].id, 'job-1');
 });
@@ -82,7 +91,7 @@ test('JobPostingModel.filterJobs matches multi-word tokens across fields', () =>
 test('JobPostingModel.filterJobs filters by location', () => {
   const result = JobPostingModel.filterJobs(mockJobs, { location: 'montreal' });
   assert.strictEqual(result.length, 2);
-  const ids = result.map(j => j.id);
+  const ids = result.map((j) => j.id);
   assert.ok(ids.includes('job-1'));
   assert.ok(ids.includes('job-3'));
 });
@@ -96,7 +105,7 @@ test('JobPostingModel.filterJobs filters by employment type (jobType)', () => {
 test('JobPostingModel.filterJobs filters by work mode', () => {
   const result = JobPostingModel.filterJobs(mockJobs, { workMode: 'Remote' });
   assert.strictEqual(result.length, 2);
-  const ids = result.map(j => j.id);
+  const ids = result.map((j) => j.id);
   assert.ok(ids.includes('job-2'));
   assert.ok(ids.includes('job-4'));
 });
@@ -116,4 +125,25 @@ test('JobPostingModel.filterJobs returns empty list when no jobs match criteria'
     keyword: 'Astronaut'
   });
   assert.strictEqual(result.length, 0);
+});
+
+test('JobPostingModel.filterJobs filters by category or department (case-insensitive)', () => {
+  const byCategory = JobPostingModel.filterJobs(mockJobs, {
+    category: 'Engineering'
+  });
+  assert.strictEqual(byCategory.length, 1);
+  assert.strictEqual(byCategory[0].id, 'job-1');
+
+  const byDeptAlias = JobPostingModel.filterJobs(mockJobs, {
+    department: 'analytics'
+  });
+  assert.strictEqual(byDeptAlias.length, 1);
+  assert.strictEqual(byDeptAlias[0].id, 'job-3');
+
+  const combined = JobPostingModel.filterJobs(mockJobs, {
+    category: 'Infrastructure',
+    workMode: 'Remote'
+  });
+  assert.strictEqual(combined.length, 1);
+  assert.strictEqual(combined[0].id, 'job-4');
 });

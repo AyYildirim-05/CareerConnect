@@ -42,6 +42,8 @@ Running ESLint (`--max-warnings=0`), Prettier, and repository structure audits a
 | **SA-08** | Dependency Hygiene & Test Script | Repository Audit | `package.json`, `Frontend/package.json` | Root `package.json` declared a duplicate `multer` dependency belonging to `Backend/`; `Frontend/package.json` lacked a `test` script even though root defined `test:frontend`. | Removed stray root `multer` dependency and added `"test"` script to `Frontend/package.json`. | [`a8e9aae`](https://github.com/AyYildirim-05/CareerConnect/commit/a8e9aae) (PR #80) |
 | **SA-09** | Dead Component Integration | Repository Audit | `Frontend/src/components/SkillTagFilter.js`, `Frontend/src/components/MyJobPostings.js` | `SkillTagFilter` from PR #66 was unused dead code and recruiters lacked status/date applicant filtering in the UI. | Integrated `SkillTagFilter` with status, date-range, keyword, and sort controls into `MyJobPostings.js` and extended `ApplicationModel.filterByJob`. | [`cda274d`](https://github.com/AyYildirim-05/CareerConnect/commit/cda274d) (PR #83) |
 | **SA-10** | Merge Defect / Duplicate Key & Parsing Error | ESLint (`no-dupe-keys`, `no-unused-vars`, parsing error) + Prettier | `Backend/config/mockFirestore.js`, `Backend/tests/seed.test.js`, `Frontend/src/components/Dashboard.js`, `Frontend/package-lock.json` | Post-merge duplicate `runTransaction` key shadowed atomic transactions; `seed.test.js` had unused vars and did not isolate `DB_PROVIDER=mock`; duplicate `const displayName` broke `Dashboard.js`; commit `5dc6fbe` reverted `yaml@2.9.1` in `Frontend/package-lock.json`. | Removed duplicate `runTransaction`, isolated `seed.test.js` to mock Firestore, deduplicated & formatted `Dashboard.js`, and restored `yaml@2.9.1` in lockfile. | [`3c0e4db`](https://github.com/AyYildirim-05/CareerConnect/commit/3c0e4db), [`a922741`](https://github.com/AyYildirim-05/CareerConnect/commit/a922741), [`89180e0`](https://github.com/AyYildirim-05/CareerConnect/commit/89180e0) (PR #85) |
+| **SA-11** | Dead UI Placeholder | Codebase Audit | `Frontend/src/components/Dashboard.js` | Non-clickable `"Screening Question Library"` placeholder card remained on the Recruiter Dashboard. | Removed dead placeholder card and added `Dashboard.test.js` asserting all Recruiter tool cards are interactive links. | [`d761a58`](https://github.com/AyYildirim-05/CareerConnect/commit/d761a58) (PR #93) |
+| **SA-12** | Logic Bug / Hardcoded Test Window & Duplicate Alerts | Codebase Audit + Unit Tests | `Backend/services/deadlineService.js`, `Backend/tests/notification.test.js` | Scheduled deadline reminder check still used a hardcoded `29–31 day` test window instead of upcoming deadlines and sent duplicate notifications on repeated runs. | Fixed window to `0–3 days` (`72h`, env-configurable), skipped non-published jobs, added `(userId, jobId, expiresAt)` deduplication, and added unit tests. | [`cdfcbe4`](https://github.com/AyYildirim-05/CareerConnect/commit/cdfcbe4) (PR #94) |
 
 ---
 
@@ -53,20 +55,20 @@ Beyond static analysis fixes, the following targeted maintenance and reliability
    * Implemented atomic Firestore transactions in `ApplicationModel.withdraw` to delete an application, decrement `applicantCount`, and clean up orphaned private screening notes (`ApplicationNoteModel.deleteByApplication`), preventing data drift if a candidate re-applies.
 2. **Mutual Conversation Purge & Storage Hygiene (`732bc4e`)**:
    * Implemented per-user soft delete (`deletedBy`, `clearedAt`) with automatic Firestore batch purge of conversation documents and `messages` subcollections once all participants delete a thread.
-3. **Notification & Cover Letter Latency Optimization (`e8ef5da`)**:
-   * Resolved notification delivery bugs and tuned Gemini thinking budget/levels (`thinkingConfigFor`) plus retry backoff in `coverLetterService.js` to cut cover letter generation latency and gracefully handle transient `429`/`503` responses.
-4. **UI Standardization & Dead Code Cleanup (`da9f718`, `eb3c62e`, `7a40247`)**:
-   * Consolidated styling into shared design tokens (`Frontend/src/index.css`) and dedicated component stylesheets (`JobSearchFilter.css`, `MockInterview.css`, `MyJobPostings.css`), and removed hardcoded demo login shortcuts from production auth flows.
+3. **Notification & Cover Letter Latency Optimization (`e8ef5da`, `cdfcbe4`, `267e3ba`)**:
+   * Resolved notification delivery bugs, fixed `DeadlineService` to monitor real `0–3 day` upcoming deadlines with deduplication, added immediate submission confirmation toasts in `ApplyButton.js`, and tuned Gemini thinking budget/levels (`thinkingConfigFor`) plus retry backoff in `coverLetterService.js`.
+4. **UI Standardization, AI Ranking & Dead Code Cleanup (`da9f718`, `eb3c62e`, `7a40247`, `8dbb549`, `d761a58`)**:
+   * Consolidated styling into shared design tokens (`Frontend/src/index.css`) and dedicated component stylesheets, removed hardcoded demo login shortcuts and dead Recruiter Dashboard cards, added `100% → 0%` AI job recommendations (`GET /api/jobs/recommendations`) with precomputed `initialMatch` props to eliminate redundant per-card requests, and added category/department filtering on `/jobs`.
 
 ---
 
 ## 4. Verification Snapshot (2026-11-30)
 
-All previously identified Sprint 4 maintenance items — integrating `SkillTagFilter.js` (PR #83), covering the 5 untested backend modules and adding frontend Jest tests to CI (PR #84 & PR #90), and resolving post-merge lint/lockfile issues (PR #85) — have been completed and verified on `main`:
+All identified Sprint 4 maintenance items — integrating `SkillTagFilter.js` (PR #83), covering untested backend modules and expanding frontend Jest coverage to 17 suites (PR #84, PR #90, `a603dfe`), resolving post-merge lint/lockfile issues (PR #85), adding `100% → 0%` AI job recommendations (PR #91), removing dead UI cards (PR #93), fixing upcoming deadline reminders (PR #94), and adding category/department job filtering — have been completed and verified:
 
 * `cd Backend && npm run lint` → **0 errors, 0 warnings**
 * `cd Frontend && npm run lint` → **0 errors, 0 warnings**
 * `node --check` on all Backend `.js` files (including `deadlineService.js`) → **Passed**
-* `cd Backend && npm test` → **22 test suites (207 tests passing)**
-* `CI=true npm run test:frontend` → **4 Jest test suites (10 tests passing)**
+* `cd Backend && npm test` → **22 test suites (213 tests passing)**
+* `CI=true npm run test:frontend` → **17 Jest test suites (40 tests passing)**
 * `cd Frontend && CI=true npm run build` → **Compiled successfully**

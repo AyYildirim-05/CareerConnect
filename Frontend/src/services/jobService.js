@@ -13,6 +13,9 @@ export function fetchPublishedJobs(token, filters = {}) {
   if (filters.location && filters.location.trim()) {
     params.append('location', filters.location.trim());
   }
+  if (filters.category && filters.category.trim()) {
+    params.append('category', filters.category.trim());
+  }
   if (filters.type && filters.type.trim()) {
     params.append('type', filters.type.trim());
   }
@@ -75,7 +78,6 @@ export function publishJob(id, token) {
  */
 export function deleteJob(id, token) {
   return apiRequest(`/jobs/${id}`, token, { method: 'DELETE' });
-  
 }
 
 /**

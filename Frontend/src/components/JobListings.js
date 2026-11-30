@@ -20,6 +20,15 @@ const DEFAULT_LOCATIONS = [
   'Remote'
 ];
 
+const DEFAULT_CATEGORIES = [
+  'Engineering',
+  'Product',
+  'Design',
+  'Data & Analytics',
+  'Infrastructure',
+  'Security'
+];
+
 export function sortJobsForDisplay(jobs, sortMode, isRanked) {
   const list = Array.isArray(jobs) ? [...jobs] : [];
   if (sortMode === 'match' && isRanked) {
@@ -52,6 +61,7 @@ export default function JobListings() {
 
   const [jobs, setJobs] = useState([]);
   const [allLocations, setAllLocations] = useState(DEFAULT_LOCATIONS);
+  const [allCategories, setAllCategories] = useState(DEFAULT_CATEGORIES);
   const [isRanked, setIsRanked] = useState(false);
   const [missingProfile, setMissingProfile] = useState(false);
   const [sortMode, setSortMode] = useState('match'); // 'match' (100 -> 0) | 'newest'
@@ -65,6 +75,7 @@ export default function JobListings() {
 
   const [keyword, setKeyword] = useState('');
   const [location, setLocation] = useState('');
+  const [category, setCategory] = useState('');
   const [jobType, setJobType] = useState('');
   const [workMode, setWorkMode] = useState('');
 
@@ -124,6 +135,7 @@ export default function JobListings() {
       const filters = {
         keyword: debouncedKeyword,
         location,
+        category,
         type: jobType,
         workMode
       };
@@ -154,6 +166,14 @@ export default function JobListings() {
 
             return Array.from(new Set([...prev, ...discovered])).sort();
           });
+
+          setAllCategories((prev) => {
+            const discovered = fetchedJobs
+              .map((job) => job.department)
+              .filter(Boolean);
+
+            return Array.from(new Set([...prev, ...discovered])).sort();
+          });
         }
       } catch (err) {
         setError(err.error || err.message || 'Failed to load job listings.');
@@ -165,7 +185,15 @@ export default function JobListings() {
         }
       }
     },
-    [token, isJobSeeker, debouncedKeyword, location, jobType, workMode]
+    [
+      token,
+      isJobSeeker,
+      debouncedKeyword,
+      location,
+      category,
+      jobType,
+      workMode
+    ]
   );
 
   useEffect(() => {
@@ -180,6 +208,7 @@ export default function JobListings() {
   function handleResetFilters() {
     setKeyword('');
     setLocation('');
+    setCategory('');
     setJobType('');
     setWorkMode('');
   }
@@ -201,7 +230,7 @@ export default function JobListings() {
   }
 
   const hasActiveFilters = Boolean(
-    keyword.trim() || location || jobType || workMode
+    keyword.trim() || location || category || jobType || workMode
   );
 
   return (
@@ -213,7 +242,7 @@ export default function JobListings() {
         <p className="cc-muted">
           {isJobSeeker
             ? 'Jobs are automatically scored and ranked from 100% down to 0% based on your resume and profile.'
-            : 'Search by keywords and filter by location or employment type to explore active listings.'}
+            : 'Search by keywords and filter by location, category, or employment type to explore active listings.'}
         </p>
       </header>
 
@@ -227,11 +256,14 @@ export default function JobListings() {
           onKeywordChange={setKeyword}
           location={location}
           onLocationChange={setLocation}
+          category={category}
+          onCategoryChange={setCategory}
           jobType={jobType}
           onJobTypeChange={setJobType}
           workMode={workMode}
           onWorkModeChange={setWorkMode}
           availableLocations={allLocations}
+          availableCategories={allCategories}
           onReset={handleResetFilters}
           totalResults={displayedJobs.length}
           loading={filterLoading}

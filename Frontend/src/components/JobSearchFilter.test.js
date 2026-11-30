@@ -56,11 +56,14 @@ describe('JobSearchFilter', () => {
           onKeywordChange={onKeywordChange}
           location="Montreal, QC"
           onLocationChange={jest.fn()}
+          category="Engineering"
+          onCategoryChange={jest.fn()}
           jobType="Full-time"
           onJobTypeChange={jest.fn()}
           workMode="Remote"
           onWorkModeChange={jest.fn()}
           availableLocations={['Montreal, QC']}
+          availableCategories={['Engineering', 'Product']}
           onReset={onReset}
           totalResults={1}
         />
@@ -69,6 +72,7 @@ describe('JobSearchFilter', () => {
 
     expect(container.textContent).toContain('Showing 1 job opportunity');
     expect(container.textContent).toContain('Location: Montreal, QC');
+    expect(container.textContent).toContain('Category: Engineering');
     expect(container.textContent).toContain('Type: Full-time');
     expect(container.textContent).toContain('Mode: Remote');
 

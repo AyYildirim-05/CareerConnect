@@ -49,6 +49,8 @@ This document tracks individual contributions across **Sprint 1–4** based on G
   * **US-33 & US-34**: Implemented 5-stage `"Under Review"` application lifecycle status and wired recruiter applicant filters (status, date range, keyword, sort, `SkillTagFilter`) across Backend & Frontend (PR #83 `cda274d`).
   * Added missing Backend (`auth.test.js`, `profile.test.js`, `notification.test.js`) and Frontend Jest unit tests (`SkillTagFilter.test.js`, `JobSearchFilter.test.js`, `applicationService.test.js`) wired into CI, plus resolved post-merge lint/lockfile/Prettier fixes (PR #84 `60df727`, PR #85 `3c0e4db`, `a922741`, `89180e0`).
   * **US-35**: Implemented Recruiter Personal Profile viewing & editing across Backend (`profileRoutes.js`, `profileController.js`), Frontend (`App.js`, `Profile.js`, `Dashboard.js`, `Navbar.js`), and Backend/Frontend unit tests (PR #90 `5722eca`).
+  * **US-36**: Implemented AI Job Recommendations ranked `100% → 0%` (`GET /api/jobs/recommendations`, `CompatibilityService.rankJobsForCandidate()`, ranked `/jobs` display with `Best Match` / `Newest First` toggle, Top 3 Dashboard recommendations, precomputed `initialMatch` optimization, tests, and `AI_Feature_Validation.md` update — PR #91 `8dbb549`).
+  * Removed dead `"Screening Question Library"` Recruiter Dashboard card with unit test (PR #93 `d761a58`), fixed `DeadlineService` `0–3 day` upcoming deadline window with deduplication & tests (PR #94 `cdfcbe4`), added immediate application submission confirmation toast (`267e3ba`), added Category/Department filtering across Backend & Frontend job search, expanded Frontend Jest unit testing by 11 suites (`a603dfe`, 17 total suites / 40 tests), and published a dedicated **Testing** section on the GitHub Wiki (`28ba92a`).
 
 ---
 

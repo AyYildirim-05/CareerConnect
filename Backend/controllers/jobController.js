@@ -1,6 +1,14 @@
 const { JobPostingModel, RecruiterModel, CompanyModel } = require('../models');
 
-const REQUIRED_FIELDS = ['title', 'description', 'department', 'location', 'jobType', 'workMode', 'requirements'];
+const REQUIRED_FIELDS = [
+  'title',
+  'description',
+  'department',
+  'location',
+  'jobType',
+  'workMode',
+  'requirements'
+];
 
 /**
  * Validate job posting form fields and return trimmed values
@@ -24,7 +32,10 @@ function validateJobFields(body, currentDeadline = null) {
     errors.jobType = `Job type must be one of: ${JobPostingModel.JOB_TYPES.join(', ')}.`;
   }
 
-  if (fields.workMode && !JobPostingModel.WORK_MODES.includes(fields.workMode)) {
+  if (
+    fields.workMode &&
+    !JobPostingModel.WORK_MODES.includes(fields.workMode)
+  ) {
     errors.workMode = `Work mode must be one of: ${JobPostingModel.WORK_MODES.join(', ')}.`;
   }
 
@@ -32,7 +43,8 @@ function validateJobFields(body, currentDeadline = null) {
   if (body.deadline === '' || body.deadline === null) {
     fields.deadline = null;
   } else if (body.deadline !== undefined) {
-    const time = typeof body.deadline === 'string' ? Date.parse(body.deadline) : NaN;
+    const time =
+      typeof body.deadline === 'string' ? Date.parse(body.deadline) : NaN;
     if (Number.isNaN(time)) {
       errors.deadline = 'Deadline must be a valid date.';
     } else {
@@ -57,7 +69,9 @@ async function findOwnedJob(req, res) {
     return null;
   }
   if (job.recruiterId !== String(req.user.id)) {
-    res.status(403).json({ error: 'Forbidden: You can only manage your own job postings.' });
+    res
+      .status(403)
+      .json({ error: 'Forbidden: You can only manage your own job postings.' });
     return null;
   }
   return job;
@@ -99,9 +113,10 @@ class JobController {
       await RecruiterModel.addJobPosting(recruiter.id, job.id);
 
       return res.status(201).json({
-        message: job.status === JobPostingModel.STATUS_PUBLISHED
-          ? 'Job posting published!'
-          : 'Job posting saved as draft.',
+        message:
+          job.status === JobPostingModel.STATUS_PUBLISHED
+            ? 'Job posting published!'
+            : 'Job posting saved as draft.',
         job
       });
     } catch (error) {
@@ -119,7 +134,10 @@ class JobController {
       const job = await findOwnedJob(req, res);
       if (!job) return;
 
-      const { fields, errors } = validateJobFields(req.body, job.deadline || null);
+      const { fields, errors } = validateJobFields(
+        req.body,
+        job.deadline || null
+      );
       if (Object.keys(errors).length > 0) {
         return res.status(400).json({ message: 'Validation failed', errors });
       }
@@ -135,7 +153,9 @@ class JobController {
         companyId: company.id,
         companyName: company.name
       });
-      return res.status(200).json({ message: 'Job posting updated.', job: updatedJob });
+      return res
+        .status(200)
+        .json({ message: 'Job posting updated.', job: updatedJob });
     } catch (error) {
       console.error('Update job posting error:', error);
       return res.status(500).json({ message: 'Failed to update job posting.' });
@@ -152,18 +172,29 @@ class JobController {
       if (!job) return;
 
       if (job.status === JobPostingModel.STATUS_PUBLISHED) {
-        return res.status(200).json({ message: 'Job posting is already published.', job });
+        return res
+          .status(200)
+          .json({ message: 'Job posting is already published.', job });
       }
 
       if (!job.companyId) {
-        return res.status(400).json({ error: 'Edit and save this posting to link it to your company before publishing.' });
+        return res
+          .status(400)
+          .json({
+            error:
+              'Edit and save this posting to link it to your company before publishing.'
+          });
       }
 
       const publishedJob = await JobPostingModel.publish(job.id);
-      return res.status(200).json({ message: 'Job posting published!', job: publishedJob });
+      return res
+        .status(200)
+        .json({ message: 'Job posting published!', job: publishedJob });
     } catch (error) {
       console.error('Publish job posting error:', error);
-      return res.status(500).json({ message: 'Failed to publish job posting.' });
+      return res
+        .status(500)
+        .json({ message: 'Failed to publish job posting.' });
     }
   }
 
@@ -193,8 +224,15 @@ class JobController {
    */
   static async listPublished(req, res) {
     try {
-      const { keyword, location, type, workMode } = req.query;
-      const jobs = await JobPostingModel.findPublished({ keyword, location, type, workMode });
+      const { keyword, location, type, workMode, category, department } =
+        req.query;
+      const jobs = await JobPostingModel.findPublished({
+        keyword,
+        location,
+        type,
+        workMode,
+        category: category || department
+      });
       return res.status(200).json({ jobs });
     } catch (error) {
       console.error('List job postings error:', error);
@@ -212,7 +250,9 @@ class JobController {
       return res.status(200).json({ jobs });
     } catch (error) {
       console.error('List recruiter job postings error:', error);
-      return res.status(500).json({ error: 'Failed to fetch your job postings.' });
+      return res
+        .status(500)
+        .json({ error: 'Failed to fetch your job postings.' });
     }
   }
 
@@ -225,7 +265,10 @@ class JobController {
       const job = await JobPostingModel.findById(req.params.id);
       const isOwner = job && job.recruiterId === String(req.user.id);
 
-      if (!job || (job.status !== JobPostingModel.STATUS_PUBLISHED && !isOwner)) {
+      if (
+        !job ||
+        (job.status !== JobPostingModel.STATUS_PUBLISHED && !isOwner)
+      ) {
         return res.status(404).json({ error: 'Job posting not found.' });
       }
       return res.status(200).json({ job });
