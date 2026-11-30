@@ -174,5 +174,11 @@ describe('ApplyButton', () => {
 
     expect(mockCancelByJob).toHaveBeenCalledWith('seeker-token', 'job-1');
     expect(onWithdrawn).toHaveBeenCalledWith('job-1');
+
+    const withdrawToast = document.body.querySelector('.cc-apply-toast');
+    expect(withdrawToast).toBeTruthy();
+    expect(withdrawToast.textContent).toContain(
+      'Application canceled successfully.'
+    );
   });
 });

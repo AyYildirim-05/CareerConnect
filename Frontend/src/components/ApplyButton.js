@@ -92,10 +92,10 @@ export default function ApplyButton({
     setRemoving(true);
     setRemoveError('');
     try {
-      await cancelApplicationByJob(token, jobId);
+      const res = await cancelApplicationByJob(token, jobId);
       setApplied(false);
       setConfirmOpen(false);
-      setToastMessage('');
+      setToastMessage(res?.message || 'Application canceled successfully.');
       if (onWithdrawn) {
         onWithdrawn(jobId);
       }
@@ -407,6 +407,7 @@ export default function ApplyButton({
 
   return (
     <>
+      {confirmationToast}
       <button
         type="button"
         onClick={() => setOpen(true)}

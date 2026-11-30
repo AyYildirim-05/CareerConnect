@@ -126,5 +126,22 @@ describe('Navbar', () => {
     });
     expect(mockClearAll).toHaveBeenCalledWith('seeker-token');
     expect(container.textContent).toContain('No notifications yet.');
+
+    mockFetchNotifications.mockResolvedValue({
+      notifications: [
+        {
+          id: 'n3',
+          message: 'Your application for "React Dev" was withdrawn.',
+          read: false
+        }
+      ]
+    });
+    await act(async () => {
+      window.dispatchEvent(new Event('cc-notifications-refresh'));
+    });
+    expect(mockFetchNotifications).toHaveBeenCalledTimes(2);
+    expect(container.querySelector('.cc-notification-count').textContent).toBe(
+      '1'
+    );
   });
 });

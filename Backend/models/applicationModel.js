@@ -174,10 +174,11 @@ class ApplicationModel {
         : null;
       const jobDoc = jobRef ? await transaction.get(jobRef) : null;
 
+      const jobData = jobDoc && jobDoc.exists ? jobDoc.data() || {} : null;
+
       transaction.delete(docRef);
 
-      if (jobDoc && jobDoc.exists && typeof transaction.update === 'function') {
-        const jobData = jobDoc.data() || {};
+      if (jobData && typeof transaction.update === 'function') {
         const currentCount =
           typeof jobData.applicantCount === 'number'
             ? jobData.applicantCount
@@ -189,6 +190,38 @@ class ApplicationModel {
           });
         }
       }
+
+      const notificationJobTitle =
+        appData.jobTitle || jobData?.title || 'the position';
+      const recruiterId = jobData?.recruiterId || null;
+
+      if (recruiterId) {
+        await NotificationModel.create(
+          {
+            userId: recruiterId,
+            jobId: appData.jobId || '',
+            jobTitle: notificationJobTitle,
+            message: `${appData.applicantName || 'A candidate'} withdrew their application for "${notificationJobTitle}".`,
+            type: 'application_withdrawn',
+            applicationId: resolvedId,
+            createdAt: now
+          },
+          transaction
+        );
+      }
+
+      await NotificationModel.create(
+        {
+          userId: appData.userId,
+          jobId: appData.jobId || '',
+          jobTitle: notificationJobTitle,
+          message: `Your application for "${notificationJobTitle}" was withdrawn.`,
+          type: 'application_withdrawn_confirmation',
+          applicationId: resolvedId,
+          createdAt: now
+        },
+        transaction
+      );
 
       removedApplication = appData;
     });
