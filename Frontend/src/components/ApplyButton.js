@@ -29,12 +29,21 @@ export default function ApplyButton({
   const [aiBusy, setAiBusy] = useState(''); // '' | 'generate' | 'enhance'
   const [notice, setNotice] = useState('');
   const [tone, setTone] = useState('professional');
+  const [toastMessage, setToastMessage] = useState('');
 
   const { user, token } = useAuth();
 
   useEffect(() => {
     setApplied(initiallyApplied);
   }, [initiallyApplied]);
+
+  useEffect(() => {
+    if (!toastMessage) return undefined;
+    const timer = setTimeout(() => {
+      setToastMessage('');
+    }, 4500);
+    return () => clearTimeout(timer);
+  }, [toastMessage]);
 
   useEffect(() => {
     if (!confirmOpen) return undefined;
@@ -60,12 +69,13 @@ export default function ApplyButton({
     setErrorMessage('');
     try {
       const text = coverLetter.trim();
-      await submitApplication(token, jobId, {
+      const res = await submitApplication(token, jobId, {
         coverLetter: text,
         coverLetterSource: text ? source : 'manual'
       });
       setApplied(true);
       setOpen(false);
+      setToastMessage(res?.message || 'Application submitted successfully!');
       if (onApplied) {
         onApplied(jobId);
       }
@@ -85,6 +95,7 @@ export default function ApplyButton({
       await cancelApplicationByJob(token, jobId);
       setApplied(false);
       setConfirmOpen(false);
+      setToastMessage('');
       if (onWithdrawn) {
         onWithdrawn(jobId);
       }
@@ -150,9 +161,72 @@ export default function ApplyButton({
     setNotice('');
   };
 
+  const confirmationToast = toastMessage
+    ? createPortal(
+        <div
+          role="status"
+          aria-live="polite"
+          className="cc-apply-toast"
+          style={{
+            position: 'fixed',
+            right: '1.25rem',
+            bottom: '1.25rem',
+            zIndex: 1200,
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.75rem',
+            maxWidth: 380,
+            padding: '0.85rem 1rem',
+            backgroundColor: '#f0fdf4',
+            color: '#166534',
+            border: '1px solid #86efac',
+            borderRadius: 10,
+            boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.18)',
+            fontSize: '0.9rem',
+            fontWeight: 500
+          }}
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            style={{ flexShrink: 0 }}
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="m8 12 3 3 5-6" />
+          </svg>
+          <span style={{ flex: 1 }}>{toastMessage}</span>
+          <button
+            type="button"
+            onClick={() => setToastMessage('')}
+            aria-label="Dismiss confirmation"
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: '#166534',
+              fontSize: '1.1rem',
+              lineHeight: 1,
+              cursor: 'pointer',
+              padding: '0.15rem 0.25rem'
+            }}
+          >
+            ×
+          </button>
+        </div>,
+        document.body
+      )
+    : null;
+
   if (applied) {
     return (
       <>
+        {confirmationToast}
         <button
           type="button"
           disabled
