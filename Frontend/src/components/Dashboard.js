@@ -5,36 +5,56 @@ import { useAuth } from '../context/AuthContext';
 
 function formatNameParts(firstName, lastName) {
   return [firstName, lastName]
-    .map(part => (typeof part === 'string' ? part.trim() : ''))
+    .map(part => (
+      typeof part === 'string' ? part.trim() : ''
+    ))
     .filter(Boolean)
     .join(' ');
 }
 
 function getDisplayName(user) {
+  if (!user) return '';
+
   const profileName = formatNameParts(
     user.profile?.firstName,
     user.profile?.lastName
   );
+
   if (profileName) return profileName;
 
   const recruiterName = formatNameParts(
     user.recruiterProfile?.firstName,
     user.recruiterProfile?.lastName
   );
+
   if (recruiterName) return recruiterName;
 
-  const topLevelName = formatNameParts(user.firstName, user.lastName) ||
-    (typeof user.name === 'string' ? user.name.trim() : '');
+  const topLevelName =
+    formatNameParts(user.firstName, user.lastName) ||
+    (typeof user.fullName === 'string'
+      ? user.fullName.trim()
+      : '') ||
+    (typeof user.name === 'string'
+      ? user.name.trim()
+      : '');
+
   if (topLevelName) return topLevelName;
 
-  const resumePersonal = user.profile?.resumeJson?.personalInfo;
-  const resumeName = formatNameParts(
-    resumePersonal?.firstName,
-    resumePersonal?.lastName
-  ) || (typeof resumePersonal?.fullName === 'string' ? resumePersonal.fullName.trim() : '');
+  const resumePersonal =
+    user.profile?.resumeJson?.personalInfo;
+
+  const resumeName =
+    formatNameParts(
+      resumePersonal?.firstName,
+      resumePersonal?.lastName
+    ) ||
+    (typeof resumePersonal?.fullName === 'string'
+      ? resumePersonal.fullName.trim()
+      : '');
+
   if (resumeName) return resumeName;
 
-  return user.email;
+  return user.email || 'User';
 }
 
 const seekerTools = [
@@ -68,12 +88,11 @@ const seekerTools = [
     description: 'Track and manage your job applications.',
     path: '/application-tracking'
   },
-
   {
-  title: 'AI Cover Letter Generator',
-  description: 'Draft a tailored cover letter for a job.',
-  path: '/cover-letter'
-},
+    title: 'AI Cover Letter Generator',
+    description: 'Draft a tailored cover letter for a job.',
+    path: '/cover-letter'
+  },
   {
     title: 'Saved Favorite Jobs',
     description: 'View your saved job listings.',
@@ -91,13 +110,8 @@ export default function Dashboard() {
   if (!user) return null;
 
   const isSeeker = user.role === 'Job Seeker';
-  const displayName = getDisplayName(user);
 
-  const displayName =
-    (user.profile && [user.profile.firstName, user.profile.lastName].filter(Boolean).join(' ')) ||
-    (user.recruiterProfile && [user.recruiterProfile.firstName, user.recruiterProfile.lastName].filter(Boolean).join(' ')) ||
-    user.fullName ||
-    user.email;
+  const displayName = getDisplayName(user);
 
   return (
     <div className="cc-container cc-dashboard">
@@ -121,6 +135,7 @@ export default function Dashboard() {
       {/* Dashboard tools */}
 
       <section aria-labelledby="dashboard-tools-heading">
+
         <h2 id="dashboard-tools-heading">
           {isSeeker ? 'Job Seeker Tools' : 'Recruiter Tools'}
         </h2>
@@ -192,6 +207,7 @@ export default function Dashboard() {
 
           </div>
         )}
+
       </section>
 
     </div>
