@@ -1093,45 +1093,6 @@ a.cc-tool-card:hover {
   cursor: not-allowed;
 }
 
-.cc-login-demo {
-  margin-top: 28px;
-  padding-top: 22px;
-  border-top: 1px solid var(--color-border-soft);
-}
-
-.cc-login-demo > p {
-  margin: 0 0 12px;
-  color: var(--color-text-muted);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.cc-login-demo-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.cc-login-demo-actions button {
-  flex: 1 1 140px;
-  min-width: 0;
-  min-height: 42px;
-  padding: 10px;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: var(--color-surface);
-  color: var(--color-primary-hover);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.cc-login-demo-actions button:hover {
-  background: var(--color-hover);
-  border-color: #93c5fd;
-}
-
 .cc-login-register {
   margin: 24px 0 0;
   text-align: center;
@@ -1169,15 +1130,6 @@ a.cc-tool-card:hover {
 
   .cc-login-header h1 {
     font-size: 24px;
-  }
-
-  .cc-login-demo-actions {
-    flex-direction: column;
-  }
-
-  .cc-login-demo-actions button {
-    flex: 0 0 auto;
-    width: 100%;
   }
 }
 

@@ -1,7 +1,69 @@
 import React from 'react';
+import './JobSearchFilter.css';
 
 const JOB_TYPES = ['Full-time', 'Part-time', 'Contract', 'Internship'];
 const WORK_MODES = ['On-site', 'Remote', 'Hybrid'];
+
+function FilterIcon({ name, size = 16 }) {
+  const icons = {
+    search: (
+      <>
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.35-4.35" />
+      </>
+    ),
+    location: (
+      <>
+        <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" />
+        <circle cx="12" cy="10" r="2.5" />
+      </>
+    ),
+    briefcase: (
+      <>
+        <rect x="3" y="7" width="18" height="14" rx="2" />
+        <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+        <path d="M3 13h18" />
+      </>
+    ),
+    building: (
+      <>
+        <path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" />
+        <path d="M16 11h2a2 2 0 0 1 2 2v8" />
+        <path d="M2 21h20" />
+        <path d="M8 7h2M8 11h2M8 15h2M12 7h1M12 11h1M12 15h1" />
+      </>
+    ),
+    chevronDown: <path d="m6 9 6 6 6-6" />,
+    close: (
+      <>
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </>
+    ),
+    reset: (
+      <>
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+        <path d="M3 3v5h5" />
+      </>
+    )
+  };
+
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {icons[name]}
+    </svg>
+  );
+}
 
 /**
  * JobSearchFilter Component
@@ -22,265 +84,210 @@ export default function JobSearchFilter({
   totalResults = 0,
   loading = false
 }) {
+  const trimmedKeyword = keyword.trim();
   const hasActiveFilters = Boolean(
-    keyword.trim() || location || jobType || workMode
+    trimmedKeyword || location || jobType || workMode
   );
 
   return (
-    <div
-      style={{
-        backgroundColor: '#ffffff',
-        border: '1px solid #e2e8f0',
-        borderRadius: '10px',
-        padding: '1.25rem',
-        marginBottom: '1.5rem',
-        boxShadow: '0 2px 8px rgba(0,0,0,0.04)'
-      }}
-    >
+    <div className="cc-jsf-card">
       {/* Search Bar Row */}
-      <div style={{ marginBottom: '1rem', position: 'relative' }}>
-        <label
-          htmlFor="job-search-input"
-          style={{
-            display: 'block',
-            fontWeight: '600',
-            marginBottom: '0.4rem',
-            color: '#1e293b',
-            fontSize: '0.95rem'
-          }}
-        >
-          🔍 Search Jobs
+      <div className="cc-jsf-search-group">
+        <label htmlFor="job-search-input" className="cc-jsf-label">
+          Search Jobs
         </label>
-        <div style={{ display: 'flex', alignItems: 'center', position: 'relative' }}>
+
+        <div className="cc-jsf-search-box">
+          <span className="cc-jsf-search-icon" aria-hidden="true">
+            <FilterIcon name="search" size={19} />
+          </span>
+
           <input
             id="job-search-input"
             type="text"
+            className="cc-jsf-search-input"
             value={keyword}
             onChange={(e) => onKeywordChange(e.target.value)}
             placeholder="Search by job title, company name, or description keywords..."
-            style={{
-              width: '100%',
-              padding: '0.65rem 2.5rem 0.65rem 0.85rem',
-              fontSize: '0.95rem',
-              borderRadius: '6px',
-              border: '1px solid #cbd5e1',
-              outline: 'none',
-              boxSizing: 'border-box',
-              transition: 'border-color 0.2s',
-            }}
           />
+
           {keyword && (
             <button
               type="button"
               onClick={() => onKeywordChange('')}
               aria-label="Clear search keyword"
-              style={{
-                position: 'absolute',
-                right: '10px',
-                background: 'transparent',
-                border: 'none',
-                cursor: 'pointer',
-                color: '#94a3b8',
-                fontSize: '1rem',
-                padding: '2px 6px'
-              }}
+              className="cc-jsf-search-clear"
             >
-              ✕
+              <FilterIcon name="close" size={14} />
             </button>
           )}
         </div>
       </div>
 
       {/* Multi-Criteria Dropdown Filters Row */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-          gap: '1rem',
-          alignItems: 'flex-end'
-        }}
-      >
+      <div className="cc-jsf-filters">
         {/* Location Dropdown */}
-        <div>
-          <label
-            htmlFor="location-filter-select"
-            style={{
-              display: 'block',
-              fontWeight: '500',
-              marginBottom: '0.35rem',
-              fontSize: '0.875rem',
-              color: '#334155'
-            }}
-          >
-            📍 Location
+        <div className="cc-jsf-field">
+          <label htmlFor="location-filter-select" className="cc-jsf-label">
+            <FilterIcon name="location" size={15} />
+            Location
           </label>
-          <select
-            id="location-filter-select"
-            value={location}
-            onChange={(e) => onLocationChange(e.target.value)}
-            style={{
-              width: '100%',
-              padding: '0.6rem',
-              fontSize: '0.9rem',
-              borderRadius: '6px',
-              border: '1px solid #cbd5e1',
-              backgroundColor: '#fff',
-              cursor: 'pointer'
-            }}
-          >
-            <option value="">All Locations</option>
-            {availableLocations.map((loc) => (
-              <option key={loc} value={loc}>
-                {loc}
-              </option>
-            ))}
-          </select>
+          <div className="cc-jsf-select-wrap">
+            <select
+              id="location-filter-select"
+              value={location}
+              onChange={(e) => onLocationChange(e.target.value)}
+              className={`cc-jsf-select${location ? ' is-active' : ''}`}
+            >
+              <option value="">All Locations</option>
+              {availableLocations.map((loc) => (
+                <option key={loc} value={loc}>
+                  {loc}
+                </option>
+              ))}
+            </select>
+            <span className="cc-jsf-select-chevron" aria-hidden="true">
+              <FilterIcon name="chevronDown" size={16} />
+            </span>
+          </div>
         </div>
 
         {/* Employment Type Dropdown */}
-        <div>
-          <label
-            htmlFor="job-type-filter-select"
-            style={{
-              display: 'block',
-              fontWeight: '500',
-              marginBottom: '0.35rem',
-              fontSize: '0.875rem',
-              color: '#334155'
-            }}
-          >
-            💼 Employment Type
+        <div className="cc-jsf-field">
+          <label htmlFor="job-type-filter-select" className="cc-jsf-label">
+            <FilterIcon name="briefcase" size={15} />
+            Employment Type
           </label>
-          <select
-            id="job-type-filter-select"
-            value={jobType}
-            onChange={(e) => onJobTypeChange(e.target.value)}
-            style={{
-              width: '100%',
-              padding: '0.6rem',
-              fontSize: '0.9rem',
-              borderRadius: '6px',
-              border: '1px solid #cbd5e1',
-              backgroundColor: '#fff',
-              cursor: 'pointer'
-            }}
-          >
-            <option value="">All Employment Types</option>
-            {JOB_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {type}
-              </option>
-            ))}
-          </select>
+          <div className="cc-jsf-select-wrap">
+            <select
+              id="job-type-filter-select"
+              value={jobType}
+              onChange={(e) => onJobTypeChange(e.target.value)}
+              className={`cc-jsf-select${jobType ? ' is-active' : ''}`}
+            >
+              <option value="">All Employment Types</option>
+              {JOB_TYPES.map((type) => (
+                <option key={type} value={type}>
+                  {type}
+                </option>
+              ))}
+            </select>
+            <span className="cc-jsf-select-chevron" aria-hidden="true">
+              <FilterIcon name="chevronDown" size={16} />
+            </span>
+          </div>
         </div>
 
         {/* Work Mode Dropdown */}
-        <div>
-          <label
-            htmlFor="work-mode-filter-select"
-            style={{
-              display: 'block',
-              fontWeight: '500',
-              marginBottom: '0.35rem',
-              fontSize: '0.875rem',
-              color: '#334155'
-            }}
-          >
-            🏢 Work Mode
+        <div className="cc-jsf-field">
+          <label htmlFor="work-mode-filter-select" className="cc-jsf-label">
+            <FilterIcon name="building" size={15} />
+            Work Mode
           </label>
-          <select
-            id="work-mode-filter-select"
-            value={workMode}
-            onChange={(e) => onWorkModeChange(e.target.value)}
-            style={{
-              width: '100%',
-              padding: '0.6rem',
-              fontSize: '0.9rem',
-              borderRadius: '6px',
-              border: '1px solid #cbd5e1',
-              backgroundColor: '#fff',
-              cursor: 'pointer'
-            }}
-          >
-            <option value="">All Work Modes</option>
-            {WORK_MODES.map((mode) => (
-              <option key={mode} value={mode}>
-                {mode}
-              </option>
-            ))}
-          </select>
+          <div className="cc-jsf-select-wrap">
+            <select
+              id="work-mode-filter-select"
+              value={workMode}
+              onChange={(e) => onWorkModeChange(e.target.value)}
+              className={`cc-jsf-select${workMode ? ' is-active' : ''}`}
+            >
+              <option value="">All Work Modes</option>
+              {WORK_MODES.map((mode) => (
+                <option key={mode} value={mode}>
+                  {mode}
+                </option>
+              ))}
+            </select>
+            <span className="cc-jsf-select-chevron" aria-hidden="true">
+              <FilterIcon name="chevronDown" size={16} />
+            </span>
+          </div>
         </div>
 
         {/* Clear Filters Button */}
-        <div>
+        <div className="cc-jsf-clear-action">
           <button
             type="button"
             id="clear-filters-btn"
             onClick={onReset}
             disabled={!hasActiveFilters}
-            style={{
-              width: '100%',
-              padding: '0.6rem 1rem',
-              fontSize: '0.9rem',
-              borderRadius: '6px',
-              border: hasActiveFilters ? '1px solid #ef4444' : '1px solid #cbd5e1',
-              backgroundColor: hasActiveFilters ? '#fff5f5' : '#f8fafc',
-              color: hasActiveFilters ? '#dc2626' : '#94a3b8',
-              cursor: hasActiveFilters ? 'pointer' : 'not-allowed',
-              fontWeight: '500',
-              transition: 'all 0.2s'
-            }}
+            className="cc-jsf-clear-btn"
           >
+            <FilterIcon name="reset" size={15} />
             Clear Filters
           </button>
         </div>
       </div>
 
       {/* Results Summary Bar & Active Filters */}
-      <div
-        style={{
-          marginTop: '1rem',
-          paddingTop: '0.75rem',
-          borderTop: '1px solid #f1f5f9',
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          fontSize: '0.85rem',
-          color: '#64748b'
-        }}
-      >
-        <div>
+      <div className="cc-jsf-footer">
+        <div className="cc-jsf-results" role="status" aria-live="polite">
           {loading ? (
-            <span>Filtering jobs...</span>
+            <>
+              <span className="cc-jsf-loading-dot" aria-hidden="true" />
+              <span>Filtering jobs...</span>
+            </>
           ) : (
             <span>
-              Showing <strong>{totalResults}</strong> {totalResults === 1 ? 'job opportunity' : 'job opportunities'}
+              Showing <strong>{totalResults}</strong>{' '}
+              {totalResults === 1 ? 'job opportunity' : 'job opportunities'}
             </span>
           )}
         </div>
 
         {/* Active Filter Pills */}
         {hasActiveFilters && (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginTop: '0.25rem' }}>
-            {keyword.trim() && (
-              <span style={pillStyle}>
-                Keyword: "{keyword.trim()}"
+          <div className="cc-jsf-pills" aria-label="Active filters">
+            {trimmedKeyword && (
+              <span className="cc-jsf-pill">
+                <span>Keyword: &ldquo;{trimmedKeyword}&rdquo;</span>
+                <button
+                  type="button"
+                  onClick={() => onKeywordChange('')}
+                  aria-label="Remove keyword filter"
+                  className="cc-jsf-pill-remove"
+                >
+                  <FilterIcon name="close" size={12} />
+                </button>
               </span>
             )}
             {location && (
-              <span style={pillStyle}>
-                Location: {location}
+              <span className="cc-jsf-pill">
+                <span>Location: {location}</span>
+                <button
+                  type="button"
+                  onClick={() => onLocationChange('')}
+                  aria-label="Remove location filter"
+                  className="cc-jsf-pill-remove"
+                >
+                  <FilterIcon name="close" size={12} />
+                </button>
               </span>
             )}
             {jobType && (
-              <span style={pillStyle}>
-                Type: {jobType}
+              <span className="cc-jsf-pill">
+                <span>Type: {jobType}</span>
+                <button
+                  type="button"
+                  onClick={() => onJobTypeChange('')}
+                  aria-label="Remove employment type filter"
+                  className="cc-jsf-pill-remove"
+                >
+                  <FilterIcon name="close" size={12} />
+                </button>
               </span>
             )}
             {workMode && (
-              <span style={pillStyle}>
-                Mode: {workMode}
+              <span className="cc-jsf-pill">
+                <span>Mode: {workMode}</span>
+                <button
+                  type="button"
+                  onClick={() => onWorkModeChange('')}
+                  aria-label="Remove work mode filter"
+                  className="cc-jsf-pill-remove"
+                >
+                  <FilterIcon name="close" size={12} />
+                </button>
               </span>
             )}
           </div>
@@ -289,13 +296,3 @@ export default function JobSearchFilter({
     </div>
   );
 }
-
-const pillStyle = {
-  backgroundColor: '#eff6ff',
-  color: '#2563eb',
-  padding: '0.2rem 0.55rem',
-  borderRadius: '12px',
-  fontSize: '0.75rem',
-  fontWeight: '500',
-  border: '1px solid #bfdbfe'
-};

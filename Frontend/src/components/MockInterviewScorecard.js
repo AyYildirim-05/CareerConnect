@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { exportJsonFile } from '../services/resumeService';
+import './MockInterview.css';
 
 const CRITERIA = [
   {
@@ -25,24 +26,28 @@ const CRITERIA = [
 export const GRADING_BANDS = [
   {
     grade: 'A',
+    bandClass: 'cc-mi-band-a',
     range: '85 – 100',
     rating: 'Excellent',
     criteria: 'Clear structure, directly addresses role requirements, names concrete tools/trade-offs or all 4 STAR steps with measurable impact.'
   },
   {
     grade: 'B',
+    bandClass: 'cc-mi-band-b',
     range: '70 – 84',
     rating: 'Strong',
     criteria: 'Well-organized and relevant answer with solid domain understanding; minor room for deeper metrics or trade-off comparisons.'
   },
   {
     grade: 'C',
+    bandClass: 'cc-mi-band-c',
     range: '50 – 69',
     rating: 'Developing',
     criteria: 'Partially answers the prompt but lacks depth, trade-offs, or complete STAR steps. Scores below 60 unlock a tailored AI Better Answer.'
   },
   {
     grade: 'D / F',
+    bandClass: 'cc-mi-band-df',
     range: '0 – 49',
     rating: 'Needs Work',
     criteria: 'Very brief (<30 words), off-topic, or unanswered (0/100). Requires structured expansion and concrete examples.'
@@ -59,10 +64,16 @@ export function getLetterGrade(score) {
 }
 
 // Same thresholds as CompatibilityProgressBadge so the app looks consistent
-function getTheme(score) {
-  if (score >= 75) return { bar: '#16a34a', bg: '#f0fdf4', border: '#bbf7d0', text: '#15803d' };
-  if (score >= 45) return { bar: '#d97706', bg: '#fffbeb', border: '#fde68a', text: '#b45309' };
-  return { bar: '#dc2626', bg: '#fef2f2', border: '#fecaca', text: '#b91c1c' };
+function getScoreLevel(score) {
+  if (score >= 75) return 'is-high';
+  if (score >= 45) return 'is-mid';
+  return 'is-low';
+}
+
+function getGradePillClass(score) {
+  if (score >= 75) return 'cc-mi-grade-high';
+  if (score >= 45) return 'cc-mi-grade-mid';
+  return 'cc-mi-grade-low';
 }
 
 /**
@@ -72,38 +83,55 @@ function getTheme(score) {
  */
 export function GradingSchematicPanel() {
   return (
-    <div>
-      <h4>Mock Interview Grading Schematic (100-Point Rubric)</h4>
-      <p>
+    <div className="cc-mi-rubric">
+      <div className="cc-mi-rubric-header">
+        <h4>Mock Interview Grading Schematic</h4>
+        <span className="cc-mi-rubric-badge">100-Point Rubric</span>
+      </div>
+      <p className="cc-mi-rubric-subtitle">
         Each question is scored from 0–100 across 3 equal criteria. Questions scoring below 60/100 automatically receive a tailored model answer.
       </p>
 
-      <ul>
+      <div className="cc-mi-rubric-subhead">Evaluation Criteria</div>
+      <div className="cc-mi-criteria-grid">
         {CRITERIA.map((c) => (
-          <li key={c.key}>
-            <strong>{c.label} (Weight: {c.weight}):</strong> {c.hint}
-          </li>
+          <div key={c.key} className="cc-mi-criteria-card">
+            <div className="cc-mi-criteria-top">
+              <span className="cc-mi-criteria-name">{c.label}</span>
+              <span className="cc-mi-criteria-weight">{c.weight}</span>
+            </div>
+            <p className="cc-mi-criteria-hint">{c.hint}</p>
+          </div>
         ))}
-      </ul>
+      </div>
 
-      <ul>
+      <div className="cc-mi-rubric-subhead">Score Tiers & Letter Grades</div>
+      <div className="cc-mi-bands-grid">
         {GRADING_BANDS.map((b) => (
-          <li key={b.grade}>
-            <strong>Grade {b.grade} · {b.rating} ({b.range} pts):</strong> {b.criteria}
-          </li>
+          <div key={b.grade} className={`cc-mi-band-card ${b.bandClass}`}>
+            <div className="cc-mi-band-top">
+              <span className="cc-mi-band-title">
+                Grade {b.grade} · {b.rating}
+              </span>
+              <span className="cc-mi-band-range">{b.range} pts</span>
+            </div>
+            <p className="cc-mi-band-desc">{b.criteria}</p>
+          </div>
         ))}
-      </ul>
+      </div>
     </div>
   );
 }
 
 function ScoreBar({ label, score, hint, rating }) {
-  const t = getTheme(score);
+  const level = getScoreLevel(score);
   return (
-    <div style={{ marginBottom: '0.8rem' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', fontWeight: 600, color: '#1e293b' }}>
+    <div className="cc-mi-scorebar-row">
+      <div className="cc-mi-scorebar-top">
         <span title={hint}>{label}</span>
-        <span style={{ color: t.text }}>{score}/100{rating ? ` · ${rating}` : ''}</span>
+        <span className={`cc-mi-scorebar-val ${level}`}>
+          {score}/100{rating ? ` · ${rating}` : ''}
+        </span>
       </div>
       <div
         role="progressbar"
@@ -111,22 +139,24 @@ function ScoreBar({ label, score, hint, rating }) {
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label={`${label} ${score} out of 100`}
-        style={{ height: 8, backgroundColor: '#e2e8f0', borderRadius: 999, overflow: 'hidden', marginTop: 4 }}
+        className="cc-mi-scorebar-track"
       >
-        <div style={{ width: `${score}%`, height: '100%', backgroundColor: t.bar, transition: 'width 0.35s ease-out' }} />
+        <div className={`cc-mi-scorebar-fill ${level}`} style={{ width: `${score}%` }} />
       </div>
-      {hint && <div style={{ fontSize: '0.74rem', color: '#64748b', marginTop: 2 }}>{hint}</div>}
+      {hint && <div className="cc-mi-scorebar-hint">{hint}</div>}
     </div>
   );
 }
 
-function BulletBox({ title, items, color }) {
+function BulletBox({ title, items, variantClass }) {
   if (!items || items.length === 0) return null;
   return (
-    <div style={{ flex: '1 1 220px', border: '1px solid #e2e8f0', borderRadius: 10, padding: '0.8rem 1rem', backgroundColor: '#fff' }}>
-      <div style={{ fontWeight: 700, fontSize: '0.88rem', color, marginBottom: 6 }}>{title}</div>
-      <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.84rem', color: '#334155', lineHeight: 1.5 }}>
-        {items.map((item, i) => <li key={i} style={{ marginBottom: 4 }}>{item}</li>)}
+    <div className={`cc-mi-insight-box ${variantClass}`}>
+      <div className="cc-mi-insight-title">{title}</div>
+      <ul className="cc-mi-insight-list">
+        {items.map((item, i) => (
+          <li key={i}>{item}</li>
+        ))}
       </ul>
     </div>
   );
@@ -182,120 +212,155 @@ export default function MockInterviewScorecard({
   const [showSchematic, setShowSchematic] = useState(false);
   if (!evaluation) return null;
 
-  const overall = getTheme(evaluation.overallScore);
+  const overallLevel = getScoreLevel(evaluation.overallScore);
   const overallLetter = getLetterGrade(evaluation.overallScore);
   const slug = (interview?.jobTitle || 'session').replace(/[^a-z0-9]+/gi, '_').toLowerCase();
   const answers = {};
   (interview?.transcript || []).forEach((e) => { answers[e.questionNumber] = e.response; });
 
-  const btn = { padding: '0.45rem 0.85rem', borderRadius: 6, border: '1px solid #cbd5e1', backgroundColor: '#fff', color: '#0f172a', fontWeight: 600, fontSize: '0.82rem', cursor: 'pointer' };
-
   return (
-    <div>
+    <div className="cc-mi-scorecard">
       {/* Overall score + criteria */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginBottom: '1rem' }}>
-        <div style={{ flex: '0 0 190px', textAlign: 'center', padding: '1rem', borderRadius: 12, backgroundColor: overall.bg, border: `1px solid ${overall.border}` }}>
-          <div style={{ fontSize: '0.78rem', fontWeight: 700, color: overall.text, textTransform: 'uppercase', letterSpacing: '0.04em' }}>Overall Score</div>
-          <div style={{ fontSize: '3rem', fontWeight: 800, color: overall.text, lineHeight: 1.1 }}>{evaluation.overallScore}</div>
-          <div style={{ fontSize: '0.8rem', color: overall.text, fontWeight: 600 }}>Grade {overallLetter} · {evaluation.rating}</div>
+      <div className="cc-mi-score-overview">
+        <div className={`cc-mi-overall-card ${overallLevel}`}>
+          <div className="cc-mi-overall-label">Overall Score</div>
+          <div className="cc-mi-overall-value">{evaluation.overallScore}</div>
+          <div className="cc-mi-overall-rating">
+            Grade {overallLetter} · {evaluation.rating}
+          </div>
           <div
             role="progressbar"
             aria-valuenow={evaluation.overallScore}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-label={`Overall score ${evaluation.overallScore} out of 100`}
-            style={{ height: 8, backgroundColor: '#ffffff', borderRadius: 999, overflow: 'hidden', marginTop: 10 }}
+            className="cc-mi-overall-bar-track"
           >
-            <div style={{ width: `${evaluation.overallScore}%`, height: '100%', backgroundColor: overall.bar, transition: 'width 0.35s ease-out' }} />
+            <div
+              className={`cc-mi-overall-bar-fill ${overallLevel}`}
+              style={{ width: `${evaluation.overallScore}%` }}
+            />
           </div>
         </div>
 
-        <div style={{ flex: '1 1 280px' }}>
+        <div className="cc-mi-criteria-bars">
           {CRITERIA.map((c) => (
-            <ScoreBar key={c.key} label={`${c.label} (${c.weight})`} hint={c.hint} score={evaluation.criteria[c.key].score} rating={evaluation.criteria[c.key].rating} />
+            <ScoreBar
+              key={c.key}
+              label={`${c.label} (${c.weight})`}
+              hint={c.hint}
+              score={evaluation.criteria[c.key].score}
+              rating={evaluation.criteria[c.key].rating}
+            />
           ))}
         </div>
       </div>
 
       {/* Collapsible Grading Schematic inside Scorecard */}
-      <div>
+      <div className="cc-mi-schematic-toggle-wrap">
         <button
           type="button"
+          className="cc-mi-schematic-toggle"
           onClick={() => setShowSchematic((prev) => !prev)}
+          aria-expanded={showSchematic}
         >
-          {showSchematic ? 'Hide Grading Schematic' : 'View Grading Schematic & Score Rubric'}
+          <span>{showSchematic ? 'Hide Grading Schematic' : 'View Grading Schematic & Score Rubric'}</span>
+          <span aria-hidden="true">{showSchematic ? '▲' : '▼'}</span>
         </button>
         {showSchematic && <GradingSchematicPanel />}
       </div>
 
-      {evaluation.summary && <p style={{ margin: '0 0 1rem', fontSize: '0.9rem', color: '#334155', lineHeight: 1.55 }}>{evaluation.summary}</p>}
+      {evaluation.summary && <p className="cc-mi-eval-summary">{evaluation.summary}</p>}
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1.25rem' }}>
-        <BulletBox title="Strengths" items={evaluation.strengths} color="#15803d" />
-        <BulletBox title="Communication Gaps" items={evaluation.communicationGaps} color="#b45309" />
-        <BulletBox title="How to Improve" items={evaluation.improvementTips} color="#1d4ed8" />
+      <div className="cc-mi-insights-grid">
+        <BulletBox title="Strengths" items={evaluation.strengths} variantClass="cc-mi-insight-strengths" />
+        <BulletBox title="Communication Gaps" items={evaluation.communicationGaps} variantClass="cc-mi-insight-gaps" />
+        <BulletBox title="How to Improve" items={evaluation.improvementTips} variantClass="cc-mi-insight-tips" />
       </div>
 
       {/* Per-question breakdown */}
-      <h4 style={{ margin: '0 0 0.5rem', color: '#0f172a' }}>Question Breakdown</h4>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', marginBottom: '1.25rem' }}>
-        {(evaluation.questionFeedback || []).map((q) => {
-          const t = getTheme(q.overall);
-          const qGrade = getLetterGrade(q.overall);
-          const isOpen = openQ === q.questionNumber;
-          return (
-            <div key={q.questionNumber} style={{ border: '1px solid #e2e8f0', borderRadius: 10, backgroundColor: '#f8fafc' }}>
-              <button
-                type="button"
-                onClick={() => setOpenQ(isOpen ? null : q.questionNumber)}
-                aria-expanded={isOpen}
-                style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', padding: '0.7rem 0.9rem', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', gap: '0.75rem', alignItems: 'center' }}
-              >
-                <span style={{ fontSize: '0.88rem', fontWeight: 600, color: '#0f172a' }}>
-                  Q{q.questionNumber}{q.focusArea ? ` · ${q.focusArea}` : ''}
-                  <span style={{ display: 'block', fontWeight: 400, color: '#475569', marginTop: 2 }}>{q.question}</span>
-                </span>
-                <span style={{ whiteSpace: 'nowrap', fontSize: '0.78rem', fontWeight: 700, padding: '0.2rem 0.6rem', borderRadius: 999, backgroundColor: t.bg, color: t.text, border: `1px solid ${t.border}` }}>
-                  Grade {qGrade} · {q.overall}/100 {isOpen ? '▲' : '▼'}
-                </span>
-              </button>
+      <div>
+        <h4 className="cc-mi-breakdown-title">Question Breakdown</h4>
+        <div className="cc-mi-breakdown-list">
+          {(evaluation.questionFeedback || []).map((q) => {
+            const qGrade = getLetterGrade(q.overall);
+            const isOpen = openQ === q.questionNumber;
+            return (
+              <div key={q.questionNumber} className="cc-mi-breakdown-item">
+                <button
+                  type="button"
+                  onClick={() => setOpenQ(isOpen ? null : q.questionNumber)}
+                  aria-expanded={isOpen}
+                  className="cc-mi-breakdown-trigger"
+                >
+                  <span className="cc-mi-breakdown-qinfo">
+                    Q{q.questionNumber}{q.focusArea ? ` · ${q.focusArea}` : ''}
+                    <span className="cc-mi-breakdown-qtext">{q.question}</span>
+                  </span>
+                  <span className={`cc-mi-grade-pill ${getGradePillClass(q.overall)}`}>
+                    Grade {qGrade} · {q.overall}/100 {isOpen ? '▲' : '▼'}
+                  </span>
+                </button>
 
-              {isOpen && (
-                <div style={{ padding: '0 0.9rem 0.9rem' }}>
-                  {CRITERIA.map((c) => <ScoreBar key={c.key} label={c.label} score={q.scores[c.key]} />)}
-                  <ul style={{ margin: '0 0 0.6rem', paddingLeft: '1.1rem', fontSize: '0.84rem', color: '#334155', lineHeight: 1.5 }}>
-                    {q.critique.map((c, i) => <li key={i}>{c}</li>)}
-                  </ul>
-                  <div style={{ fontSize: '0.8rem', color: '#64748b', marginBottom: '0.6rem' }}>
-                    <strong>Your answer:</strong> {answers[q.questionNumber]?.trim() || 'No answer provided.'}
-                  </div>
-                  {q.betterAnswer && (
-                    <div style={{ backgroundColor: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 8, padding: '0.7rem 0.85rem', fontSize: '0.85rem', color: '#1e3a8a', lineHeight: 1.55 }}>
-                      <strong>💡 Better Answer:</strong> {q.betterAnswer}
+                {isOpen && (
+                  <div className="cc-mi-breakdown-body">
+                    {CRITERIA.map((c) => (
+                      <ScoreBar key={c.key} label={c.label} score={q.scores[c.key]} />
+                    ))}
+                    <ul className="cc-mi-breakdown-critique">
+                      {q.critique.map((c, i) => (
+                        <li key={i}>{c}</li>
+                      ))}
+                    </ul>
+                    <div className="cc-mi-breakdown-answer">
+                      <strong>Your answer:</strong> {answers[q.questionNumber]?.trim() || 'No answer provided.'}
                     </div>
-                  )}
-                </div>
-              )}
-            </div>
-          );
-        })}
+                    {q.betterAnswer && (
+                      <div className="cc-mi-better-answer">
+                        <strong>💡 Better Answer:</strong> {q.betterAnswer}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       {/* Actions */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+      <div className="cc-mi-scorecard-actions">
         {onToggleSave && (
-          <button type="button" onClick={onToggleSave} disabled={saving} style={{ ...btn, backgroundColor: saved ? '#f0fdf4' : '#2563eb', color: saved ? '#166534' : '#fff', borderColor: saved ? '#86efac' : '#2563eb' }}>
+          <button
+            type="button"
+            onClick={onToggleSave}
+            disabled={saving}
+            className={`cc-mi-btn cc-mi-btn-sm ${saved ? 'cc-mi-btn-soft-green' : 'cc-mi-btn-primary'}`}
+          >
             {saving ? 'Saving...' : saved ? '✓ Saved to Dashboard (click to remove)' : '💾 Save to Dashboard'}
           </button>
         )}
-        <button type="button" style={btn} onClick={() => downloadText(buildCritiqueText(interview, evaluation), `mock_interview_critique_${slug}.txt`)}>
+        <button
+          type="button"
+          className="cc-mi-btn cc-mi-btn-sm cc-mi-btn-secondary"
+          onClick={() => downloadText(buildCritiqueText(interview, evaluation), `mock_interview_critique_${slug}.txt`)}
+        >
           ⬇ Download (.txt)
         </button>
-        <button type="button" style={btn} onClick={() => exportJsonFile({ interview: { id: interview?.id, jobTitle: interview?.jobTitle, companyName: interview?.companyName }, evaluation }, `mock_interview_critique_${slug}.json`)}>
+        <button
+          type="button"
+          className="cc-mi-btn cc-mi-btn-sm cc-mi-btn-secondary"
+          onClick={() => exportJsonFile({ interview: { id: interview?.id, jobTitle: interview?.jobTitle, companyName: interview?.companyName }, evaluation }, `mock_interview_critique_${slug}.json`)}
+        >
           ⬇ Download (.json)
         </button>
         {onReEvaluate && (
-          <button type="button" style={btn} onClick={onReEvaluate} disabled={evaluating}>
+          <button
+            type="button"
+            className="cc-mi-btn cc-mi-btn-sm cc-mi-btn-secondary"
+            onClick={onReEvaluate}
+            disabled={evaluating}
+          >
             {evaluating ? 'Re-evaluating...' : '↻ Re-evaluate'}
           </button>
         )}

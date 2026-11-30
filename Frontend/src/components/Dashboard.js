@@ -1,7 +1,41 @@
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+
+function formatNameParts(firstName, lastName) {
+  return [firstName, lastName]
+    .map(part => (typeof part === 'string' ? part.trim() : ''))
+    .filter(Boolean)
+    .join(' ');
+}
+
+function getDisplayName(user) {
+  const profileName = formatNameParts(
+    user.profile?.firstName,
+    user.profile?.lastName
+  );
+  if (profileName) return profileName;
+
+  const recruiterName = formatNameParts(
+    user.recruiterProfile?.firstName,
+    user.recruiterProfile?.lastName
+  );
+  if (recruiterName) return recruiterName;
+
+  const topLevelName = formatNameParts(user.firstName, user.lastName) ||
+    (typeof user.name === 'string' ? user.name.trim() : '');
+  if (topLevelName) return topLevelName;
+
+  const resumePersonal = user.profile?.resumeJson?.personalInfo;
+  const resumeName = formatNameParts(
+    resumePersonal?.firstName,
+    resumePersonal?.lastName
+  ) || (typeof resumePersonal?.fullName === 'string' ? resumePersonal.fullName.trim() : '');
+  if (resumeName) return resumeName;
+
+  return user.email;
+}
 
 const seekerTools = [
   {
@@ -48,11 +82,16 @@ const seekerTools = [
 ];
 
 export default function Dashboard() {
-  const { user, company } = useAuth();
+  const { user, company, refreshUser } = useAuth();
+
+  useEffect(() => {
+    refreshUser();
+  }, [refreshUser]);
 
   if (!user) return null;
 
   const isSeeker = user.role === 'Job Seeker';
+  const displayName = getDisplayName(user);
 
   return (
     <div className="cc-container cc-dashboard">
@@ -61,7 +100,7 @@ export default function Dashboard() {
 
       <header className="cc-dashboard-header">
         <div>
-          <h1>Welcome, {user.email}</h1>
+          <h1>Welcome, {displayName}</h1>
 
           <p className="cc-muted">
             Manage your CareerConnect activities.

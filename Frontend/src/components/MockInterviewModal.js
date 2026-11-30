@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   startMockInterview,
   saveMockInterviewTranscript,
@@ -10,6 +11,13 @@ import MockInterviewScorecard, {
   GradingSchematicPanel,
   getLetterGrade
 } from './MockInterviewScorecard';
+import './MockInterview.css';
+
+function getGradeClass(score) {
+  if (score >= 75) return 'cc-mi-grade-high';
+  if (score >= 45) return 'cc-mi-grade-mid';
+  return 'cc-mi-grade-low';
+}
 
 /**
  * MockInterviewModal
@@ -114,6 +122,17 @@ export default function MockInterviewModal({ isOpen, onClose, job, token }) {
       loadInterviewSession(false);
     }
   }, [isOpen, job?.id]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -243,87 +262,38 @@ export default function MockInterviewModal({ isOpen, onClose, job, token }) {
     questionScoreMap[qf.questionNumber] = qf;
   });
 
-  return (
+  const modalContent = (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="mock-interview-modal-title"
+      className="cc-mi-overlay"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           onClose();
         }
       }}
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 1000,
-        backgroundColor: 'rgba(15, 23, 42, 0.65)',
-        backdropFilter: 'blur(3px)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '1rem'
-      }}
     >
-      <div
-        style={{
-          backgroundColor: '#ffffff',
-          borderRadius: '14px',
-          width: '100%',
-          maxWidth: '780px',
-          maxHeight: '90vh',
-          display: 'flex',
-          flexDirection: 'column',
-          boxShadow: '0 20px 50px rgba(15, 23, 42, 0.3)',
-          overflow: 'hidden',
-          border: '1px solid #e2e8f0'
-        }}
-      >
+      <div className="cc-mi-modal">
         {/* Modal Header */}
-        <div
-          style={{
-            padding: '1.15rem 1.5rem',
-            backgroundColor: '#0f172a',
-            color: '#ffffff',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: '1rem',
-            flexWrap: 'wrap'
-          }}
-        >
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.2rem', flexWrap: 'wrap' }}>
-              <span
-                style={{
-                  backgroundColor: '#3b82f6',
-                  color: '#fff',
-                  fontSize: '0.72rem',
-                  fontWeight: '700',
-                  padding: '0.15rem 0.55rem',
-                  borderRadius: '999px',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.04em'
-                }}
-              >
-                AI Mock Interview
-              </span>
-              <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
+        <div className="cc-mi-header">
+          <div className="cc-mi-header-info">
+            <div className="cc-mi-header-meta">
+              <span className="cc-mi-ai-pill">AI Mock Interview</span>
+              <span className="cc-mi-count-meta">
                 {technicalCount} Technical · {behavioralCount} Behavioral (STAR)
               </span>
             </div>
-            <h2
-              id="mock-interview-modal-title"
-              style={{ margin: 0, fontSize: '1.2rem', fontWeight: '700', color: '#f8fafc' }}
-            >
+            <h2 id="mock-interview-modal-title" className="cc-mi-title">
               {job?.title || 'Role Mock Interview'}
               {job?.companyName ? ` — ${job.companyName}` : ''}
             </h2>
           </div>
 
-          <div>
+          <div className="cc-mi-header-actions">
             <button
               type="button"
+              className={`cc-mi-header-btn ${showGradingSchematic ? 'is-active' : ''}`}
               onClick={() => setShowGradingSchematic((prev) => !prev)}
             >
               {showGradingSchematic ? 'Hide Grading Schematic' : 'Grading Schematic'}
@@ -331,6 +301,7 @@ export default function MockInterviewModal({ isOpen, onClose, job, token }) {
 
             <button
               type="button"
+              className={`cc-mi-header-btn cc-mi-header-btn-accent ${showAddQuestionPanel ? 'is-active' : ''}`}
               onClick={() => setShowAddQuestionPanel((prev) => !prev)}
               disabled={loading || !interview}
             >
@@ -341,19 +312,7 @@ export default function MockInterviewModal({ isOpen, onClose, job, token }) {
               type="button"
               onClick={onClose}
               aria-label="Close Mock Interview Modal"
-              style={{
-                backgroundColor: 'rgba(255, 255, 255, 0.12)',
-                color: '#ffffff',
-                border: 'none',
-                borderRadius: '8px',
-                width: '36px',
-                height: '36px',
-                fontSize: '1.1rem',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}
+              className="cc-mi-close-btn"
             >
               ✕
             </button>
@@ -361,20 +320,15 @@ export default function MockInterviewModal({ isOpen, onClose, job, token }) {
         </div>
 
         {/* Modal Body */}
-        <div style={{ padding: '1.5rem', overflowY: 'auto', flex: 1 }}>
+        <div className="cc-mi-body">
           {error && (
-            <div
-              style={{
-                backgroundColor: '#fef2f2',
-                border: '1px solid #fecaca',
-                color: '#b91c1c',
-                padding: '0.75rem 1rem',
-                borderRadius: '8px',
-                marginBottom: '1rem',
-                fontSize: '0.9rem'
-              }}
-            >
-              {error}
+            <div className="cc-mi-error" role="alert">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+              <span>{error}</span>
             </div>
           )}
 
@@ -383,139 +337,204 @@ export default function MockInterviewModal({ isOpen, onClose, job, token }) {
 
           {/* Collapsible Add New Question Panel */}
           {showAddQuestionPanel && interview && (
-            <div>
-              <div>
-                <h4>+ Add New Question to Questionnaire (Q{questions.length + 1})</h4>
-                <p>
-                  Generate a new AI-tailored question from the job description or write your own custom question below.
-                </p>
-                <div>
-                  <button
-                    type="button"
-                    disabled={addingQuestion}
-                    onClick={() => handleAddQuestion({ generate: true, categoryOverride: 'technical' })}
-                  >
-                    {addingQuestion ? 'Generating...' : 'Generate New Technical Question'}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={addingQuestion}
-                    onClick={() => handleAddQuestion({ generate: true, categoryOverride: 'behavioral' })}
-                  >
-                    {addingQuestion ? 'Generating...' : 'Generate New Behavioral (STAR) Question'}
-                  </button>
+            <section className="cc-mi-add-panel" aria-label="Add New Question">
+              <div className="cc-mi-add-header">
+                <div className="cc-mi-add-heading">
+                  <span className="cc-mi-add-icon" aria-hidden="true">+</span>
+                  <div>
+                    <h4>Add New Question to Questionnaire (Q{questions.length + 1})</h4>
+                    <p>
+                      Generate a new AI-tailored question from the job description or write your own custom question below.
+                    </p>
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  className="cc-mi-panel-dismiss"
+                  onClick={() => setShowAddQuestionPanel(false)}
+                  aria-label="Close Add Question Panel"
+                >
+                  ✕
+                </button>
               </div>
 
-              {/* Custom Question Input Form */}
-              <div>
-                <div>Or Write a Custom Question:</div>
+              <div className="cc-mi-add-body">
+                {/* Quick AI Generation */}
                 <div>
-                  <select
-                    aria-label="New Question Category"
-                    value={newQuestionCategory}
-                    onChange={(e) => setNewQuestionCategory(e.target.value)}
-                  >
-                    <option value="technical">Technical / Role-Specific</option>
-                    <option value="behavioral">Behavioral (STAR Method)</option>
-                  </select>
+                  <div className="cc-mi-add-section-label">Generate with AI</div>
+                  <div className="cc-mi-ai-gen-grid">
+                    <button
+                      type="button"
+                      className="cc-mi-ai-gen-btn cc-mi-ai-gen-tech"
+                      disabled={addingQuestion}
+                      onClick={() => handleAddQuestion({ generate: true, categoryOverride: 'technical' })}
+                    >
+                      <span className="cc-mi-ai-gen-badge" aria-hidden="true">
+                        {addingQuestion ? <span className="cc-mi-spinner" /> : '</>'}
+                      </span>
+                      <span className="cc-mi-ai-gen-text">
+                        <span className="cc-mi-ai-gen-title">
+                          {addingQuestion ? 'Generating...' : 'Generate New Technical Question'}
+                        </span>
+                        <span className="cc-mi-ai-gen-sub">
+                          Tailored to role skills, tools & architecture
+                        </span>
+                      </span>
+                    </button>
 
-                  <input
-                    type="text"
-                    placeholder="Focus area (e.g., System Design, Conflict Resolution)"
-                    value={newQuestionFocusArea}
-                    onChange={(e) => setNewQuestionFocusArea(e.target.value)}
-                  />
+                    <button
+                      type="button"
+                      className="cc-mi-ai-gen-btn cc-mi-ai-gen-star"
+                      disabled={addingQuestion}
+                      onClick={() => handleAddQuestion({ generate: true, categoryOverride: 'behavioral' })}
+                    >
+                      <span className="cc-mi-ai-gen-badge" aria-hidden="true">
+                        {addingQuestion ? <span className="cc-mi-spinner" /> : '★'}
+                      </span>
+                      <span className="cc-mi-ai-gen-text">
+                        <span className="cc-mi-ai-gen-title">
+                          {addingQuestion ? 'Generating...' : 'Generate New Behavioral (STAR) Question'}
+                        </span>
+                        <span className="cc-mi-ai-gen-sub">
+                          Situation, Task, Action & Result prompt
+                        </span>
+                      </span>
+                    </button>
+                  </div>
                 </div>
 
-                <textarea
-                  rows={2}
-                  placeholder="Enter your custom interview question prompt..."
-                  value={newQuestionText}
-                  onChange={(e) => setNewQuestionText(e.target.value)}
-                />
+                <div className="cc-mi-divider">Or Write a Custom Question</div>
 
-                <div>
-                  <input
-                    type="text"
-                    placeholder="Optional interviewer coaching hint..."
-                    value={newQuestionHint}
-                    onChange={(e) => setNewQuestionHint(e.target.value)}
-                  />
-                  <button
-                    type="button"
-                    disabled={addingQuestion}
-                    onClick={() => handleAddQuestion({ generate: false })}
-                  >
-                    {addingQuestion ? 'Adding...' : '+ Add Custom Question'}
-                  </button>
+                {/* Custom Question Input Form */}
+                <div className="cc-mi-custom-form">
+                  <div className="cc-mi-form-row">
+                    <div className="cc-mi-field">
+                      <label htmlFor="mi-new-q-category" className="cc-mi-field-label">
+                        Category
+                      </label>
+                      <select
+                        id="mi-new-q-category"
+                        aria-label="New Question Category"
+                        className="cc-mi-select"
+                        value={newQuestionCategory}
+                        onChange={(e) => setNewQuestionCategory(e.target.value)}
+                      >
+                        <option value="technical">Technical / Role-Specific</option>
+                        <option value="behavioral">Behavioral (STAR Method)</option>
+                      </select>
+                    </div>
+
+                    <div className="cc-mi-field">
+                      <label htmlFor="mi-new-q-focus" className="cc-mi-field-label">
+                        Focus Area <span className="cc-mi-optional-tag">Optional</span>
+                      </label>
+                      <input
+                        id="mi-new-q-focus"
+                        type="text"
+                        className="cc-mi-input"
+                        placeholder="e.g., System Design, Conflict Resolution"
+                        value={newQuestionFocusArea}
+                        onChange={(e) => setNewQuestionFocusArea(e.target.value)}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="cc-mi-field">
+                    <label htmlFor="mi-new-q-text" className="cc-mi-field-label">
+                      Question Prompt
+                    </label>
+                    <textarea
+                      id="mi-new-q-text"
+                      rows={2}
+                      className="cc-mi-textarea"
+                      placeholder="Enter your custom interview question prompt..."
+                      value={newQuestionText}
+                      onChange={(e) => setNewQuestionText(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="cc-mi-custom-footer">
+                    <div className="cc-mi-field">
+                      <label htmlFor="mi-new-q-hint" className="cc-mi-field-label">
+                        Interviewer Coaching Hint <span className="cc-mi-optional-tag">Optional</span>
+                      </label>
+                      <input
+                        id="mi-new-q-hint"
+                        type="text"
+                        className="cc-mi-input"
+                        placeholder="Key points or structure to keep in mind..."
+                        value={newQuestionHint}
+                        onChange={(e) => setNewQuestionHint(e.target.value)}
+                      />
+                    </div>
+
+                    <div className="cc-mi-custom-actions">
+                      <button
+                        type="button"
+                        className="cc-mi-btn cc-mi-btn-secondary"
+                        disabled={addingQuestion}
+                        onClick={() => setShowAddQuestionPanel(false)}
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        className="cc-mi-btn cc-mi-btn-primary"
+                        disabled={addingQuestion}
+                        onClick={() => handleAddQuestion({ generate: false })}
+                      >
+                        {addingQuestion && <span className="cc-mi-spinner" />}
+                        {addingQuestion ? 'Adding...' : '+ Add Custom Question'}
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
+            </section>
           )}
 
           {loading ? (
-            <div style={{ textAlign: 'center', padding: '3rem 1rem', color: '#475569' }}>
-              <div style={{ fontSize: '1.1rem', fontWeight: '600', marginBottom: '0.4rem', color: '#0f172a' }}>
-                Generating Tailored Interview Questions...
-              </div>
-              <p style={{ margin: 0, fontSize: '0.9rem', color: '#64748b' }}>
+            <div className="cc-mi-loading">
+              <span className="cc-mi-spinner cc-mi-spinner-lg" aria-hidden="true" />
+              <div className="cc-mi-loading-title">Generating Tailored Interview Questions...</div>
+              <p className="cc-mi-loading-sub">
                 Analyzing job description & requirements for technical/role-specific and STAR behavioral prompts.
               </p>
             </div>
           ) : showSummary ? (
             /* Completed Transcript & Grading View */
             <div>
-              <div
-                style={{
-                  backgroundColor: '#f0fdf4',
-                  border: '1px solid #bbf7d0',
-                  borderRadius: '10px',
-                  padding: '1rem 1.25rem',
-                  marginBottom: '1.25rem',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: '0.75rem'
-                }}
-              >
+              <div className="cc-mi-summary-banner">
                 <div>
-                  <h3 style={{ margin: '0 0 0.25rem 0', color: '#166534', fontSize: '1.05rem' }}>
+                  <h3>
                     Mock Interview Transcript Saved ({answeredCount}/{questions.length} Answered)
                   </h3>
-                  <p style={{ margin: 0, fontSize: '0.85rem', color: '#15803d' }}>
+                  <p>
                     Grade your questionnaire responses against the 100-point rubric, add more questions, or start a fresh set.
                   </p>
                 </div>
-                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <div className="cc-mi-summary-actions">
                   <button
                     type="button"
+                    className="cc-mi-btn cc-mi-btn-sm cc-mi-btn-success"
                     onClick={() => handleEvaluate(true)}
                     disabled={evaluating || answeredCount === 0}
                   >
+                    {evaluating && <span className="cc-mi-spinner" />}
                     {evaluating ? 'Grading...' : evaluation ? 'Re-Grade Questionnaire' : 'Grade Questionnaire'}
                   </button>
 
                   <button
                     type="button"
+                    className="cc-mi-btn cc-mi-btn-sm cc-mi-btn-soft-green"
                     onClick={() => setShowSummary(false)}
-                    style={{
-                      backgroundColor: '#ffffff',
-                      color: '#166534',
-                      border: '1px solid #86efac',
-                      padding: '0.45rem 0.85rem',
-                      borderRadius: '6px',
-                      fontWeight: '600',
-                      fontSize: '0.82rem',
-                      cursor: 'pointer'
-                    }}
                   >
                     Edit Responses
                   </button>
 
                   <button
                     type="button"
+                    className="cc-mi-btn cc-mi-btn-sm cc-mi-btn-soft-blue"
                     onClick={() => setShowAddQuestionPanel((prev) => !prev)}
                   >
                     + Add Question
@@ -523,17 +542,8 @@ export default function MockInterviewModal({ isOpen, onClose, job, token }) {
 
                   <button
                     type="button"
+                    className="cc-mi-btn cc-mi-btn-sm cc-mi-btn-primary"
                     onClick={() => loadInterviewSession(true)}
-                    style={{
-                      backgroundColor: '#2563eb',
-                      color: '#ffffff',
-                      border: 'none',
-                      padding: '0.45rem 0.85rem',
-                      borderRadius: '6px',
-                      fontWeight: '600',
-                      fontSize: '0.82rem',
-                      cursor: 'pointer'
-                    }}
                   >
                     New 5-Question Set
                   </button>
@@ -541,8 +551,8 @@ export default function MockInterviewModal({ isOpen, onClose, job, token }) {
               </div>
 
               {evaluation && (
-                <div>
-                  <h3>AI Evaluation Scorecard & Grading Breakdown</h3>
+                <div className="cc-mi-eval-section">
+                  <h3 className="cc-mi-eval-heading">AI Evaluation Scorecard & Grading Breakdown</h3>
                   <MockInterviewScorecard
                     interview={interview}
                     evaluation={evaluation}
@@ -557,7 +567,7 @@ export default function MockInterviewModal({ isOpen, onClose, job, token }) {
 
               {!evaluation && !showGradingSchematic && <GradingSchematicPanel />}
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div className="cc-mi-transcript-list">
                 {questions.map((q, idx) => {
                   const qNum = Number(q.questionNumber || idx + 1);
                   const isTech = q.category === 'technical';
@@ -566,53 +576,22 @@ export default function MockInterviewModal({ isOpen, onClose, job, token }) {
                   const qLetter = qEval ? getLetterGrade(qEval.overall) : null;
 
                   return (
-                    <div
-                      key={q.id || qNum}
-                      style={{
-                        border: '1px solid #e2e8f0',
-                        borderRadius: '10px',
-                        padding: '1rem',
-                        backgroundColor: '#f8fafc'
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem' }}>
-                        <span
-                          style={{
-                            fontSize: '0.74rem',
-                            fontWeight: '700',
-                            padding: '0.15rem 0.55rem',
-                            borderRadius: '999px',
-                            backgroundColor: isTech ? '#dbeafe' : '#fae8ff',
-                            color: isTech ? '#1d4ed8' : '#86198f'
-                          }}
-                        >
-                          Q{qNum} · {isTech ? 'Technical / Role-Specific' : 'Behavioral (STAR Method)'}
-                        </span>
-                        {q.focusArea && (
-                          <span style={{ fontSize: '0.78rem', color: '#64748b', fontWeight: '600' }}>
-                            {q.focusArea}
+                    <div key={q.id || qNum} className="cc-mi-transcript-card">
+                      <div className="cc-mi-transcript-top">
+                        <div className="cc-mi-badges">
+                          <span className={`cc-mi-cat-badge ${isTech ? 'cc-mi-cat-tech' : 'cc-mi-cat-star'}`}>
+                            Q{qNum} · {isTech ? 'Technical / Role-Specific' : 'Behavioral (STAR Method)'}
                           </span>
-                        )}
+                          {q.focusArea && <span className="cc-mi-focus-badge">{q.focusArea}</span>}
+                        </div>
                         {qEval && (
-                          <span>
+                          <span className={`cc-mi-grade-pill ${getGradeClass(qEval.overall)}`}>
                             Grade {qLetter} · {qEval.overall}/100 ({qEval.rating})
                           </span>
                         )}
                       </div>
-                      <p style={{ margin: '0 0 0.6rem 0', fontWeight: '600', color: '#0f172a', fontSize: '0.95rem' }}>
-                        {q.question}
-                      </p>
-                      <div
-                        style={{
-                          backgroundColor: '#ffffff',
-                          border: '1px solid #cbd5e1',
-                          borderRadius: '8px',
-                          padding: '0.75rem',
-                          fontSize: '0.9rem',
-                          color: ans ? '#1e293b' : '#94a3b8',
-                          whiteSpace: 'pre-wrap'
-                        }}
-                      >
+                      <p className="cc-mi-transcript-q">{q.question}</p>
+                      <div className={`cc-mi-transcript-answer ${ans ? '' : 'is-empty'}`}>
                         {ans || 'No written response submitted for this question.'}
                       </div>
                     </div>
@@ -624,17 +603,8 @@ export default function MockInterviewModal({ isOpen, onClose, job, token }) {
             /* Step-by-Step Interactive Prompt Card */
             <div>
               {/* Step-by-Step Navigation Pills */}
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: '0.5rem',
-                  marginBottom: '1rem'
-                }}
-              >
-                <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', alignItems: 'center' }}>
+              <div className="cc-mi-stepper-row">
+                <div className="cc-mi-pills">
                   {questions.map((q, idx) => {
                     const qNum = Number(q.questionNumber || idx + 1);
                     const isCurrent = idx === currentIndex;
@@ -646,39 +616,18 @@ export default function MockInterviewModal({ isOpen, onClose, job, token }) {
                         key={q.id || qNum}
                         type="button"
                         onClick={() => handleStepNavigation(idx)}
-                        style={{
-                          padding: '0.4rem 0.75rem',
-                          borderRadius: '8px',
-                          border: isCurrent ? '2px solid #2563eb' : '1px solid #cbd5e1',
-                          backgroundColor: isCurrent
-                            ? '#eff6ff'
-                            : isAnswered
-                            ? '#f0fdf4'
-                            : '#ffffff',
-                          color: isCurrent
-                            ? '#1d4ed8'
-                            : isAnswered
-                            ? '#15803d'
-                            : '#475569',
-                          fontWeight: isCurrent ? '700' : '600',
-                          fontSize: '0.8rem',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '0.3rem'
-                        }}
+                        className={`cc-mi-pill ${isCurrent ? 'is-current' : isAnswered ? 'is-answered' : ''}`}
                       >
                         <span>Q{qNum}</span>
-                        <span style={{ fontSize: '0.7rem', opacity: 0.85 }}>
-                          ({isTech ? 'Tech' : 'STAR'})
-                        </span>
-                        {isAnswered && <span style={{ color: '#16a34a' }}>✓</span>}
+                        <span className="cc-mi-pill-tag">({isTech ? 'Tech' : 'STAR'})</span>
+                        {isAnswered && <span className="cc-mi-pill-check">✓</span>}
                       </button>
                     );
                   })}
 
                   <button
                     type="button"
+                    className={`cc-mi-pill-add ${showAddQuestionPanel ? 'is-active' : ''}`}
                     onClick={() => setShowAddQuestionPanel((prev) => !prev)}
                     title="Add a new question to this mock interview"
                   >
@@ -686,165 +635,72 @@ export default function MockInterviewModal({ isOpen, onClose, job, token }) {
                   </button>
                 </div>
 
-                <div style={{ fontSize: '0.82rem', color: '#64748b', fontWeight: '600' }}>
+                <div className="cc-mi-step-meta">
                   Question {currentIndex + 1} of {questions.length} · {answeredCount}/{questions.length} Answered
                 </div>
               </div>
 
               {/* Progress Bar */}
-              <div
-                style={{
-                  width: '100%',
-                  height: '6px',
-                  backgroundColor: '#e2e8f0',
-                  borderRadius: '999px',
-                  overflow: 'hidden',
-                  marginBottom: '1.25rem'
-                }}
-              >
+              <div className="cc-mi-progress-track">
                 <div
-                  style={{
-                    width: `${Math.round(((currentIndex + 1) / questions.length) * 100)}%`,
-                    height: '100%',
-                    backgroundColor: isTechnical ? '#2563eb' : '#9333ea',
-                    transition: 'width 0.25s ease'
-                  }}
+                  className={`cc-mi-progress-fill ${isTechnical ? 'is-tech' : 'is-star'}`}
+                  style={{ width: `${Math.round(((currentIndex + 1) / questions.length) * 100)}%` }}
                 />
               </div>
 
               {/* Interactive Prompt Card */}
-              <div
-                style={{
-                  border: '1px solid #cbd5e1',
-                  borderRadius: '12px',
-                  padding: '1.25rem',
-                  backgroundColor: '#f8fafc',
-                  marginBottom: '1rem'
-                }}
-              >
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    flexWrap: 'wrap',
-                    gap: '0.5rem',
-                    marginBottom: '0.75rem'
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                    <span
-                      style={{
-                        fontSize: '0.76rem',
-                        fontWeight: '700',
-                        padding: '0.2rem 0.65rem',
-                        borderRadius: '999px',
-                        backgroundColor: isTechnical ? '#dbeafe' : '#fae8ff',
-                        color: isTechnical ? '#1d4ed8' : '#86198f'
-                      }}
-                    >
+              <div className="cc-mi-prompt-card">
+                <div className="cc-mi-prompt-top">
+                  <div className="cc-mi-badges">
+                    <span className={`cc-mi-cat-badge ${isTechnical ? 'cc-mi-cat-tech' : 'cc-mi-cat-star'}`}>
                       {isTechnical
                         ? `Technical / Role-Specific (Q${currentQNum})`
                         : `Behavioral — STAR Method (Q${currentQNum})`}
                     </span>
 
                     {currentQuestion.focusArea && (
-                      <span
-                        style={{
-                          fontSize: '0.76rem',
-                          fontWeight: '600',
-                          padding: '0.2rem 0.6rem',
-                          borderRadius: '999px',
-                          backgroundColor: '#e2e8f0',
-                          color: '#334155'
-                        }}
-                      >
-                        {currentQuestion.focusArea}
-                      </span>
+                      <span className="cc-mi-focus-badge">{currentQuestion.focusArea}</span>
                     )}
                   </div>
 
                   <button
                     type="button"
+                    className="cc-mi-guide-toggle"
                     onClick={() => setShowHint((prev) => !prev)}
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      color: '#2563eb',
-                      fontSize: '0.78rem',
-                      fontWeight: '600',
-                      cursor: 'pointer',
-                      textDecoration: 'underline'
-                    }}
                   >
                     {showHint ? 'Hide Coaching Guide ▲' : 'Show Coaching Guide ▼'}
                   </button>
                 </div>
 
                 {/* Question Text */}
-                <p
-                  style={{
-                    fontSize: '1.05rem',
-                    fontWeight: '600',
-                    color: '#0f172a',
-                    lineHeight: '1.55',
-                    margin: '0 0 1rem 0'
-                  }}
-                >
-                  {currentQuestion.question}
-                </p>
+                <p className="cc-mi-question-text">{currentQuestion.question}</p>
 
                 {/* Coaching Hint / STAR Method Guide */}
-                {showHint && (
-                  <div
-                    style={{
-                      backgroundColor: '#ffffff',
-                      border: '1px solid #e2e8f0',
-                      borderRadius: '8px',
-                      padding: '0.75rem 0.9rem',
-                      marginBottom: '1rem',
-                      fontSize: '0.84rem',
-                      color: '#334155'
-                    }}
-                  >
+                {showHint && (currentQuestion.hint || currentQuestion.starGuide) && (
+                  <div className="cc-mi-hint-box">
                     {currentQuestion.hint && (
-                      <div style={{ marginBottom: currentQuestion.starGuide ? '0.5rem' : 0 }}>
+                      <div className={`cc-mi-tip-row ${currentQuestion.starGuide ? 'has-star' : ''}`}>
                         <strong>Interviewer Tip:</strong> {currentQuestion.hint}
                       </div>
                     )}
 
                     {currentQuestion.starGuide && (
-                      <div
-                        style={{
-                          display: 'grid',
-                          gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-                          gap: '0.5rem',
-                          marginTop: '0.4rem'
-                        }}
-                      >
-                        <div style={{ backgroundColor: '#faf5ff', padding: '0.45rem 0.6rem', borderRadius: '6px' }}>
-                          <strong style={{ color: '#7e22ce' }}>S — Situation:</strong>
-                          <div style={{ fontSize: '0.78rem', marginTop: '0.15rem' }}>
-                            {currentQuestion.starGuide.situation}
-                          </div>
+                      <div className="cc-mi-star-grid">
+                        <div className="cc-mi-star-card">
+                          <strong>S — Situation</strong>
+                          <div>{currentQuestion.starGuide.situation}</div>
                         </div>
-                        <div style={{ backgroundColor: '#faf5ff', padding: '0.45rem 0.6rem', borderRadius: '6px' }}>
-                          <strong style={{ color: '#7e22ce' }}>T — Task:</strong>
-                          <div style={{ fontSize: '0.78rem', marginTop: '0.15rem' }}>
-                            {currentQuestion.starGuide.task}
-                          </div>
+                        <div className="cc-mi-star-card">
+                          <strong>T — Task</strong>
+                          <div>{currentQuestion.starGuide.task}</div>
                         </div>
-                        <div style={{ backgroundColor: '#faf5ff', padding: '0.45rem 0.6rem', borderRadius: '6px' }}>
-                          <strong style={{ color: '#7e22ce' }}>A — Action:</strong>
-                          <div style={{ fontSize: '0.78rem', marginTop: '0.15rem' }}>
-                            {currentQuestion.starGuide.action}
-                          </div>
+                        <div className="cc-mi-star-card">
+                          <strong>A — Action</strong>
+                          <div>{currentQuestion.starGuide.action}</div>
                         </div>
-                        <div style={{ backgroundColor: '#faf5ff', padding: '0.45rem 0.6rem', borderRadius: '6px' }}>
-                          <strong style={{ color: '#7e22ce' }}>R — Result:</strong>
-                          <div style={{ fontSize: '0.78rem', marginTop: '0.15rem' }}>
-                            {currentQuestion.starGuide.result}
-                          </div>
+                        <div className="cc-mi-star-card">
+                          <strong>R — Result</strong>
+                          <div>{currentQuestion.starGuide.result}</div>
                         </div>
                       </div>
                     )}
@@ -852,21 +708,22 @@ export default function MockInterviewModal({ isOpen, onClose, job, token }) {
                 )}
 
                 {/* Written Response Input */}
-                <div style={{ marginBottom: '0.5rem' }}>
+                <div className="cc-mi-response-header">
                   <label
                     htmlFor={`mock-interview-response-${currentQNum}`}
-                    style={{ fontWeight: '600', fontSize: '0.88rem', color: '#1e293b' }}
+                    className="cc-mi-response-label"
                   >
-                    Your Written Response:
+                    Your Written Response
                   </label>
-                  <span>
-                    {' '}(Graded on Clarity 33.3%, Relevance 33.3%, and {isTechnical ? 'Technical Depth' : 'STAR Method'} 33.3%)
+                  <span className="cc-mi-response-rubric-note">
+                    Graded on Clarity (33.3%), Relevance (33.3%), and {isTechnical ? 'Technical Depth' : 'STAR Method'} (33.3%)
                   </span>
                 </div>
 
                 <textarea
                   id={`mock-interview-response-${currentQNum}`}
                   rows={5}
+                  className="cc-mi-response-textarea"
                   value={currentAnswer}
                   onChange={handleTextChange}
                   placeholder={
@@ -874,17 +731,6 @@ export default function MockInterviewModal({ isOpen, onClose, job, token }) {
                       ? 'Type your technical explanation here...'
                       : 'Structure your written response using Situation, Task, Action, and Result (STAR)...'
                   }
-                  style={{
-                    width: '100%',
-                    boxSizing: 'border-box',
-                    padding: '0.75rem',
-                    borderRadius: '8px',
-                    border: '1px solid #cbd5e1',
-                    fontSize: '0.92rem',
-                    fontFamily: 'inherit',
-                    lineHeight: '1.5',
-                    resize: 'vertical'
-                  }}
                 />
               </div>
             </div>
@@ -893,50 +739,21 @@ export default function MockInterviewModal({ isOpen, onClose, job, token }) {
 
         {/* Modal Footer: Step-by-Step Navigation */}
         {!loading && !showSummary && questions.length > 0 && (
-          <div
-            style={{
-              padding: '1rem 1.5rem',
-              borderTop: '1px solid #e2e8f0',
-              backgroundColor: '#f8fafc',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: '0.75rem'
-            }}
-          >
+          <div className="cc-mi-footer">
             <button
               type="button"
+              className="cc-mi-btn cc-mi-btn-secondary"
               onClick={() => handleStepNavigation(currentIndex - 1)}
               disabled={currentIndex === 0 || saving}
-              style={{
-                backgroundColor: currentIndex === 0 ? '#f1f5f9' : '#ffffff',
-                color: currentIndex === 0 ? '#94a3b8' : '#0f172a',
-                border: '1px solid #cbd5e1',
-                padding: '0.55rem 1rem',
-                borderRadius: '8px',
-                fontWeight: '600',
-                fontSize: '0.88rem',
-                cursor: currentIndex === 0 ? 'not-allowed' : 'pointer'
-              }}
             >
               ← Previous Question
             </button>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+            <div className="cc-mi-footer-right">
               <button
                 type="button"
+                className="cc-mi-btn cc-mi-btn-secondary"
                 onClick={() => setShowSummary(true)}
-                style={{
-                  backgroundColor: '#ffffff',
-                  color: '#475569',
-                  border: '1px solid #cbd5e1',
-                  padding: '0.55rem 0.95rem',
-                  borderRadius: '8px',
-                  fontWeight: '600',
-                  fontSize: '0.85rem',
-                  cursor: 'pointer'
-                }}
               >
                 View Transcript & Grading
               </button>
@@ -944,37 +761,21 @@ export default function MockInterviewModal({ isOpen, onClose, job, token }) {
               {currentIndex < questions.length - 1 ? (
                 <button
                   type="button"
+                  className="cc-mi-btn cc-mi-btn-primary"
                   onClick={() => handleStepNavigation(currentIndex + 1)}
                   disabled={saving}
-                  style={{
-                    backgroundColor: '#2563eb',
-                    color: '#ffffff',
-                    border: 'none',
-                    padding: '0.55rem 1.15rem',
-                    borderRadius: '8px',
-                    fontWeight: '600',
-                    fontSize: '0.88rem',
-                    cursor: saving ? 'wait' : 'pointer'
-                  }}
                 >
+                  {saving && <span className="cc-mi-spinner" />}
                   {saving ? 'Saving...' : 'Save & Next Question →'}
                 </button>
               ) : (
                 <button
                   type="button"
+                  className="cc-mi-btn cc-mi-btn-success"
                   onClick={handleCompleteInterview}
                   disabled={saving || evaluating}
-                  style={{
-                    backgroundColor: '#16a34a',
-                    color: '#ffffff',
-                    border: 'none',
-                    padding: '0.55rem 1.2rem',
-                    borderRadius: '8px',
-                    fontWeight: '700',
-                    fontSize: '0.88rem',
-                    cursor: saving || evaluating ? 'wait' : 'pointer'
-                  }}
                 >
+                  {(saving || evaluating) && <span className="cc-mi-spinner" />}
                   {saving || evaluating ? 'Grading...' : 'Finish & Grade Questionnaire ✓'}
                 </button>
               )}
@@ -984,4 +785,8 @@ export default function MockInterviewModal({ isOpen, onClose, job, token }) {
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined'
+    ? createPortal(modalContent, document.body)
+    : modalContent;
 }

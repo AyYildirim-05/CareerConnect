@@ -1,5 +1,6 @@
 
 import React, { useEffect, useState } from 'react';
+import { useAuth } from '../context/AuthContext';
 import {
   getResumeProfile,
   updateResumeProfile
@@ -246,6 +247,7 @@ function Field({ name, value, onChange }) {
 }
 
 export default function ResumeProfileEditor() {
+  const { refreshUser } = useAuth();
   const [resume, setResume] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -336,6 +338,7 @@ export default function ResumeProfileEditor() {
 
     try {
       await updateResumeProfile(resume);
+      await refreshUser();
       setMessage('Resume profile saved successfully!');
     } catch (err) {
       setError(err.message);
