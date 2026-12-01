@@ -72,7 +72,7 @@ Evaluates candidate-to-job fit across open job postings, outputting a 0–100% c
 
 ### 2.2 Inputs
 * `resumeProfile` *(object)*, `resumeText` *(string)*, and/or `candidateSkills` *(string[])* — candidate text capped at 15,000 characters.
-* `job` *(object, required for single-job match)* or open published `jobs` *(filtered by optional `keyword`, `location`, `type`, `workMode`, and `limit` for ranked recommendations)*: `{ id, title, companyName, department, jobType, workMode, description, requirements }`.
+* `job` *(object, required for single-job match)* or open published `jobs` *(filtered by optional `keyword`, `location`, `category`/`department`, `type`, `workMode`, and `limit` for ranked recommendations)*: `{ id, title, companyName, department, jobType, workMode, description, requirements }`.
 * `useLlm` *(boolean, default `true`)*: Allows instant deterministic scoring (`mode=local`) when rendering lists or running offline.
 
 ### 2.3 Prompt & Model Configuration

@@ -47,6 +47,8 @@ test('Database Cleanup & Seeding Utility', async (t) => {
     'teardown order includes all target relational collections',
     () => {
       assert.ok(Array.isArray(collectionsToClear));
+      assert.ok(collectionsToClear.includes('company_reviews'));
+      assert.ok(collectionsToClear.includes('company_review_locks'));
       assert.ok(collectionsToClear.includes('applications'));
       assert.ok(collectionsToClear.includes('jobPostings'));
       assert.ok(collectionsToClear.includes('companies'));

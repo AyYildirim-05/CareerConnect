@@ -102,7 +102,7 @@ export default function App() {
             <Route
               path="/saved-jobs"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute allowedRoles={['Job Seeker']}>
                   <SavedJobs />
                 </ProtectedRoute>
               }
