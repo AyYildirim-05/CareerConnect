@@ -3,7 +3,7 @@ const NotificationModel = require('../models/notificationModel');
 
 const MS_PER_HOUR = 60 * 60 * 1000;
 const MS_PER_DAY = 24 * MS_PER_HOUR;
-const DEFAULT_REMINDER_WINDOW_DAYS = 3;
+const DEFAULT_REMINDER_WINDOW_DAYS = 2;
 
 function formatTimeRemaining(expiresAtIso, nowMs) {
   const remainingMs = Math.max(0, Date.parse(expiresAtIso) - nowMs);
@@ -48,7 +48,7 @@ class DeadlineService {
 
       const jobsSnapshot = await firestore
         .collection('jobPostings')
-        .where('expiresAt', '>=', targetTimeStart)
+        .where('expiresAt', '>', targetTimeStart)
         .where('expiresAt', '<=', targetTimeEnd)
         .get();
 

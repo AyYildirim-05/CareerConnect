@@ -70,16 +70,14 @@ test('NotificationController returns 500 when NotificationModel throws', async (
   assert.strictEqual(res.statusCode, 500);
 });
 
-test('DeadlineService.checkExpiringSavedJobs notifies users only for published saved jobs expiring within 0-3 days', async (t) => {
+test('DeadlineService.checkExpiringSavedJobs notifies users only for published saved jobs expiring within 48 hours', async (t) => {
   const mockFs = createMockFirestore();
   t.mock.method(db, 'getFirestore', () => mockFs);
 
-  const now = Date.now();
+  const now = Date.parse('2026-11-30T12:00:00.000Z');
   const in2Days = new Date(now + 2 * 24 * 60 * 60 * 1000).toISOString();
-  const in10Days = new Date(now + 10 * 24 * 60 * 60 * 1000).toISOString();
-  const expiredYesterday = new Date(
-    now - 1 * 24 * 60 * 60 * 1000
-  ).toISOString();
+  const outsideWindow = new Date(Date.parse(in2Days) + 1).toISOString();
+  const expiredAt = new Date(now).toISOString();
 
   await mockFs.collection('jobPostings').doc('job-soon').set({
     title: 'Cloud Engineer',
@@ -94,12 +92,12 @@ test('DeadlineService.checkExpiringSavedJobs notifies users only for published s
   await mockFs.collection('jobPostings').doc('job-far').set({
     title: 'Far Deadline Role',
     status: 'published',
-    expiresAt: in10Days
+    expiresAt: outsideWindow
   });
   await mockFs.collection('jobPostings').doc('job-past').set({
     title: 'Expired Role',
     status: 'published',
-    expiresAt: expiredYesterday
+    expiresAt: expiredAt
   });
 
   await mockFs.collection('savedJobs').doc('s1').set({
@@ -129,6 +127,8 @@ test('DeadlineService.checkExpiringSavedJobs notifies users only for published s
   assert.strictEqual(seeker1Notifs.length, 1);
   assert.strictEqual(seeker1Notifs[0].jobId, 'job-soon');
   assert.strictEqual(seeker1Notifs[0].type, 'deadline_reminder');
+  assert.strictEqual(seeker1Notifs[0].read, false);
+  assert.strictEqual(seeker1Notifs[0].expiresAt, in2Days);
   assert.match(seeker1Notifs[0].message, /Cloud Engineer/);
   assert.match(seeker1Notifs[0].message, /2 days/);
 

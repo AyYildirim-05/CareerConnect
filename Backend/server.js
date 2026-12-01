@@ -85,7 +85,7 @@ app.use((err, req, res, _next) => {
 // Initialize DB and Start Server
 db.initDb()
   .then(() => {
-    // Run once immediately on startup for testing
+    // Check immediately on startup, then poll for upcoming deadlines.
     DeadlineService.checkExpiringSavedJobs();
 
     app.listen(PORT, () => {
@@ -97,7 +97,7 @@ db.initDb()
         () => {
           DeadlineService.checkExpiringSavedJobs();
         },
-        24 * 60 * 60 * 1000
+        15 * 60 * 1000
       );
     });
   })
