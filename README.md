@@ -63,7 +63,7 @@ Simultaneously, recruiters can manage both their personal recruiter profile and 
 * **Unified Application & Analytics Dashboard**: Centralizes application tracking, status history, archived job snapshots, interactive charts, and deadline reminders in one workspace.
 * **Automated Resume Parsing & Management**: Extracts structured career details from uploaded PDF resumes into editable profile records alongside PDF preview and JSON import/export.
 * **End-to-End Recruiter Workspace**: Branded company profiles, multi-recruiter support, job posting lifecycle controls, applicant review panels with internal notes, templated status notifications, and direct in-app messaging.
-* **GenAI Career Assistant**: Powered by Google Gemini (with local fallback analyzers where applicable) to deliver resume critiques, job compatibility scoring, tailored cover letters, and graded mock interviews.
+* **GenAI Career Assistant**: Powered by Google Gemini with automatic fallback models on every AI feature (5 deterministic local heuristic/template fallbacks plus optional secondary LLM failover via `GEMINI_FALLBACK_MODEL`) to deliver resume critiques, job compatibility scoring, tailored cover letters, and graded mock interviews.
 
 ---
 
@@ -76,7 +76,7 @@ Simultaneously, recruiters can manage both their personal recruiter profile and 
 | **Database** | Firebase Cloud Firestore (`firebase-admin`), In-Memory Mock Firestore, optional PostgreSQL (`pg`) | Cloud Firestore primary store with an automatic pre-seeded in-memory Firestore provider for zero-config local dev & demos, plus optional PostgreSQL support |
 | **Authentication & Security** | JWT (`jsonwebtoken`), `bcryptjs`, Rate Limiting, Input Sanitization | Role-Based Access Control (`Job Seeker` / `Recruiter`), hashed passwords, and burst/hourly rate limiting on GenAI endpoints |
 | **Document & Media Processing** | `multer`, `pdf-parse`, HTML5 Canvas (`ImageCropper.js`) | Multipart PDF resume upload/extraction and interactive client-side cropping for company logos and banners |
-| **Generative AI** | Google Gemini API (`gemini-flash-lite-latest` / `gemini-3.6-flash`) | Resume critique, job compatibility & skill-gap analysis (with local analyzer fallback), cover letter generation, and automated mock interview generation & evaluation |
+| **Generative AI** | Google Gemini API (`gemini-flash-lite-latest` / `gemini-3.6-flash`) + Fallback Models | Resume critique, job compatibility & skill-gap analysis, cover letter generation, and automated mock interview generation & evaluation — each backed by deterministic local heuristic/template fallbacks plus secondary LLM failover (`GEMINI_FALLBACK_MODEL`) for cover letters |
 | **Testing, Linting & CI/CD** | Node.js Test Runner (`node --test`), Jest (`react-scripts test`), ESLint, Prettier, GitHub Actions | 23 backend test suites (243 tests) with coverage reporting, 18 frontend Jest test suites (42 tests), ESLint/Prettier static checks, and automated CI verifying lint, tests, and production builds |
 
 ---
@@ -106,13 +106,15 @@ Simultaneously, recruiters can manage both their personal recruiter profile and 
 2. **In-App Notification Center**: Real-time notifications for application submissions, withdrawals (recruiter & seeker confirmation alerts with instant navbar refresh), status updates, and approaching saved-job deadlines, with per-item read, mark-all-read, and clear-all controls.
 
 ### Generative AI Suite
-1. **AI Resume Feedback & Critique**: Analyzes an uploaded PDF resume (optionally targeted toward a desired role/job) and returns structured strengths, weaknesses, and actionable revision recommendations.
-2. **AI Job Compatibility, Recommendations & Skill-Gap Analyzer (US-36)**: Evaluates candidate-job fit across open postings (`GET /api/jobs/recommendations` and `GET /api/jobs/:id/match`), ranking opportunities from **100% down to 0%** on `/jobs` and showcasing Top 3 recommendations on the Job Seeker Dashboard, alongside matched skills, missing skills, and tailored improvement tips — backed by a deterministic local fallback analyzer (`localCompatibilityAnalyzer.js`) when no external API key is available.
-3. **AI Cover Letter Generator**: Generates tailored multi-paragraph cover letters from the candidate's saved resume profile or pasted resume text and a target job description (with burst & hourly rate limiting and direct attachment during job applications).
+All four GenAI features use the Google Gemini API as the primary inference engine and include automatic fallback models (**6 fallback mechanisms total**: 5 deterministic local heuristic/template fallbacks + 1 configurable secondary LLM failover) so every feature remains functional offline or during API outages/rate limits (full prompt, fallback, privacy, and validation details in [`Documentation/AI_Feature_Validation.md`](Documentation/AI_Feature_Validation.md)):
+
+1. **AI Resume Feedback & Critique**: Analyzes an uploaded PDF resume (optionally targeted toward a desired role/job) and returns structured strengths, missing keywords, and actionable revision recommendations — backed by a **role-aware local heuristic analyzer** (`provider: 'heuristic-analyzer'` in `resumeFeedbackService.js`).
+2. **AI Job Compatibility, Recommendations & Skill-Gap Analyzer (US-36)**: Evaluates candidate-job fit across open postings (`GET /api/jobs/recommendations` and `GET /api/jobs/:id/match`), ranking opportunities from **100% down to 0%** on `/jobs` and showcasing Top 3 recommendations on the Job Seeker Dashboard, alongside matched skills, missing skills, and tailored improvement tips — backed by **`LocalCompatibilityAnalyzer`** (`provider: 'heuristic-analyzer'` in `localCompatibilityAnalyzer.js`, 70+ skills & 19 alias groups).
+3. **AI Cover Letter Generator & Draft Enhancer**: Generates or enhances tailored multi-paragraph cover letters from the candidate's saved resume profile or pasted resume text and a target job description (with burst & hourly rate limiting and direct attachment during job applications) — backed by a two-tier fallback: **secondary LLM failover** (`GEMINI_FALLBACK_MODEL`) on retries/timeouts and an **offline keyword template fallback** (`fallbackLetter`, `source: 'template'` in `coverLetterService.js`).
 4. **Automated Mock Interview Engine & 100-Point AI Evaluation (US-12)**:
-   * Generates 5 job-specific interview questions (3 technical/role-specific + 2 behavioral STAR questions) inside an interactive modal (`MockInterviewModal.js`).
+   * Generates 5 job-specific interview questions (3 technical/role-specific + 2 behavioral STAR questions) inside an interactive modal (`MockInterviewModal.js`), with a **heuristic question generator fallback** (`provider: 'heuristic-generator'` in `mockInterviewService.js`).
    * Supports adding extra AI-generated or custom questions to an active session (`POST /api/mock-interviews/:interviewId/questions`).
-   * Evaluates candidate transcripts on a **100-point grading rubric** with letter grades and per-question feedback (`MockInterviewScorecard.js`), with the option to save and revisit past critiques (`SavedCritiques.js`).
+   * Evaluates candidate transcripts on a **100-point grading rubric** with letter grades and per-question feedback (`MockInterviewScorecard.js`), with the option to save and revisit past critiques (`SavedCritiques.js`), backed by a **heuristic transcript evaluator fallback** (`provider: 'heuristic-evaluator'` in `mockInterviewEvaluationService.js`).
 
 ---
 
