@@ -1,6 +1,6 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useSearchParams } from 'react-router-dom';
 import Navbar from './Navbar';
 
 global.IS_REACT_ACT_ENVIRONMENT = true;
@@ -22,6 +22,15 @@ jest.mock('../services/notificationService', () => ({
   clearAllNotifications: (...args) => mockClearAll(...args)
 }));
 
+function ApplicantReviewDestination() {
+  const [params] = useSearchParams();
+  return (
+    <p>
+      Review {params.get('applicationId')} for {params.get('jobId')}
+    </p>
+  );
+}
+
 describe('Navbar', () => {
   let container;
   let root;
@@ -41,6 +50,67 @@ describe('Navbar', () => {
       root.unmount();
     });
     container.remove();
+  });
+
+  test('opens the targeted applicant from a recruiter alert and supports marking all as read', async () => {
+    mockAuth = {
+      user: { id: 'r1', role: 'Recruiter' },
+      isAuthenticated: true,
+      token: 'recruiter-token'
+    };
+    const submittedAt = '2026-11-27T18:00:00.000Z';
+    mockFetchNotifications.mockResolvedValue({
+      notifications: [
+        {
+          id: 'n1',
+          type: 'application_submitted',
+          applicationId: 'a1',
+          jobId: 'j1',
+          message: 'Sam Rivera applied for "React Developer".',
+          created_at: submittedAt,
+          read: false
+        },
+        { id: 'n2', message: 'Another application update', read: false }
+      ]
+    });
+    mockMarkRead.mockResolvedValue({ ok: true });
+    mockMarkAllRead.mockResolvedValue({ ok: true });
+
+    await act(async () => {
+      root.render(
+        <MemoryRouter>
+          <Navbar />
+          <Routes>
+            <Route path="/" element={null} />
+            <Route
+              path="/recruiter/jobs"
+              element={<ApplicantReviewDestination />}
+            />
+          </Routes>
+        </MemoryRouter>
+      );
+    });
+
+    const bell = container.querySelector('.cc-notification-button');
+    expect(bell.getAttribute('aria-label')).toBe('Notifications, 2 unread');
+    act(() => bell.click());
+    const alert = container.querySelector('.cc-notification-item a');
+    expect(alert.textContent).toContain(
+      'Sam Rivera applied for "React Developer".'
+    );
+    expect(alert.querySelector('time').dateTime).toBe(submittedAt);
+
+    await act(async () => alert.click());
+    expect(container.textContent).toContain('Review a1 for j1');
+    expect(mockMarkRead).toHaveBeenCalledWith('n1', 'recruiter-token');
+    expect(bell.getAttribute('aria-label')).toBe('Notifications, 1 unread');
+
+    act(() => bell.click());
+    await act(async () =>
+      container.querySelector('.cc-notification-clear').click()
+    );
+    expect(mockMarkAllRead).toHaveBeenCalledWith('recruiter-token');
+    expect(bell.getAttribute('aria-label')).toBe('Notifications, 0 unread');
   });
 
   test('renders Log In and Sign Up links when unauthenticated', () => {

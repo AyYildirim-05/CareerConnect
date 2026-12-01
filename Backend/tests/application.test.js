@@ -923,3 +923,110 @@ test('Canceled application immediately disappears from recruiter pipeline, scree
     JobSeekerModel.findById = origFindSeeker;
   }
 });
+test('application stats include status totals and monthly activity for the requested dates', async (t) => {
+  t.mock.method(ApplicationModel, 'findByUser', async () => [
+    { status: 'Rejected', created_at: '2026-09-30T23:59:59.999Z' },
+    { status: 'Applied', created_at: '2026-10-01T00:00:00.000Z' },
+    { status: 'Interview', created_at: '2026-10-12T12:00:00.000Z' },
+    { status: 'Offered', created_at: '2026-11-06T12:00:00.000Z' },
+    { status: 'Rejected', created_at: '2026-11-30T23:59:59.999Z' },
+    { status: 'Applied', created_at: '2026-12-01T00:00:00.000Z' }
+  ]);
+
+  const res = createMockRes();
+  await ApplicationController.getStats(
+    {
+      user: { id: 'seeker-1' },
+      query: { startDate: '2026-10-01', endDate: '2026-11-30' }
+    },
+    res
+  );
+
+  assert.strictEqual(res.statusCode, 200);
+  assert.deepStrictEqual(ApplicationModel.findByUser.mock.calls[0].arguments, [
+    'seeker-1'
+  ]);
+  assert.deepStrictEqual(res.data.metrics, {
+    totalSubmitted: 4,
+    appliedCount: 1,
+    underReviewCount: 0,
+    interviewInvites: 1,
+    offers: 1,
+    rejections: 1,
+    responseRate: 75,
+    interviewRate: 50,
+    offerConversionRate: 50
+  });
+  assert.deepStrictEqual(res.data.monthlyActivity, [
+    {
+      month: '2026-10',
+      total: 2,
+      Applied: 1,
+      'Under Review': 0,
+      Interview: 1,
+      Offered: 0,
+      Rejected: 0
+    },
+    {
+      month: '2026-11',
+      total: 2,
+      Applied: 0,
+      'Under Review': 0,
+      Interview: 0,
+      Offered: 1,
+      Rejected: 1
+    }
+  ]);
+});
+
+test('application history returns closed posting details and falls back to an archived snapshot', async (t) => {
+  const application = {
+    id: 'app-1',
+    userId: 'seeker-1',
+    jobId: 'job-1',
+    jobTitle: 'Developer',
+    companyName: 'Acme'
+  };
+  const closedJob = {
+    id: 'job-1',
+    title: 'Developer',
+    status: 'closed',
+    description: 'Build web apps'
+  };
+  t.mock.method(ApplicationModel, 'findById', async () => application);
+  const findJob = t.mock.method(
+    JobPostingModel,
+    'findById',
+    async () => closedJob
+  );
+  const req = { user: { id: 'seeker-1' }, params: { id: 'app-1' } };
+
+  const closedRes = createMockRes();
+  await ApplicationController.getArchivedJobDetails(req, closedRes);
+  assert.strictEqual(closedRes.statusCode, 200);
+  assert.deepStrictEqual(closedRes.data, {
+    archived: true,
+    job: closedJob,
+    application
+  });
+
+  findJob.mock.mockImplementation(async () => null);
+  const removedRes = createMockRes();
+  await ApplicationController.getArchivedJobDetails(req, removedRes);
+  assert.strictEqual(removedRes.statusCode, 200);
+  assert.strictEqual(removedRes.data.archived, true);
+  assert.strictEqual(removedRes.data.job.title, 'Developer');
+  assert.strictEqual(removedRes.data.job.companyName, 'Acme');
+  assert.strictEqual(removedRes.data.job.status, 'Closed / Removed');
+
+  const otherSeekerRes = createMockRes();
+  await ApplicationController.getArchivedJobDetails(
+    {
+      ...req,
+      user: { id: 'seeker-2' }
+    },
+    otherSeekerRes
+  );
+  assert.strictEqual(otherSeekerRes.statusCode, 404);
+  assert.strictEqual(findJob.mock.callCount(), 2);
+});
