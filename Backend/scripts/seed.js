@@ -16,7 +16,8 @@ const seedCompanies = [
   {
     name: 'TechNova Solutions',
     industry: 'Software Development',
-    description: 'Next-generation cloud infrastructure and SaaS platform engineering company.',
+    description:
+      'Next-generation cloud infrastructure and SaaS platform engineering company.',
     size: '51-200',
     website: 'https://technova.io',
     location: 'Montreal, QC'
@@ -24,7 +25,8 @@ const seedCompanies = [
   {
     name: 'Apex HealthTech',
     industry: 'Healthcare Technology',
-    description: 'Transforming patient outcomes through secure digital health applications and data pipelines.',
+    description:
+      'Transforming patient outcomes through secure digital health applications and data pipelines.',
     size: '11-50',
     website: 'https://apexhealth.org',
     location: 'Toronto, ON'
@@ -32,7 +34,8 @@ const seedCompanies = [
   {
     name: 'Quantum Logic Systems',
     industry: 'Artificial Intelligence & Analytics',
-    description: 'Building high-throughput real-time AI analytics engines for modern enterprises.',
+    description:
+      'Building high-throughput real-time AI analytics engines for modern enterprises.',
     size: '201-500',
     website: 'https://quantumlogic.ai',
     location: 'Vancouver, BC'
@@ -109,17 +112,20 @@ const seedSeekers = [
           company: 'CloudWorks Tech',
           startDate: '2022-06',
           endDate: 'Present',
-          description: 'Architected responsive UI components and optimized REST APIs.'
+          description:
+            'Architected responsive UI components and optimized REST APIs.'
         },
         {
           title: 'Junior Web Developer',
           company: 'InnoApp Labs',
           startDate: '2020-05',
           endDate: '2022-05',
-          description: 'Built frontend pages in React and automated integration tests.'
+          description:
+            'Built frontend pages in React and automated integration tests.'
         }
       ],
-      resumeUrl: 'https://storage.googleapis.com/careerconnect-resumes/alex_chen_resume.pdf'
+      resumeUrl:
+        'https://storage.googleapis.com/careerconnect-resumes/alex_chen_resume.pdf'
     }
   },
   {
@@ -132,7 +138,15 @@ const seedSeekers = [
       headline: 'Senior Backend Engineer | Distributed Systems & Node.js',
       bio: 'Backend specialist with 6+ years designing high-throughput APIs, caching layers, and database migrations.',
       location: 'Toronto, ON',
-      skills: ['Node.js', 'Express', 'Python', 'Redis', 'PostgreSQL', 'Docker', 'Kubernetes'],
+      skills: [
+        'Node.js',
+        'Express',
+        'Python',
+        'Redis',
+        'PostgreSQL',
+        'Docker',
+        'Kubernetes'
+      ],
       education: [
         {
           institution: 'University of Toronto',
@@ -146,17 +160,20 @@ const seedSeekers = [
           company: 'Fintech Stream',
           startDate: '2021-01',
           endDate: 'Present',
-          description: 'Built resilient microservices handling millions of transactions daily.'
+          description:
+            'Built resilient microservices handling millions of transactions daily.'
         },
         {
           title: 'Software Developer',
           company: 'DataFlow Inc',
           startDate: '2019-06',
           endDate: '2020-12',
-          description: 'Maintained core REST services and streamlined CI/CD test coverage.'
+          description:
+            'Maintained core REST services and streamlined CI/CD test coverage.'
         }
       ],
-      resumeUrl: 'https://storage.googleapis.com/careerconnect-resumes/maya_patel_resume.pdf'
+      resumeUrl:
+        'https://storage.googleapis.com/careerconnect-resumes/maya_patel_resume.pdf'
     }
   },
   {
@@ -169,7 +186,14 @@ const seedSeekers = [
       headline: 'Frontend Developer & UI/UX Craftsman',
       bio: 'Passionate UI engineer dedicated to responsive layouts, accessibility, and modern React architectures.',
       location: 'Vancouver, BC',
-      skills: ['React', 'JavaScript', 'TypeScript', 'Tailwind CSS', 'Next.js', 'Figma'],
+      skills: [
+        'React',
+        'JavaScript',
+        'TypeScript',
+        'Tailwind CSS',
+        'Next.js',
+        'Figma'
+      ],
       education: [
         {
           institution: 'University of British Columbia',
@@ -183,10 +207,12 @@ const seedSeekers = [
           company: 'PixelCraft Studio',
           startDate: '2023-05',
           endDate: 'Present',
-          description: 'Designed component design systems and enhanced web performance scores.'
+          description:
+            'Designed component design systems and enhanced web performance scores.'
         }
       ],
-      resumeUrl: 'https://storage.googleapis.com/careerconnect-resumes/jordan_taylor_resume.pdf'
+      resumeUrl:
+        'https://storage.googleapis.com/careerconnect-resumes/jordan_taylor_resume.pdf'
     }
   },
   {
@@ -199,7 +225,15 @@ const seedSeekers = [
       headline: 'DevOps & Cloud Engineer | AWS, Terraform, CI/CD',
       bio: 'Infrastructure and automation engineer focused on zero-downtime deployments and container orchestration.',
       location: 'Montreal, QC',
-      skills: ['Docker', 'Kubernetes', 'AWS', 'Terraform', 'Linux', 'Python', 'CI/CD'],
+      skills: [
+        'Docker',
+        'Kubernetes',
+        'AWS',
+        'Terraform',
+        'Linux',
+        'Python',
+        'CI/CD'
+      ],
       education: [
         {
           institution: 'McGill University',
@@ -213,10 +247,12 @@ const seedSeekers = [
           company: 'Skyline Cloud Systems',
           startDate: '2021-08',
           endDate: 'Present',
-          description: 'Automated infrastructure with Terraform and maintained Kubernetes clusters.'
+          description:
+            'Automated infrastructure with Terraform and maintained Kubernetes clusters.'
         }
       ],
-      resumeUrl: 'https://storage.googleapis.com/careerconnect-resumes/samira_khan_resume.pdf'
+      resumeUrl:
+        'https://storage.googleapis.com/careerconnect-resumes/samira_khan_resume.pdf'
     }
   },
   {
@@ -243,10 +279,12 @@ const seedSeekers = [
           company: 'GovTech Solutions',
           startDate: '2023-05',
           endDate: '2023-12',
-          description: 'Contributed to internal dashboard features and wrote regression test suites.'
+          description:
+            'Contributed to internal dashboard features and wrote regression test suites.'
         }
       ],
-      resumeUrl: 'https://storage.googleapis.com/careerconnect-resumes/liam_dubois_resume.pdf'
+      resumeUrl:
+        'https://storage.googleapis.com/careerconnect-resumes/liam_dubois_resume.pdf'
     }
   }
 ];
@@ -263,8 +301,10 @@ const seedJobs = [
       location: 'Montreal, QC',
       jobType: 'Full-time',
       workMode: 'Hybrid',
-      description: 'Join TechNova to build mission-critical cloud management services and developer-centric APIs.',
-      requirements: '4+ years of React and Node.js experience. Solid understanding of PostgreSQL and Docker containers.'
+      description:
+        'Join TechNova to build mission-critical cloud management services and developer-centric APIs.',
+      requirements:
+        '4+ years of React and Node.js experience. Solid understanding of PostgreSQL and Docker containers.'
     }
   },
   {
@@ -277,8 +317,10 @@ const seedJobs = [
       location: 'Montreal, QC',
       jobType: 'Full-time',
       workMode: 'Remote',
-      description: 'Lead containerized deployments, manage our AWS VPC architecture, and maintain CI/CD pipelines.',
-      requirements: 'Experience with Kubernetes, AWS, Terraform, and automated deployment pipelines.'
+      description:
+        'Lead containerized deployments, manage our AWS VPC architecture, and maintain CI/CD pipelines.',
+      requirements:
+        'Experience with Kubernetes, AWS, Terraform, and automated deployment pipelines.'
     }
   },
   // Apex HealthTech (Company 1, Recruiter 1)
@@ -292,8 +334,10 @@ const seedJobs = [
       location: 'Toronto, ON',
       jobType: 'Full-time',
       workMode: 'Hybrid',
-      description: 'Develop secure, HIPAA-compliant patient communication and telemetry intake microservices.',
-      requirements: '5+ years Node.js or Python backend experience. Mastery of relational databases and caching systems.'
+      description:
+        'Develop secure, HIPAA-compliant patient communication and telemetry intake microservices.',
+      requirements:
+        '5+ years Node.js or Python backend experience. Mastery of relational databases and caching systems.'
     }
   },
   {
@@ -306,8 +350,10 @@ const seedJobs = [
       location: 'Toronto, ON',
       jobType: 'Full-time',
       workMode: 'On-site',
-      description: 'Work alongside clinical UX specialists to create clean, accessible patient and doctor portals.',
-      requirements: 'Proficiency in JavaScript and React. Eager to learn responsive layout patterns and web accessibility.'
+      description:
+        'Work alongside clinical UX specialists to create clean, accessible patient and doctor portals.',
+      requirements:
+        'Proficiency in JavaScript and React. Eager to learn responsive layout patterns and web accessibility.'
     }
   },
   // Quantum Logic (Company 2, Recruiter 2)
@@ -321,8 +367,10 @@ const seedJobs = [
       location: 'Vancouver, BC',
       jobType: 'Full-time',
       workMode: 'Hybrid',
-      description: 'Scale streaming data ingestion pipelines feeding our machine-learning model serving clusters.',
-      requirements: 'Experience in Python or Node.js with distributed queue architectures and container technologies.'
+      description:
+        'Scale streaming data ingestion pipelines feeding our machine-learning model serving clusters.',
+      requirements:
+        'Experience in Python or Node.js with distributed queue architectures and container technologies.'
     }
   },
   {
@@ -335,8 +383,10 @@ const seedJobs = [
       location: 'Vancouver, BC',
       jobType: 'Contract',
       workMode: 'Remote',
-      description: 'Draft opening: Lead product design sprints and architect our customer analytics design system.',
-      requirements: '5+ years experience building modern design systems in React and TypeScript.'
+      description:
+        'Draft opening: Lead product design sprints and architect our customer analytics design system.',
+      requirements:
+        '5+ years experience building modern design systems in React and TypeScript.'
     }
   }
 ];
@@ -345,6 +395,8 @@ const seedJobs = [
 const collectionsToClear = [
   'notifications',
   'application_notes',
+  'company_reviews',
+  'company_review_locks',
   'messages',
   'conversations',
   'mock_interviews',
@@ -382,7 +434,9 @@ async function cleanDatabase(firestore) {
 // Seed the database with linked test records
 async function seedDatabase(options = {}) {
   if (process.env.NODE_ENV === 'production' && !options.forceProduction) {
-    throw new Error('Database cleanup & seeding is strictly forbidden in production (NODE_ENV=production).');
+    throw new Error(
+      'Database cleanup & seeding is strictly forbidden in production (NODE_ENV=production).'
+    );
   }
 
   await db.initDb();
@@ -430,14 +484,20 @@ async function seedDatabase(options = {}) {
       }
     });
 
-    await firestore.collection(CompanyModel.COLLECTION).doc(company.id).update({
-      ownerId: String(recruiter.id)
-    });
+    await firestore
+      .collection(CompanyModel.COLLECTION)
+      .doc(company.id)
+      .update({
+        ownerId: String(recruiter.id)
+      });
     company.ownerId = String(recruiter.id);
 
-    await firestore.collection(UserModel.COLLECTION).doc(String(recruiter.id)).update({
-      companyId: String(company.id)
-    });
+    await firestore
+      .collection(UserModel.COLLECTION)
+      .doc(String(recruiter.id))
+      .update({
+        companyId: String(company.id)
+      });
 
     createdRecruiters.push({
       ...recruiter,
@@ -492,16 +552,21 @@ async function seedDatabase(options = {}) {
     const seeker = createdSeekers[item.seekerIdx];
     const job = createdJobs[item.jobIdx];
 
-    const app = await ApplicationModel.create({
-      userId: seeker.id,
-      jobId: job.id,
-      resumeUrl: seeker.profile?.resumeUrl || 'https://storage.googleapis.com/resumes/default.pdf',
-      companyId: job.companyId || '',
-      jobTitle: job.title || '',
-      companyName: job.companyName || '',
-      applicantName: `${seeker.profile.firstName} ${seeker.profile.lastName}`,
-      applicantEmail: seeker.email
-    }, { recruiterId: job.recruiterId, deadline: job.deadline });
+    const app = await ApplicationModel.create(
+      {
+        userId: seeker.id,
+        jobId: job.id,
+        resumeUrl:
+          seeker.profile?.resumeUrl ||
+          'https://storage.googleapis.com/resumes/default.pdf',
+        companyId: job.companyId || '',
+        jobTitle: job.title || '',
+        companyName: job.companyName || '',
+        applicantName: `${seeker.profile.firstName} ${seeker.profile.lastName}`,
+        applicantEmail: seeker.email
+      },
+      { recruiterId: job.recruiterId, deadline: job.deadline }
+    );
 
     if (item.status !== 'Applied') {
       await ApplicationModel.updateStatus(app.id, item.status);
@@ -523,22 +588,52 @@ async function seedDatabase(options = {}) {
   const validationErrors = [];
 
   for (const rec of createdRecruiters) {
-    const compDoc = await firestore.collection(CompanyModel.COLLECTION).doc(rec.companyId).get();
-    if (!compDoc.exists) validationErrors.push(`Recruiter ${rec.id} links to missing company ${rec.companyId}`);
+    const compDoc = await firestore
+      .collection(CompanyModel.COLLECTION)
+      .doc(rec.companyId)
+      .get();
+    if (!compDoc.exists)
+      validationErrors.push(
+        `Recruiter ${rec.id} links to missing company ${rec.companyId}`
+      );
   }
 
   for (const job of createdJobs) {
-    const recDoc = await firestore.collection(UserModel.COLLECTION).doc(job.recruiterId).get();
-    const compDoc = await firestore.collection(CompanyModel.COLLECTION).doc(job.companyId).get();
-    if (!recDoc.exists) validationErrors.push(`Job ${job.id} links to missing recruiter ${job.recruiterId}`);
-    if (!compDoc.exists) validationErrors.push(`Job ${job.id} links to missing company ${job.companyId}`);
+    const recDoc = await firestore
+      .collection(UserModel.COLLECTION)
+      .doc(job.recruiterId)
+      .get();
+    const compDoc = await firestore
+      .collection(CompanyModel.COLLECTION)
+      .doc(job.companyId)
+      .get();
+    if (!recDoc.exists)
+      validationErrors.push(
+        `Job ${job.id} links to missing recruiter ${job.recruiterId}`
+      );
+    if (!compDoc.exists)
+      validationErrors.push(
+        `Job ${job.id} links to missing company ${job.companyId}`
+      );
   }
 
   for (const app of createdApplications) {
-    const userDoc = await firestore.collection(UserModel.COLLECTION).doc(app.userId).get();
-    const jobDoc = await firestore.collection(JobPostingModel.COLLECTION).doc(app.jobId).get();
-    if (!userDoc.exists) validationErrors.push(`Application ${app.id} links to missing user ${app.userId}`);
-    if (!jobDoc.exists) validationErrors.push(`Application ${app.id} links to missing job ${app.jobId}`);
+    const userDoc = await firestore
+      .collection(UserModel.COLLECTION)
+      .doc(app.userId)
+      .get();
+    const jobDoc = await firestore
+      .collection(JobPostingModel.COLLECTION)
+      .doc(app.jobId)
+      .get();
+    if (!userDoc.exists)
+      validationErrors.push(
+        `Application ${app.id} links to missing user ${app.userId}`
+      );
+    if (!jobDoc.exists)
+      validationErrors.push(
+        `Application ${app.id} links to missing job ${app.jobId}`
+      );
   }
 
   if (validationErrors.length > 0) {
@@ -556,8 +651,16 @@ async function seedDatabase(options = {}) {
       notifications: createdApplications.length
     },
     credentials: {
-      recruiters: createdRecruiters.map((r) => ({ email: r.email, password: r.plainPassword, company: r.recruiterProfile?.companyName })),
-      jobSeekers: createdSeekers.map((s) => ({ email: s.email, password: s.plainPassword, name: `${s.profile.firstName} ${s.profile.lastName}` }))
+      recruiters: createdRecruiters.map((r) => ({
+        email: r.email,
+        password: r.plainPassword,
+        company: r.recruiterProfile?.companyName
+      })),
+      jobSeekers: createdSeekers.map((s) => ({
+        email: s.email,
+        password: s.plainPassword,
+        name: `${s.profile.firstName} ${s.profile.lastName}`
+      }))
     }
   };
 }

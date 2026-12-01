@@ -235,8 +235,15 @@ class JobPostingModel {
     if (!firestore) return null;
 
     const docRef = firestore.collection(this.COLLECTION).doc(String(id));
-    const dataToSet = { ...fields, updated_at: new Date().toISOString() };
-    if (fields.deadline) dataToSet.expiresAt = fields.deadline;
+    const now = new Date();
+    const dataToSet = { ...fields, updated_at: now.toISOString() };
+    if (fields.deadline) {
+      dataToSet.expiresAt = fields.deadline;
+    } else if (fields.deadline === null) {
+      dataToSet.expiresAt = new Date(
+        now.getTime() + 30 * 24 * 60 * 60 * 1000
+      ).toISOString();
+    }
 
     await docRef.update(dataToSet);
     const updatedDoc = await docRef.get();
